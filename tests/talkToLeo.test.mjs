@@ -4,6 +4,15 @@ import fs from 'node:fs';
 
 import { createSpeechListener } from '../src/utils/speechRecognition.js';
 import { chatWithLeoGemini, getOfflineLeoResponse } from '../src/utils/gemini.js';
+import {
+  GEMINI_LIVE_MODELS,
+  buildLeoLiveSystemPrompt,
+  buildLiveSetupMessage,
+  downsampleAndEncodePcm16,
+  decodePcm16Base64ToFloat32,
+  parseSampleRateFromMime,
+  parseLiveWsMessageData,
+} from '../src/utils/geminiLive.js';
 
 function withMockedGlobals(overrides, fn) {
   const saved = new Map();
@@ -61,7 +70,6 @@ test('createSpeechListener: abort() suppresses aborted errors and buffered inter
 
     assert.deepEqual(events, ['interim:half spoken']);
 
-    // Fresh session with normal stop() should still emit final once
     const events2 = [];
     const listener2 = createSpeechListener({
       onInterim: (t) => events2.push(`interim:${t}`),
@@ -126,7 +134,6 @@ test('gemini.js: uses thinkingLevel minimal on Gemini 3.x, falls back on 429, re
     }
   );
 
-  // HTTP 400 with thinkingConfig retries same model without thinkingConfig
   const retryCalls = [];
   await withMockedGlobals(
     {
@@ -166,7 +173,6 @@ test('gemini.js: uses thinkingLevel minimal on Gemini 3.x, falls back on 429, re
     }
   );
 
-  // All models fail -> returns offline fallback with fallbackReason
   await withMockedGlobals(
     {
       fetch: async () => ({ ok: false, status: 503 }),
@@ -198,12 +204,54 @@ test('getOfflineLeoResponse: advances past color starter in free mode and contin
   assert.notEqual(pizzaStep3.replyEn, pizzaStep2.replyEn);
 });
 
-test('WalkieTalkieModal.jsx: enforces single-send voice guard, stale-request guard, audio/mic lifecycle, and 1.0 playback rate', () => {
+test('geminiLive.js: builds valid BidiGenerateContentSetup and encodes/decodes PCM16 + WS frames cleanly', async () => {
+  assert.equal(GEMINI_LIVE_MODELS[0], 'gemini-3.8-live');
+  const prompt = buildLeoLiveSystemPrompt({ childName: 'Deniz', childAge: 7, personalContext: 'Loves Lego rockets' });
+  assert.ok(prompt.includes('Deniz'));
+  assert.ok(prompt.includes('Loves Lego rockets'));
+
+  const setupMsg = buildLiveSetupMessage({ childName: 'Deniz', voiceName: 'Puck' });
+  assert.equal(setupMsg.setup.model, 'models/gemini-3.8-live');
+  assert.deepEqual(setupMsg.setup.generationConfig.responseModalities, ['AUDIO']);
+  assert.equal(setupMsg.setup.generationConfig.speechConfig.voiceConfig.prebuiltVoiceConfig.voiceName, 'Puck');
+  assert.ok('inputAudioTranscription' in setupMsg.setup);
+  assert.ok('outputAudioTranscription' in setupMsg.setup);
+
+  // 48kHz -> 16kHz downsampling & PCM16 round-trip
+  const input = new Float32Array(480);
+  for (let i = 0; i < input.length; i += 1) {
+    input[i] = Math.sin((i / 480) * Math.PI * 4) * 0.5;
+  }
+  const encoded = downsampleAndEncodePcm16(input, 48000, 16000);
+  assert.equal(encoded.pcm16.length, 160);
+  assert.ok(encoded.base64.length > 20);
+  assert.ok(encoded.level > 0 && encoded.level <= 1);
+
+  const decoded = decodePcm16Base64ToFloat32(encoded.base64);
+  assert.equal(decoded.float32.length, 160);
+  assert.ok(decoded.level > 0 && decoded.level <= 1);
+
+  assert.equal(parseSampleRateFromMime('audio/pcm;rate=24000'), 24000);
+  assert.equal(parseSampleRateFromMime('audio/pcm;rate=16000'), 16000);
+  assert.equal(parseSampleRateFromMime('audio/pcm', 24000), 24000);
+
+  // WS message parsing across string, Uint8Array, and Blob
+  assert.deepEqual(await parseLiveWsMessageData('{"setupComplete":{}}'), { setupComplete: {} });
+  const bytes = new TextEncoder().encode('{"serverContent":{"turnComplete":true}}');
+  assert.deepEqual(await parseLiveWsMessageData(bytes), { serverContent: { turnComplete: true } });
+  const blob = new Blob(['{"serverContent":{"interrupted":true}}'], { type: 'application/json' });
+  assert.deepEqual(await parseLiveWsMessageData(blob), { serverContent: { interrupted: true } });
+  assert.equal(await parseLiveWsMessageData('not-json'), null);
+});
+
+test('WalkieTalkieModal.jsx: pure Gemini Live voice UI with no bottom option chips or text input', () => {
   const code = fs.readFileSync('src/components/WalkieTalkieModal.jsx', 'utf8');
-  assert.ok(code.includes('hasSentVoiceTurnRef'), 'Must guard against double voice sends');
-  assert.ok(code.includes('requestSeqRef'), 'Must guard against stale async Gemini replies');
+  assert.ok(code.includes('createGeminiLiveSession'), 'Must integrate real-time Gemini Live voice session');
+  assert.ok(code.includes('hasSentVoiceTurnRef'), 'Must guard against double voice sends in voice-loop fallback');
+  assert.ok(code.includes('requestSeqRef'), 'Must guard against stale async replies');
   assert.ok(code.includes('stopSpeech()'), 'Must stop speech before listening or closing');
   assert.ok(code.includes('unlockAudio()'), 'Must unlock audio during user gesture');
-  assert.ok(code.includes('disabled={isLoading}'), 'Must disable mic button while Leo is answering');
-  assert.ok(code.includes('handleSpeakReply(msg.en, 1.0)'), 'Normal listen button should use 1.0 rate');
+  assert.equal(code.includes('latestLeoHints'), false, 'Must not render bottom option hint chips');
+  assert.equal(code.includes('Or type to Leo'), false, 'Must not render text input box');
+  assert.equal(code.includes('<input'), false, 'Must be voice-only without text input');
 });

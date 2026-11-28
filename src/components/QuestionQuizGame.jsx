@@ -4,6 +4,7 @@ import { Volume2, CheckCircle2, Sparkles } from 'lucide-react';
 import { speakEnglish, stopSpeech, triggerHoverSpeech, cancelHoverSpeech, prefetchSpeech } from '../utils/speech';
 import { playStarSparkle, playTap, playDiDit } from '../utils/soundEffects';
 import { recordMissedWord, recordMasteredWord } from '../utils/reviewTracker';
+import { loadGameProgress, saveGameProgress } from '../utils/arcadeProgress';
 
 function cleanOptionForSpeech(text) {
   return String(text || '')
@@ -338,9 +339,10 @@ const QUESTION_BANK = [
 ];
 
 export default function QuestionQuizGame({ onRewardEarned, isMuted = false }) {
-  const [qIdx, setQIdx] = useState(0);
+  const saved = loadGameProgress('questions');
+  const [qIdx, setQIdx] = useState(() => saved?.current || 0);
   const [solved, setSolved] = useState(false);
-  const [score, setScore] = useState(0);
+  const [score, setScore] = useState(() => saved?.current || 0);
   const [wrongOptions, setWrongOptions] = useState(new Set());
   const advanceTimerRef = useRef(null);
 
@@ -393,7 +395,11 @@ export default function QuestionQuizGame({ onRewardEarned, isMuted = false }) {
       if (!isMuted) speakEnglish('Awesome! That is right!');
       if (advanceTimerRef.current) clearTimeout(advanceTimerRef.current);
       advanceTimerRef.current = setTimeout(() => {
-        setQIdx((i) => i + 1);
+        setQIdx((i) => {
+          const next = i + 1;
+          saveGameProgress('questions', next % QUESTION_BANK.length, QUESTION_BANK.length, 'Questions');
+          return next;
+        });
         setSolved(false);
         setWrongOptions(new Set());
       }, 1050);

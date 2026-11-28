@@ -4,6 +4,7 @@ import { Volume2, CheckCircle2, Sparkles } from 'lucide-react';
 import { speakEnglish, stopSpeech, unlockAudio } from '../utils/speech';
 import { playStarSparkle, playGentleWobble, playTap } from '../utils/soundEffects';
 import { recordMissedWord, recordMasteredWord } from '../utils/reviewTracker';
+import { loadGameProgress, saveGameProgress } from '../utils/arcadeProgress';
 
 const SOUND_PAIRS = [
   { a: { word: 'Ship', emoji: '🚢' }, b: { word: 'Sheep', emoji: '🐑' } },
@@ -29,10 +30,11 @@ const SOUND_PAIRS = [
 ];
 
 export default function SoundDetectiveGame({ onRewardEarned, isMuted = false }) {
-  const [roundIdx, setRoundIdx] = useState(0);
+  const saved = loadGameProgress('sound_pairs');
+  const [roundIdx, setRoundIdx] = useState(() => saved?.current || 0);
   const [targetSide, setTargetSide] = useState(() => (Math.random() < 0.5 ? 'a' : 'b'));
   const [status, setStatus] = useState(null); // 'correct' | 'wrong' | null
-  const [score, setScore] = useState(0);
+  const [score, setScore] = useState(() => saved?.current || 0);
   const advanceTimerRef = useRef(null);
 
   useEffect(() => {
@@ -59,7 +61,11 @@ export default function SoundDetectiveGame({ onRewardEarned, isMuted = false }) 
   }, [roundIdx, targetSide, speakCurrentTarget]);
 
   const nextRound = () => {
-    setRoundIdx((i) => i + 1);
+    setRoundIdx((i) => {
+      const next = i + 1;
+      saveGameProgress('sound_pairs', next % SOUND_PAIRS.length, SOUND_PAIRS.length, 'Pairs');
+      return next;
+    });
     setTargetSide(() => (Date.now() % 2 === 0 ? 'a' : 'b'));
     setStatus(null);
   };

@@ -27,6 +27,7 @@ import {
   LEO_COSTUMES,
   KID_JOKES,
   ISLAND_CRITTERS,
+  SILLY_SURPRISE_GUESTS,
   getNextCyclicIndex,
 } from '../data/funnyData';
 import {
@@ -38,10 +39,9 @@ import {
 } from '../utils/speech';
 import {
   playTap,
-  playBoing,
-  playGiggle,
-  playSillyToot,
   playComicPop,
+  playBaDumTss,
+  playCartoonSfx,
 } from '../utils/soundEffects';
 import { launchFireworksShow } from '../utils/fireworks';
 
@@ -53,10 +53,7 @@ const STEP_LABELS = [
 ];
 
 function playComedySfx(sfx, isMuted) {
-  if (sfx === 'boing') playBoing(isMuted);
-  else if (sfx === 'giggle') playGiggle(isMuted);
-  else if (sfx === 'toot') playSillyToot(isMuted);
-  else playComicPop(isMuted);
+  playCartoonSfx(sfx, isMuted);
 }
 
 export default function AdventureIsland({
@@ -71,6 +68,7 @@ export default function AdventureIsland({
   onClaimChest,
   onNavigateTab,
   onOpenWalkieTalkie,
+  onTriggerSillyGuest,
   isMuted = false,
 }) {
   const [jokeIdx, setJokeIdx] = useState(0);
@@ -185,6 +183,7 @@ export default function AdventureIsland({
       activeJoke.setup,
       activeJoke.punchline,
       ...ISLAND_CRITTERS.map((c) => c.line),
+      ...SILLY_SURPRISE_GUESTS.map((g) => g.line),
     ]);
   }, [isMuted, heroGreeting, activeJoke.setup, activeJoke.punchline]);
 
@@ -698,6 +697,7 @@ export default function AdventureIsland({
                 type="button"
                 onClick={() => {
                   unlockAudio();
+                  playBaDumTss(isMuted);
                   playComedySfx(activeJoke.sfx, isMuted);
                   setShowPunchline(true);
                   try {
@@ -733,14 +733,29 @@ export default function AdventureIsland({
 
         {/* Clickable Island Critters */}
         <div className="rounded-3xl bg-gradient-to-br from-emerald-50 via-white to-sky-50 border-3 border-emerald-300 p-5 shadow-sm flex flex-col justify-between gap-4">
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center justify-between gap-2 flex-wrap">
             <div className="font-display font-black text-base text-slate-900">
               🦀 Silly Island Critters (Tap one!)
             </div>
-            <span className="text-xs font-bold text-emerald-700">Funny sounds!</span>
+            <button
+              type="button"
+              onClick={() => {
+                unlockAudio();
+                if (onTriggerSillyGuest) {
+                  onTriggerSillyGuest(null, { isQuizSurprise: false });
+                } else {
+                  const fallbackGuest = SILLY_SURPRISE_GUESTS[0];
+                  playComedySfx(fallbackGuest.sfx, isMuted);
+                  if (!isMuted) speakEnglish(fallbackGuest.line);
+                }
+              }}
+              className="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-display font-black text-xs border border-amber-500 shadow-2xs cursor-pointer"
+            >
+              🎲 Surprise Me!
+            </button>
           </div>
 
-          <div className="grid grid-cols-4 gap-2.5">
+          <div className="grid grid-cols-3 gap-2.5">
             {ISLAND_CRITTERS.map((critter) => {
               const isSelected = activeCritterId === critter.id;
               return (
@@ -749,19 +764,23 @@ export default function AdventureIsland({
                   type="button"
                   onClick={() => {
                     unlockAudio();
-                    playComedySfx(critter.sfx, isMuted);
                     setActiveCritterId(critter.id);
                     if (critterTimerRef.current) clearTimeout(critterTimerRef.current);
                     critterTimerRef.current = setTimeout(() => setActiveCritterId(null), 3200);
-                    if (!isMuted) speakEnglish(critter.line);
+                    if (onTriggerSillyGuest) {
+                      onTriggerSillyGuest(critter, { isQuizSurprise: false });
+                    } else {
+                      playComedySfx(critter.sfx, isMuted);
+                      if (!isMuted) speakEnglish(critter.line);
+                    }
                   }}
-                  className={`rounded-2xl p-3 border-2 flex flex-col items-center justify-center gap-1 cursor-pointer transition ${
+                  className={`rounded-2xl p-2.5 border-2 flex flex-col items-center justify-center gap-1 cursor-pointer transition ${
                     isSelected
                       ? 'bg-amber-100 border-amber-400 animate-silly-jiggle shadow-sm'
                       : 'bg-white hover:bg-emerald-50 border-emerald-200'
                   }`}
                 >
-                  <span className="text-3xl sm:text-4xl leading-none">{critter.emoji}</span>
+                  <span className="text-3xl leading-none">{critter.emoji}</span>
                   <span className="text-[11px] font-display font-black text-slate-700 truncate w-full text-center">
                     {critter.name}
                   </span>
@@ -773,7 +792,7 @@ export default function AdventureIsland({
           <div className="rounded-2xl bg-white border border-emerald-200 px-3.5 py-2.5 min-h-[44px] flex items-center text-xs sm:text-sm font-display font-black text-slate-800">
             {activeCritter
               ? `${activeCritter.emoji} ${activeCritter.name}: “${activeCritter.line}”`
-              : 'Tap Captain Pinch, Frog, Duck, or Mini Alien for a goofy surprise!'}
+              : 'Tap any critter or Surprise Me for silly voices and sound effects!'}
           </div>
         </div>
       </section>

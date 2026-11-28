@@ -22,6 +22,7 @@ import {
 } from '../utils/speech';
 import { playTap, playSuccess, playFanfare, playDiDit } from '../utils/soundEffects';
 import { recordMissedWord, recordMasteredWord } from '../utils/reviewTracker';
+import { shouldTriggerQuizSurprise } from '../data/funnyData';
 import { useVoiceQuizAnswer } from '../utils/useVoiceQuizAnswer';
 
 export default function LevelDiscoveryGame({
@@ -32,6 +33,7 @@ export default function LevelDiscoveryGame({
   onRewardEarned,
   onOpenPrintable: _onOpenPrintable,
   onSwitchToDay,
+  onTriggerSillyGuest,
   isMuted = false,
   childName = 'Deniz',
 }) {
@@ -51,6 +53,15 @@ export default function LevelDiscoveryGame({
   const [viewMode, setViewMode] = useState('play'); // 'play' | 'stage-complete' | 'report'
   const [voiceBonusQuestionId, setVoiceBonusQuestionId] = useState(null);
   const voiceBonusIdsRef = useRef(new Set());
+  const correctCountRef = useRef(0);
+  const streakRef = useRef(0);
+  const surpriseTimerRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (surpriseTimerRef.current) clearTimeout(surpriseTimerRef.current);
+    };
+  }, []);
 
   const currentStage = DISCOVERY_STAGES[activeStageIdx] || DISCOVERY_STAGES[0];
   const currentQuestion = currentStage.questions[activeQuestionIdx] || currentStage.questions[0];
@@ -139,9 +150,16 @@ export default function LevelDiscoveryGame({
     }
 
     const correctOpt = currentQuestion.options.find((o) => o.isCorrect) || opt;
+    let triggerSurpriseNow = false;
     if (opt.isCorrect) {
       recordMasteredWord(correctOpt.textEn, correctOpt.emoji, correctOpt.labelTr || '');
+      correctCountRef.current += 1;
+      streakRef.current += 1;
+      triggerSurpriseNow = Boolean(
+        onTriggerSillyGuest && shouldTriggerQuizSurprise(correctCountRef.current, streakRef.current)
+      );
     } else {
+      streakRef.current = 0;
       recordMissedWord(correctOpt.textEn, correctOpt.emoji, correctOpt.labelTr || '');
     }
 
@@ -158,10 +176,21 @@ export default function LevelDiscoveryGame({
       }
     }
 
+    if (surpriseTimerRef.current) clearTimeout(surpriseTimerRef.current);
     if (!isMuted && opt.isCorrect) {
-      setTimeout(() => {
-        speakEnglish(opt.textEn);
+      let surpriseFired = false;
+      const fireSurprise = () => {
+        if (surpriseFired || !triggerSurpriseNow) return;
+        surpriseFired = true;
+        onTriggerSillyGuest(null, { isQuizSurprise: true });
+      };
+      surpriseTimerRef.current = setTimeout(() => {
+        speakEnglish(opt.textEn, fireSurprise);
       }, 300);
+    } else if (opt.isCorrect && triggerSurpriseNow) {
+      surpriseTimerRef.current = setTimeout(() => {
+        onTriggerSillyGuest(null, { isQuizSurprise: true });
+      }, 450);
     }
     if (!opt.isCorrect) setShowHelper(true);
 
@@ -175,7 +204,7 @@ export default function LevelDiscoveryGame({
       selectedOptionId: opt.id,
       recordedAt: new Date().toISOString(),
     });
-  }, [currentQuestion, currentStage, isMuted, onRewardEarned, onSaveDiscoveryResult]);
+  }, [currentQuestion, currentStage, isMuted, onRewardEarned, onSaveDiscoveryResult, onTriggerSillyGuest]);
 
   const {
     isListening,

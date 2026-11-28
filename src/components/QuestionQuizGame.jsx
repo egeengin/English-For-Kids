@@ -338,7 +338,7 @@ const QUESTION_BANK = [
   },
 ];
 
-export default function QuestionQuizGame({ onRewardEarned, isMuted = false }) {
+export default function QuestionQuizGame({ onRewardEarned, onTriggerSillyGuest, isMuted = false }) {
   const saved = loadGameProgress('questions');
   const [qIdx, setQIdx] = useState(() => saved?.current || 0);
   const [solved, setSolved] = useState(false);
@@ -386,13 +386,19 @@ export default function QuestionQuizGame({ onRewardEarned, isMuted = false }) {
     if (opt.correct) {
       playStarSparkle(isMuted);
       setSolved(true);
-      setScore((s) => s + 1);
+      const nextScore = score + 1;
+      setScore(nextScore);
       recordMasteredWord(item.word, item.emoji);
       if (onRewardEarned) onRewardEarned(2);
-      if ((score + 1) % 4 === 0) {
+      const hitSurprise = Boolean(onTriggerSillyGuest && nextScore % 4 === 0);
+      if (nextScore % 4 === 0) {
         confetti({ particleCount: 55, spread: 60, origin: { y: 0.65 } });
       }
-      if (!isMuted) speakEnglish('Awesome! That is right!');
+      if (hitSurprise) {
+        onTriggerSillyGuest(null, { isQuizSurprise: true });
+      } else if (!isMuted) {
+        speakEnglish('Awesome! That is right!');
+      }
       if (advanceTimerRef.current) clearTimeout(advanceTimerRef.current);
       advanceTimerRef.current = setTimeout(() => {
         setQIdx((i) => {
@@ -402,7 +408,7 @@ export default function QuestionQuizGame({ onRewardEarned, isMuted = false }) {
         });
         setSolved(false);
         setWrongOptions(new Set());
-      }, 1050);
+      }, hitSurprise ? 3000 : 1050);
     } else {
       stopSpeech();
       playDiDit(isMuted);

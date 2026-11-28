@@ -102001,7 +102001,8 @@
         "text": "Hehe! Stop tickling my whiskers!",
         "kind": "phrase"
       }
-    ]
+    ],
+    "voiceStyle": "comic"
   },
   {
     "text": "Roar-haha! That really tickles!",
@@ -102013,7 +102014,8 @@
         "text": "Roar-haha! That really tickles!",
         "kind": "phrase"
       }
-    ]
+    ],
+    "voiceStyle": "comic"
   },
   {
     "text": "Boing! My mane is super bouncy!",
@@ -102025,7 +102027,8 @@
         "text": "Boing! My mane is super bouncy!",
         "kind": "phrase"
       }
-    ]
+    ],
+    "voiceStyle": "comic"
   },
   {
     "text": "Hey! Did a giggly bug bite my nose?",
@@ -102037,7 +102040,8 @@
         "text": "Hey! Did a giggly bug bite my nose?",
         "kind": "phrase"
       }
-    ]
+    ],
+    "voiceStyle": "comic"
   },
   {
     "text": "Whoa! I almost dropped my Lego brick!",
@@ -102049,7 +102053,8 @@
         "text": "Whoa! I almost dropped my Lego brick!",
         "kind": "phrase"
       }
-    ]
+    ],
+    "voiceStyle": "comic"
   },
   {
     "text": "Giggle power activated! Let us learn!",
@@ -102061,7 +102066,8 @@
         "text": "Giggle power activated! Let us learn!",
         "kind": "phrase"
       }
-    ]
+    ],
+    "voiceStyle": "comic"
   },
   {
     "text": "Haha! Do lions even wear silly hats?",
@@ -102073,7 +102079,8 @@
         "text": "Haha! Do lions even wear silly hats?",
         "kind": "phrase"
       }
-    ]
+    ],
+    "voiceStyle": "comic"
   },
   {
     "text": "Tickle attack! Now give me a high five!",
@@ -102085,7 +102092,8 @@
         "text": "Tickle attack! Now give me a high five!",
         "kind": "phrase"
       }
-    ]
+    ],
+    "voiceStyle": "comic"
   },
   {
     "text": "Why did the banana go to the doctor?",
@@ -102109,7 +102117,8 @@
         "text": "Because it was not peeling very well!",
         "kind": "phrase"
       }
-    ]
+    ],
+    "voiceStyle": "comic"
   },
   {
     "text": "Why was the math book sad?",
@@ -102133,7 +102142,8 @@
         "text": "Because it had too many problems!",
         "kind": "phrase"
       }
-    ]
+    ],
+    "voiceStyle": "comic"
   },
   {
     "text": "What do you call a sleeping dinosaur?",
@@ -102157,7 +102167,8 @@
         "text": "A dino-snore!",
         "kind": "phrase"
       }
-    ]
+    ],
+    "voiceStyle": "comic"
   },
   {
     "text": "Why was the teddy bear never hungry?",
@@ -102181,7 +102192,8 @@
         "text": "Because it was always stuffed!",
         "kind": "phrase"
       }
-    ]
+    ],
+    "voiceStyle": "comic"
   },
   {
     "text": "What is a shark’s favorite sandwich?",
@@ -102205,7 +102217,8 @@
         "text": "Peanut butter and jellyfish!",
         "kind": "phrase"
       }
-    ]
+    ],
+    "voiceStyle": "comic"
   },
   {
     "text": "Why did the boy throw his clock out the window?",
@@ -102229,7 +102242,8 @@
         "text": "He wanted to see time fly!",
         "kind": "phrase"
       }
-    ]
+    ],
+    "voiceStyle": "comic"
   },
   {
     "text": "Why do eggs never tell jokes?",
@@ -102253,7 +102267,8 @@
         "text": "Because they might crack up!",
         "kind": "phrase"
       }
-    ]
+    ],
+    "voiceStyle": "comic"
   },
   {
     "text": "Where do cows go on Friday night?",
@@ -102277,7 +102292,8 @@
         "text": "To the moo-vies!",
         "kind": "phrase"
       }
-    ]
+    ],
+    "voiceStyle": "comic"
   },
   {
     "text": "What do you call fake spaghetti?",
@@ -102301,7 +102317,8 @@
         "text": "An im-pasta!",
         "kind": "phrase"
       }
-    ]
+    ],
+    "voiceStyle": "comic"
   },
   {
     "text": "What happens to a frog’s car when it breaks?",
@@ -102325,7 +102342,8 @@
         "text": "It gets toad away!",
         "kind": "phrase"
       }
-    ]
+    ],
+    "voiceStyle": "comic"
   },
   {
     "text": "Why cannot a bicycle stand up by itself?",
@@ -102349,7 +102367,8 @@
         "text": "Because it is two-tired!",
         "kind": "phrase"
       }
-    ]
+    ],
+    "voiceStyle": "comic"
   },
   {
     "text": "What is a pirate’s favorite letter in English?",
@@ -102373,7 +102392,8 @@
         "text": "You think R, but it is the C!",
         "kind": "phrase"
       }
-    ]
+    ],
+    "voiceStyle": "comic"
   },
   {
     "text": "Snap snap! Watch my sideways dance!",
@@ -102385,7 +102405,8 @@
         "text": "Snap snap! Watch my sideways dance!",
         "kind": "phrase"
       }
-    ]
+    ],
+    "voiceStyle": "crab"
   },
   {
     "text": "Ribbit boing! Jump high like me!",
@@ -102397,7 +102418,8 @@
         "text": "Ribbit boing! Jump high like me!",
         "kind": "phrase"
       }
-    ]
+    ],
+    "voiceStyle": "frog"
   },
   {
     "text": "Quack quack! I hid the bananas!",
@@ -102409,7 +102431,8 @@
         "text": "Quack quack! I hid the bananas!",
         "kind": "phrase"
       }
-    ]
+    ],
+    "voiceStyle": "duck"
   },
   {
     "text": "Beep boop! Take me to spaghetti!",
@@ -102421,7 +102444,112 @@
         "text": "Beep boop! Take me to spaghetti!",
         "kind": "phrase"
       }
-    ]
+    ],
+    "voiceStyle": "alien"
+  },
+  {
+    "text": "Roar-boogie! My tiny arms are doing a victory dance!",
+    "hash": "372f3ddba5707f90",
+    "isPureTurkish": false,
+    "segments": [
+      {
+        "lang": "en",
+        "text": "Roar-boogie! My tiny arms are doing a victory dance!",
+        "kind": "phrase"
+      }
+    ],
+    "voiceStyle": "dino"
+  },
+  {
+    "text": "Ah-choo! Oops, I sneezed rainbow bubbles on your screen!",
+    "hash": "a46384621f5dd927",
+    "isPureTurkish": false,
+    "segments": [
+      {
+        "lang": "en",
+        "text": "Ah-choo! Oops, I sneezed rainbow bubbles on your screen!",
+        "kind": "phrase"
+      }
+    ],
+    "voiceStyle": "dragon"
+  },
+  {
+    "text": "Whoa! Watch out, I am slipping on my own peel! Wee!",
+    "hash": "f5bdc8cf60de1f35",
+    "isPureTurkish": false,
+    "segments": [
+      {
+        "lang": "en",
+        "text": "Whoa! Watch out, I am slipping on my own peel! Wee!",
+        "kind": "phrase"
+      }
+    ],
+    "voiceStyle": "duck"
+  },
+  {
+    "text": "Beep boop! Error! Too many smart answers! Initiating silly dance!",
+    "hash": "50ce3083845b293d",
+    "isPureTurkish": false,
+    "segments": [
+      {
+        "lang": "en",
+        "text": "Beep boop! Error! Too many smart answers! Initiating silly dance!",
+        "kind": "phrase"
+      }
+    ],
+    "voiceStyle": "robot"
+  },
+  {
+    "text": "Ribbit boing! Your brain is faster than my giant frog tongue!",
+    "hash": "a19a66e8e9acdd22",
+    "isPureTurkish": false,
+    "segments": [
+      {
+        "lang": "en",
+        "text": "Ribbit boing! Your brain is faster than my giant frog tongue!",
+        "kind": "phrase"
+      }
+    ],
+    "voiceStyle": "frog"
+  },
+  {
+    "text": "Quack quack! You just earned a golden rubber duck award!",
+    "hash": "b30461a0b76afec8",
+    "isPureTurkish": false,
+    "segments": [
+      {
+        "lang": "en",
+        "text": "Quack quack! You just earned a golden rubber duck award!",
+        "kind": "phrase"
+      }
+    ],
+    "voiceStyle": "duck"
+  },
+  {
+    "text": "Bleep bloop! Earth kid brain power is off the charts!",
+    "hash": "b1d9436339d8200b",
+    "isPureTurkish": false,
+    "segments": [
+      {
+        "lang": "en",
+        "text": "Bleep bloop! Earth kid brain power is off the charts!",
+        "kind": "phrase"
+      }
+    ],
+    "voiceStyle": "alien"
+  },
+  {
+    "text": "Snap snap! High claw for an awesome English superstar!",
+    "hash": "93ccdc185264f936",
+    "isPureTurkish": false,
+    "segments": [
+      {
+        "lang": "en",
+        "text": "Snap snap! High claw for an awesome English superstar!",
+        "kind": "phrase"
+      }
+    ],
+    "voiceStyle": "crab"
   },
   {
     "text": "A flying lion",
@@ -102709,7 +102837,8 @@
         "text": "Say it like a silly beep-boop robot!",
         "kind": "phrase"
       }
-    ]
+    ],
+    "voiceStyle": "robot"
   },
   {
     "text": "Say it like a giant stomping dinosaur!",
@@ -102721,7 +102850,8 @@
         "text": "Say it like a giant stomping dinosaur!",
         "kind": "phrase"
       }
-    ]
+    ],
+    "voiceStyle": "dino"
   },
   {
     "text": "Say it in a tiny squeaky mouse voice!",
@@ -102733,7 +102863,8 @@
         "text": "Say it in a tiny squeaky mouse voice!",
         "kind": "phrase"
       }
-    ]
+    ],
+    "voiceStyle": "duck"
   },
   {
     "text": "Say it like a cheerful pirate captain!",
@@ -102745,7 +102876,8 @@
         "text": "Say it like a cheerful pirate captain!",
         "kind": "phrase"
       }
-    ]
+    ],
+    "voiceStyle": "pirate"
   },
   {
     "text": "Sing it like a pop superstar on stage!",
@@ -102757,7 +102889,8 @@
         "text": "Sing it like a pop superstar on stage!",
         "kind": "phrase"
       }
-    ]
+    ],
+    "voiceStyle": "superstar"
   },
   {
     "text": "Mix crazy bricks to build a funny English sentence!",

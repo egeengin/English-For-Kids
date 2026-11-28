@@ -17,6 +17,7 @@ import {
   LEO_TICKLE_LINES,
   KID_JOKES,
   ISLAND_CRITTERS,
+  SILLY_SURPRISE_GUESTS,
   SILLY_SENTENCE_PARTS,
   SILLY_VOICE_CHALLENGES,
 } from '../src/data/funnyData.js';
@@ -37,9 +38,15 @@ function hashClip(text) {
 }
 
 const en = new Set();
-const add = (val) => {
+const voiceStyleByText = new Map();
+const add = (val, voiceStyle = null) => {
   const cleaned = cleanText(val);
-  if (cleaned && cleaned.length > 0) en.add(cleaned);
+  if (cleaned && cleaned.length > 0) {
+    en.add(cleaned);
+    if (voiceStyle) {
+      voiceStyleByText.set(cleaned, voiceStyle);
+    }
+  }
 };
 
 // 1. Curriculum Levels
@@ -343,17 +350,24 @@ try {
   // ignore
 }
 
-// 19. Silly Island, Jokes, Critters, Tickles & Sentence Lab
-for (const line of LEO_TICKLE_LINES || []) add(line);
+// 19. Silly Island, Jokes, Critters, Surprise Guests, Tickles & Sentence Lab
+for (const line of LEO_TICKLE_LINES || []) add(line, 'comic');
 for (const joke of KID_JOKES || []) {
   add(joke.setup);
-  add(joke.punchline);
+  add(joke.punchline, 'comic');
 }
-for (const critter of ISLAND_CRITTERS || []) add(critter.line);
+for (const critter of ISLAND_CRITTERS || []) {
+  add(critter.line, critter.voiceStyle || 'comic');
+}
+for (const guest of SILLY_SURPRISE_GUESTS || []) {
+  add(guest.line, guest.voiceStyle || 'comic');
+}
 for (const group of Object.values(SILLY_SENTENCE_PARTS || {})) {
   for (const part of group || []) add(part.text);
 }
-for (const vc of SILLY_VOICE_CHALLENGES || []) add(vc.prompt);
+for (const vc of SILLY_VOICE_CHALLENGES || []) {
+  add(vc.prompt, vc.voiceStyle || 'comic');
+}
 add('Mix crazy bricks to build a funny English sentence!');
 
 // 20. Carrier phrases used by resolveSequentialAssets
@@ -442,12 +456,17 @@ for (let streak = 1; streak <= 30; streak++) {
   add(`You are on a ${streak}-day streak!`);
 }
 
-const all = [...en].map((t) => ({
-  text: t,
-  hash: hashClip(t),
-  isPureTurkish: isPureTurkishText(t),
-  segments: splitBilingualSegments(t),
-}));
+const all = [...en].map((t) => {
+  const entry = {
+    text: t,
+    hash: hashClip(t),
+    isPureTurkish: isPureTurkishText(t),
+    segments: splitBilingualSegments(t),
+  };
+  const style = voiceStyleByText.get(t);
+  if (style) entry.voiceStyle = style;
+  return entry;
+});
 console.log('Total unique English speech texts:', all.length);
 await writeFile('scripts/speech_targets.json', `${JSON.stringify(all, null, 2)}\n`);
 console.log('Saved to scripts/speech_targets.json');

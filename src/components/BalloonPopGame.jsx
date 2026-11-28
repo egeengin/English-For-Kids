@@ -117,6 +117,7 @@ function createInitialDeck(categoryId = 'all', masteredIds = new Set(), reviewId
 export default function BalloonPopGame({
   onRewardEarned,
   onQuestionCompleted,
+  onTriggerSillyGuest,
   customWords = [],
   isMuted = false,
 }) {
@@ -323,15 +324,27 @@ export default function BalloonPopGame({
 
       const nextIdx = roundIdx + 1;
       const moveNext = () => finishOrAdvanceRound(nextIdx);
+      const triggerSurprise = Boolean(onTriggerSillyGuest && (nextStreak === 4 || nextStreak === 8));
 
       if (!isMuted) {
-        advanceTimerRef.current = setTimeout(moveNext, 4800);
+        advanceTimerRef.current = setTimeout(moveNext, triggerSurprise ? 6200 : 4800);
         speakEnglish(`Great job! ${targetItem.repeatPhrase}`, () => {
+          if (triggerSurprise) {
+            onTriggerSillyGuest(null, { isQuizSurprise: true });
+            if (advanceTimerRef.current) {
+              clearTimeout(advanceTimerRef.current);
+              advanceTimerRef.current = setTimeout(moveNext, 3200);
+            }
+            return;
+          }
           if (advanceTimerRef.current) {
             clearTimeout(advanceTimerRef.current);
             advanceTimerRef.current = setTimeout(moveNext, 650);
           }
         });
+      } else if (triggerSurprise) {
+        onTriggerSillyGuest(null, { isQuizSurprise: true });
+        advanceTimerRef.current = setTimeout(moveNext, 2400);
       } else {
         advanceTimerRef.current = setTimeout(moveNext, 1300);
       }

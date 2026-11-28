@@ -1,5 +1,6 @@
-import React, { lazy, Suspense, useState, useEffect, useCallback } from 'react';
+import React, { lazy, Suspense, useState, useEffect, useCallback, useRef } from 'react';
 import Navbar from './components/Navbar';
+import SillyPopInOverlay from './components/SillyPopInOverlay';
 const GameArena = lazy(() => import('./components/GameArena'));
 const ParentDashboard = lazy(() => import('./components/ParentDashboard'));
 const MathGateModal = lazy(() => import('./components/MathGateModal'));
@@ -36,6 +37,7 @@ import {
 import { loadSavedState, saveState, VALID_KID_TABS, INITIAL_STATE } from './utils/storage';
 import { saveGeminiApiKey } from './utils/gemini';
 import { stopSpeech, cancelHoverSpeech, preloadSpeechManifest } from './utils/speech';
+import { pickSillySurpriseGuest } from './data/funnyData';
 import { getDueReviewCount, clearReviewTracker } from './utils/reviewTracker';
 import { clearCompletedKeys } from './utils/seenTracker';
 import {
@@ -94,6 +96,22 @@ export default function App() {
     stageId: 'stage-1',
     dayId: 'day-1',
   });
+  const [sillyPopup, setSillyPopup] = useState(null);
+  const surpriseCounterRef = useRef(0);
+
+  const handleCloseSillyPopup = useCallback(() => {
+    setSillyPopup(null);
+  }, []);
+
+  const handleTriggerSillyGuest = useCallback((customGuest = null, { isQuizSurprise = false } = {}) => {
+    const guest = customGuest || pickSillySurpriseGuest(surpriseCounterRef.current);
+    surpriseCounterRef.current += 1;
+    setSillyPopup({
+      guest,
+      isQuizSurprise: Boolean(isQuizSurprise),
+      triggerId: Date.now() + surpriseCounterRef.current,
+    });
+  }, []);
 
   // Preload audio manifest immediately on boot so hover/click speech resolves synchronously
   useEffect(() => {
@@ -120,6 +138,7 @@ export default function App() {
   const handleTabChange = (tabId) => {
     stopSpeech();
     cancelHoverSpeech();
+    setSillyPopup(null);
     if (tabId === 'parent') {
       if (!isParentUnlocked) {
         setIsMathGateOpen(true);
@@ -140,6 +159,7 @@ export default function App() {
   const handleLaunchQuest = (dayId, step = 'learn') => {
     stopSpeech();
     cancelHoverSpeech();
+    setSillyPopup(null);
     const targetDayId = dayId || selectedDayId || 'day-1';
     handleSelectDayId(targetDayId);
     setRequestedQuestStep((prev) => ({
@@ -671,6 +691,7 @@ export default function App() {
             onClaimChest={handleClaimQuestChest}
             onNavigateTab={handleTabChange}
             onOpenWalkieTalkie={() => setIsWalkieTalkieOpen(true)}
+            onTriggerSillyGuest={handleTriggerSillyGuest}
             isMuted={state.soundMuted}
           />
         )}
@@ -698,6 +719,7 @@ export default function App() {
             onMarkQuestStep={handleMarkQuestStep}
             onMarkSpokenPhrase={handleMarkSpokenPhrase}
             onBackToIsland={() => handleTabChange('island')}
+            onTriggerSillyGuest={handleTriggerSillyGuest}
             childName={childName}
             isMuted={state.soundMuted}
           />
@@ -714,6 +736,7 @@ export default function App() {
             onQuestionCompleted={handleQuestionCompleted}
             onOpenPrintable={handleOpenPrintable}
             onSwitchToDay={handleSwitchToDay}
+            onTriggerSillyGuest={handleTriggerSillyGuest}
             isMuted={state.soundMuted}
             childName={childName}
           />
@@ -836,6 +859,7 @@ export default function App() {
             onQuestionCompleted={handleQuestionCompleted}
             customWords={state.customWords || []}
             onNavigateToWorkshop={() => setCurrentTab('daily')}
+            onTriggerSillyGuest={handleTriggerSillyGuest}
             isMuted={state.soundMuted}
           />
         )}
@@ -853,7 +877,11 @@ export default function App() {
         )}
 
         {currentTab === 'questions' && (
-          <QuestionQuizGame onRewardEarned={handleRewardEarned} isMuted={state.soundMuted} />
+          <QuestionQuizGame
+            onRewardEarned={handleRewardEarned}
+            onTriggerSillyGuest={handleTriggerSillyGuest}
+            isMuted={state.soundMuted}
+          />
         )}
 
         {currentTab === 'quick_speak' && (
@@ -1052,6 +1080,15 @@ export default function App() {
         totalBricks={state.bricks || 12}
         totalStars={state.stars || 36}
         isMuted={state.soundMuted}
+      />
+
+      {/* Animated Silly Island Pop-In Comedy Overlay */}
+      <SillyPopInOverlay
+        key={sillyPopup?.triggerId || 'silly-idle'}
+        guest={sillyPopup?.guest || null}
+        isQuizSurprise={Boolean(sillyPopup?.isQuizSurprise)}
+        isMuted={state.soundMuted}
+        onClose={handleCloseSillyPopup}
       />
 
     </div>

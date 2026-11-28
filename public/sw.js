@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lego-english-v8';
+const CACHE_NAME = 'lego-english-v9';
 
 // Static icon only — never precache HTML or JSON so updates deploy cleanly
 const PRECACHE_ASSETS = [

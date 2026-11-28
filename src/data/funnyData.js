@@ -116,7 +116,12 @@ export const ISLAND_CRITTERS = [
     emoji: '🦀',
     name: 'Captain Pinch',
     line: 'Snap snap! Watch my sideways dance!',
-    sfx: 'pop',
+    sfx: 'squeak',
+    voiceStyle: 'crab',
+    animation: 'crab-scuttle',
+    gagProps: ['🫧', '🦀', '✨'],
+    actionCaption: 'Snapping claws sideways!',
+    accentClass: 'from-rose-100 via-orange-50 to-amber-100 border-rose-400',
   },
   {
     id: 'frog',
@@ -124,20 +129,158 @@ export const ISLAND_CRITTERS = [
     name: 'Bouncy Frog',
     line: 'Ribbit boing! Jump high like me!',
     sfx: 'boing',
+    voiceStyle: 'frog',
+    animation: 'bounce-drop',
+    gagProps: ['🪰', '💦', '⭐'],
+    actionCaption: 'Boinging super high!',
+    accentClass: 'from-emerald-100 via-lime-50 to-teal-100 border-emerald-400',
   },
   {
     id: 'duck',
     emoji: '🦆',
     name: 'Giggle Duck',
     line: 'Quack quack! I hid the bananas!',
-    sfx: 'toot',
+    sfx: 'quack',
+    voiceStyle: 'duck',
+    animation: 'peek-right',
+    gagProps: ['🍌', '🍌', '💥'],
+    actionCaption: 'Dropping secret bananas!',
+    accentClass: 'from-yellow-100 via-amber-50 to-orange-100 border-amber-400',
   },
   {
     id: 'ufo',
     emoji: '🛸',
     name: 'Mini Alien',
     line: 'Beep boop! Take me to spaghetti!',
-    sfx: 'giggle',
+    sfx: 'robot',
+    voiceStyle: 'alien',
+    animation: 'ufo-zoom',
+    gagProps: ['🍝', '🛸', '⚡'],
+    actionCaption: 'Beaming up spaghetti!',
+    accentClass: 'from-violet-100 via-fuchsia-50 to-sky-100 border-violet-400',
+  },
+  {
+    id: 'dino',
+    emoji: '🦖',
+    name: 'Disco Dino',
+    line: 'Roar-boogie! My tiny arms are doing a victory dance!',
+    sfx: 'toot',
+    voiceStyle: 'dino',
+    animation: 'disco-spin',
+    gagProps: ['🪩', '🎵', '💥'],
+    actionCaption: 'Tiny-arm disco dance!',
+    accentClass: 'from-lime-100 via-emerald-50 to-yellow-100 border-lime-500',
+  },
+  {
+    id: 'dragon',
+    emoji: '🐉',
+    name: 'Sneezy Dragon',
+    line: 'Ah-choo! Oops, I sneezed rainbow bubbles on your screen!',
+    sfx: 'slide',
+    voiceStyle: 'dragon',
+    animation: 'dragon-sneeze',
+    gagProps: ['🌈', '🫧', '✨'],
+    actionCaption: 'Sneezing rainbow bubbles!',
+    accentClass: 'from-sky-100 via-indigo-50 to-pink-100 border-indigo-400',
+  },
+];
+
+export const SILLY_SURPRISE_GUESTS = [
+  {
+    id: 'banana',
+    emoji: '🍌',
+    name: 'Slippery Banana',
+    line: 'Whoa! Watch out, I am slipping on my own peel! Wee!',
+    sfx: 'slide',
+    voiceStyle: 'duck',
+    animation: 'zoom-across',
+    gagProps: ['🍌', '💨', '⭐'],
+    actionCaption: 'Slipping across your screen!',
+    accentClass: 'from-yellow-100 via-amber-50 to-yellow-200 border-amber-400',
+  },
+  {
+    id: 'goofy-bot',
+    emoji: '🤖',
+    name: 'Goofy Bot',
+    line: 'Beep boop! Error! Too many smart answers! Initiating silly dance!',
+    sfx: 'robot',
+    voiceStyle: 'robot',
+    animation: 'disco-spin',
+    gagProps: ['⚡', '🔩', '🪩'],
+    actionCaption: 'Short-circuiting with giggles!',
+    accentClass: 'from-cyan-100 via-sky-50 to-indigo-100 border-cyan-400',
+  },
+  {
+    id: 'rocket-frog',
+    emoji: '🐸',
+    name: 'Rocket Frog',
+    line: 'Ribbit boing! Your brain is faster than my giant frog tongue!',
+    sfx: 'boing',
+    voiceStyle: 'frog',
+    animation: 'bounce-drop',
+    gagProps: ['🚀', '🫧', '⭐'],
+    actionCaption: 'Super-boinging over your quiz!',
+    accentClass: 'from-emerald-100 via-green-50 to-lime-100 border-emerald-400',
+  },
+  {
+    id: 'prof-quack',
+    emoji: '🦆',
+    name: 'Professor Quack',
+    line: 'Quack quack! You just earned a golden rubber duck award!',
+    sfx: 'quack',
+    voiceStyle: 'duck',
+    animation: 'peek-right',
+    gagProps: ['🎓', '🍌', '✨'],
+    actionCaption: 'Honking a duck diploma!',
+    accentClass: 'from-amber-100 via-yellow-50 to-orange-100 border-amber-400',
+  },
+  {
+    id: 'disco-dino',
+    emoji: '🦖',
+    name: 'Disco Dino',
+    line: 'Roar-boogie! My tiny arms are doing a victory dance!',
+    sfx: 'toot',
+    voiceStyle: 'dino',
+    animation: 'disco-spin',
+    gagProps: ['🪩', '🎵', '💥'],
+    actionCaption: 'Stomping a victory boogie!',
+    accentClass: 'from-lime-100 via-emerald-50 to-yellow-100 border-lime-500',
+  },
+  {
+    id: 'sneezy-dragon',
+    emoji: '🐉',
+    name: 'Sneezy Dragon',
+    line: 'Ah-choo! Oops, I sneezed rainbow bubbles on your screen!',
+    sfx: 'slide',
+    voiceStyle: 'dragon',
+    animation: 'dragon-sneeze',
+    gagProps: ['🌈', '🫧', '✨'],
+    actionCaption: 'Sneezing rainbow bubbles!',
+    accentClass: 'from-sky-100 via-indigo-50 to-pink-100 border-indigo-400',
+  },
+  {
+    id: 'pasta-alien',
+    emoji: '🛸',
+    name: 'Spaghetti Alien',
+    line: 'Bleep bloop! Earth kid brain power is off the charts!',
+    sfx: 'robot',
+    voiceStyle: 'alien',
+    animation: 'ufo-zoom',
+    gagProps: ['🍝', '🛸', '🌟'],
+    actionCaption: 'Abducting a plate of pasta!',
+    accentClass: 'from-purple-100 via-fuchsia-50 to-sky-100 border-purple-400',
+  },
+  {
+    id: 'captain-pinch',
+    emoji: '🦀',
+    name: 'Captain Pinch',
+    line: 'Snap snap! High claw for an awesome English superstar!',
+    sfx: 'squeak',
+    voiceStyle: 'crab',
+    animation: 'crab-scuttle',
+    gagProps: ['🦀', '🫧', '🎉'],
+    actionCaption: 'Clapping with giant claws!',
+    accentClass: 'from-rose-100 via-orange-50 to-pink-100 border-rose-400',
   },
 ];
 
@@ -177,11 +320,11 @@ export const SILLY_SENTENCE_PARTS = {
 };
 
 export const SILLY_VOICE_CHALLENGES = [
-  { id: 'robot', emoji: '🤖', label: 'Robot Voice', prompt: 'Say it like a silly beep-boop robot!' },
-  { id: 'dino', emoji: '🦖', label: 'Giant Dino', prompt: 'Say it like a giant stomping dinosaur!' },
-  { id: 'mouse', emoji: '🐭', label: 'Tiny Mouse', prompt: 'Say it in a tiny squeaky mouse voice!' },
-  { id: 'pirate', emoji: '🏴‍☠️', label: 'Pirate Captain', prompt: 'Say it like a cheerful pirate captain!' },
-  { id: 'opera', emoji: '🎤', label: 'Superstar', prompt: 'Sing it like a pop superstar on stage!' },
+  { id: 'robot', emoji: '🤖', label: 'Robot Voice', voiceStyle: 'robot', prompt: 'Say it like a silly beep-boop robot!' },
+  { id: 'dino', emoji: '🦖', label: 'Giant Dino', voiceStyle: 'dino', prompt: 'Say it like a giant stomping dinosaur!' },
+  { id: 'mouse', emoji: '🐭', label: 'Tiny Mouse', voiceStyle: 'duck', prompt: 'Say it in a tiny squeaky mouse voice!' },
+  { id: 'pirate', emoji: '🏴‍☠️', label: 'Pirate Captain', voiceStyle: 'pirate', prompt: 'Say it like a cheerful pirate captain!' },
+  { id: 'opera', emoji: '🎤', label: 'Superstar', voiceStyle: 'superstar', prompt: 'Sing it like a pop superstar on stage!' },
 ];
 
 export const FUNNY_COMBO_CHEERS = [
@@ -233,4 +376,15 @@ export function getFunnyLineByIndex(list = [], idx = 0) {
   if (!Array.isArray(list) || list.length === 0) return '';
   const safeIdx = Math.abs(Math.floor(Number(idx) || 0)) % list.length;
   return list[safeIdx];
+}
+
+export function pickSillySurpriseGuest(seedIndex = 0) {
+  const safeIdx = Math.abs(Math.floor(Number(seedIndex) || 0)) % SILLY_SURPRISE_GUESTS.length;
+  return SILLY_SURPRISE_GUESTS[safeIdx];
+}
+
+export function shouldTriggerQuizSurprise(correctCount = 0, streak = 0) {
+  const count = Math.floor(Number(correctCount) || 0);
+  const s = Math.floor(Number(streak) || 0);
+  return s === 3 || s === 6 || (count > 0 && count % 4 === 0);
 }

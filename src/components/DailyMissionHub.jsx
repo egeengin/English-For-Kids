@@ -34,7 +34,11 @@ import {
   playGentleWobble,
 } from '../utils/soundEffects';
 import { launchFireworksShow } from '../utils/fireworks';
-import { FUNNY_COMBO_CHEERS, getFunnyLineByIndex } from '../data/funnyData';
+import {
+  FUNNY_COMBO_CHEERS,
+  getFunnyLineByIndex,
+  shouldTriggerQuizSurprise,
+} from '../data/funnyData';
 import { recordMissedWord, recordMasteredWord } from '../utils/reviewTracker';
 import { useVoiceQuizAnswer } from '../utils/useVoiceQuizAnswer';
 import {
@@ -66,6 +70,7 @@ export default function DailyMissionHub({
   onMarkQuestStep,
   onMarkSpokenPhrase,
   onBackToIsland,
+  onTriggerSillyGuest,
   childName = 'Deniz',
   isMuted = false,
 }) {
@@ -85,6 +90,14 @@ export default function DailyMissionHub({
   const [missedQuestionIds, setMissedQuestionIds] = useState(() => new Set());
   const [quizStreak, setQuizStreak] = useState(0);
   const [starBurst, setStarBurst] = useState(null);
+  const quizCorrectCountRef = useRef(0);
+  const quizSurpriseTimerRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (quizSurpriseTimerRef.current) clearTimeout(quizSurpriseTimerRef.current);
+    };
+  }, []);
 
   // Learn-step inline voice echo & listen tracking state
   const [learnListeningWord, setLearnListeningWord] = useState(null);
@@ -257,6 +270,10 @@ export default function DailyMissionHub({
         playSuccess(isMuted);
         const nextCombo = wrongOptionIds.size === 0 ? quizStreak + 1 : 1;
         setQuizStreak(nextCombo);
+        quizCorrectCountRef.current += 1;
+        const triggerSurpriseNow = Boolean(
+          onTriggerSillyGuest && shouldTriggerQuizSurprise(quizCorrectCountRef.current, nextCombo)
+        );
         try {
           confetti({
             particleCount: nextCombo >= 3 ? 75 : 45,
@@ -281,11 +298,25 @@ export default function DailyMissionHub({
               : '+1 ⭐'
           );
         }
+        if (quizSurpriseTimerRef.current) clearTimeout(quizSurpriseTimerRef.current);
         if (!isMuted) {
-          setTimeout(
-            () => speakEnglish(opt.textEn, undefined, { rate: isSlowMode ? 0.8 : 1.0 }),
+          let surpriseFired = false;
+          const fireSurprise = () => {
+            if (surpriseFired || !triggerSurpriseNow) return;
+            surpriseFired = true;
+            onTriggerSillyGuest(null, { isQuizSurprise: true });
+          };
+          quizSurpriseTimerRef.current = setTimeout(
+            () =>
+              speakEnglish(opt.textEn, fireSurprise, {
+                rate: isSlowMode ? 0.8 : 1.0,
+              }),
             280
           );
+        } else if (triggerSurpriseNow) {
+          quizSurpriseTimerRef.current = setTimeout(() => {
+            onTriggerSillyGuest(null, { isQuizSurprise: true });
+          }, 400);
         }
         if (onSaveDailyQuizAnswer) {
           onSaveDailyQuizAnswer(questionId, opt.id);
@@ -320,6 +351,7 @@ export default function DailyMissionHub({
       onQuestionCompleted,
       onRewardEarned,
       onSaveDailyQuizAnswer,
+      onTriggerSillyGuest,
       quizStreak,
       stopQuizSpeech,
       triggerBurst,

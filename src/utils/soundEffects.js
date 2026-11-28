@@ -315,7 +315,7 @@ export function playWobble(isMuted = false) { return playGentleWobble(isMuted); 
 export function playWrong(isMuted = false) { return playDiDit(isMuted); }
 
 /**
- * Bouncy cartoon spring boing sound
+ * Bouncy cartoon spring boing sound (FM-modulated elastic wobble)
  */
 export function playBoing(isMuted = false) {
   if (isMuted) return;
@@ -324,21 +324,32 @@ export function playBoing(isMuted = false) {
 
   const now = ctx.currentTime;
   const osc = ctx.createOscillator();
+  const lfo = ctx.createOscillator();
+  const lfoGain = ctx.createGain();
   const gain = ctx.createGain();
 
   osc.type = 'triangle';
-  osc.frequency.setValueAtTime(150, now);
-  osc.frequency.exponentialRampToValueAtTime(520, now + 0.1);
-  osc.frequency.exponentialRampToValueAtTime(260, now + 0.2);
-  osc.frequency.exponentialRampToValueAtTime(440, now + 0.31);
+  osc.frequency.setValueAtTime(140, now);
+  osc.frequency.exponentialRampToValueAtTime(520, now + 0.12);
+  osc.frequency.exponentialRampToValueAtTime(240, now + 0.25);
+  osc.frequency.exponentialRampToValueAtTime(420, now + 0.38);
 
-  gain.gain.setValueAtTime(0.28, now);
-  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+  lfo.type = 'sine';
+  lfo.frequency.setValueAtTime(18, now);
+  lfoGain.gain.setValueAtTime(45, now);
+
+  lfo.connect(lfoGain);
+  lfoGain.connect(osc.frequency);
+
+  gain.gain.setValueAtTime(0.3, now);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
 
   osc.connect(gain);
   gain.connect(ctx.destination);
   osc.start(now);
-  osc.stop(now + 0.32);
+  lfo.start(now);
+  osc.stop(now + 0.43);
+  lfo.stop(now + 0.43);
 }
 
 /**
@@ -370,7 +381,7 @@ export function playGiggle(isMuted = false) {
 }
 
 /**
- * Bright, playful cartoon duck-quack / slide-whistle double chirp (clean triangle + sine waves)
+ * Goofy cartoon trombone / raspberry toot sound
  */
 export function playSillyToot(isMuted = false) {
   if (isMuted) return;
@@ -378,21 +389,29 @@ export function playSillyToot(isMuted = false) {
   if (!ctx) return;
 
   const now = ctx.currentTime;
-  [0, 0.11].forEach((offset, idx) => {
+  [0, 0.14].forEach((offset, idx) => {
     const t = now + offset;
+    const dur = idx === 0 ? 0.11 : 0.24;
     const osc = ctx.createOscillator();
+    const filter = ctx.createBiquadFilter();
     const gain = ctx.createGain();
-    osc.type = idx === 0 ? 'triangle' : 'sine';
-    osc.frequency.setValueAtTime(idx === 0 ? 520 : 660, t);
-    osc.frequency.exponentialRampToValueAtTime(idx === 0 ? 340 : 490, t + 0.085);
 
-    gain.gain.setValueAtTime(0.24, t);
-    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(idx === 0 ? 155 : 135, t);
+    osc.frequency.exponentialRampToValueAtTime(idx === 0 ? 92 : 68, t + dur);
 
-    osc.connect(gain);
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(idx === 0 ? 560 : 420, t);
+    filter.Q.setValueAtTime(2.4, t);
+
+    gain.gain.setValueAtTime(0.28, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+
+    osc.connect(filter);
+    filter.connect(gain);
     gain.connect(ctx.destination);
     osc.start(t);
-    osc.stop(t + 0.095);
+    osc.stop(t + dur + 0.01);
   });
 }
 
@@ -419,6 +438,199 @@ export function playComicPop(isMuted = false) {
   gain.connect(ctx.destination);
   osc.start(now);
   osc.stop(now + 0.09);
+}
+
+/**
+ * Nasal cartoon double "QUACK-QUACK!" formant sweep
+ */
+export function playDuckQuack(isMuted = false) {
+  if (isMuted) return;
+  const ctx = getAudioContext();
+  if (!ctx) return;
+
+  const now = ctx.currentTime;
+  [0, 0.15].forEach((offset, idx) => {
+    const t = now + offset;
+    const osc = ctx.createOscillator();
+    const filter = ctx.createBiquadFilter();
+    const gain = ctx.createGain();
+
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(idx === 0 ? 330 : 350, t);
+    osc.frequency.exponentialRampToValueAtTime(idx === 0 ? 225 : 210, t + 0.11);
+
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(1150, t);
+    filter.frequency.exponentialRampToValueAtTime(620, t + 0.11);
+    filter.Q.setValueAtTime(3.2, t);
+
+    gain.gain.setValueAtTime(0.28, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
+
+    osc.connect(filter);
+    filter.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + 0.13);
+  });
+}
+
+/**
+ * Sci-fi "BLEEP-BLOOP-ZAP!" alien / robot frequency hops
+ */
+export function playRobotBleep(isMuted = false) {
+  if (isMuted) return;
+  const ctx = getAudioContext();
+  if (!ctx) return;
+
+  const now = ctx.currentTime;
+  const hops = [
+    { start: 680, end: 1120, t: 0, dur: 0.065 },
+    { start: 1240, end: 520, t: 0.075, dur: 0.075 },
+    { start: 840, end: 1480, t: 0.16, dur: 0.09 },
+  ];
+  hops.forEach((h) => {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'square';
+    osc.frequency.setValueAtTime(h.start, now + h.t);
+    osc.frequency.exponentialRampToValueAtTime(h.end, now + h.t + h.dur);
+
+    gain.gain.setValueAtTime(0.14, now + h.t);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + h.t + h.dur);
+
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now + h.t);
+    osc.stop(now + h.t + h.dur + 0.01);
+  });
+}
+
+/**
+ * Cartoon slide-whistle arc ("WHEEE-OOOP!")
+ */
+export function playCartoonSlideWhistle(isMuted = false) {
+  if (isMuted) return;
+  const ctx = getAudioContext();
+  if (!ctx) return;
+
+  const now = ctx.currentTime;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(420, now);
+  osc.frequency.exponentialRampToValueAtTime(1480, now + 0.18);
+  osc.frequency.exponentialRampToValueAtTime(340, now + 0.36);
+
+  gain.gain.setValueAtTime(0.26, now);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start(now);
+  osc.stop(now + 0.39);
+}
+
+/**
+ * Playful double squeaky-toy / rubber-duck chirp
+ */
+export function playSqueakyToy(isMuted = false) {
+  if (isMuted) return;
+  const ctx = getAudioContext();
+  if (!ctx) return;
+
+  const now = ctx.currentTime;
+  [0, 0.11].forEach((offset, idx) => {
+    const t = now + offset;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(idx === 0 ? 1150 : 1280, t);
+    osc.frequency.exponentialRampToValueAtTime(1820, t + 0.04);
+    osc.frequency.exponentialRampToValueAtTime(980, t + 0.085);
+
+    gain.gain.setValueAtTime(0.24, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
+
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + 0.095);
+  });
+}
+
+/**
+ * Classic comedy rimshot ("BA-DUM-TSS!") for joke punchlines
+ */
+export function playBaDumTss(isMuted = false) {
+  if (isMuted) return;
+  const ctx = getAudioContext();
+  if (!ctx) return;
+
+  const now = ctx.currentTime;
+  triggerKick(ctx, now);
+  triggerKick(ctx, now + 0.14);
+
+  const bufferSize = Math.floor(ctx.sampleRate * 0.28);
+  const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < bufferSize; i += 1) {
+    data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.25));
+  }
+  const noise = ctx.createBufferSource();
+  noise.buffer = buffer;
+
+  const filter = ctx.createBiquadFilter();
+  filter.type = 'highpass';
+  filter.frequency.setValueAtTime(4200, now + 0.28);
+
+  const gain = ctx.createGain();
+  gain.gain.setValueAtTime(0.22, now + 0.28);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.56);
+
+  noise.connect(filter);
+  filter.connect(gain);
+  gain.connect(ctx.destination);
+  noise.start(now + 0.28);
+}
+
+/**
+ * Unified comedy SFX dispatcher
+ */
+export function playCartoonSfx(sfxName, isMuted = false) {
+  if (isMuted) return;
+  switch (sfxName) {
+    case 'boing':
+      playBoing(false);
+      break;
+    case 'giggle':
+      playGiggle(false);
+      break;
+    case 'toot':
+      playSillyToot(false);
+      break;
+    case 'quack':
+      playDuckQuack(false);
+      break;
+    case 'robot':
+      playRobotBleep(false);
+      break;
+    case 'slide':
+      playCartoonSlideWhistle(false);
+      break;
+    case 'squeak':
+      playSqueakyToy(false);
+      break;
+    case 'badumtss':
+      playBaDumTss(false);
+      break;
+    case 'pop':
+    default:
+      playComicPop(false);
+      break;
+  }
 }
 
 // Cheerful upbeat Web Audio Kids Song Synthesizer (marimba melody + bass + beat)

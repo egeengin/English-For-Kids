@@ -101,11 +101,81 @@ def has_alnum(text):
     return any(ch.isalnum() for ch in str(text or ""))
 
 
-def get_voice_and_pitch(seg):
+CHARACTER_VOICE_MAP = {
+    "robot": ("en-US-BrianNeural", "+6Hz", "+8%"),
+    "alien": ("en-US-BrianNeural", "+6Hz", "+8%"),
+    "duck": ("en-GB-MaisieNeural", "+35Hz", "+12%"),
+    "dino": ("en-US-BrianNeural", "-26Hz", "-6%"),
+    "frog": ("en-US-BrianNeural", "-22Hz", "-4%"),
+    "dragon": ("en-US-BrianNeural", "-24Hz", "-5%"),
+    "crab": ("en-AU-WilliamMultilingualNeural", "+16Hz", "+16%"),
+    "pirate": ("en-GB-RyanNeural", "-14Hz", "+2%"),
+    "superstar": ("en-US-AvaNeural", "+16Hz", "+10%"),
+    "comic": ("en-US-AvaNeural", "+16Hz", "+10%"),
+}
+
+
+def get_voice_and_pitch(seg, voice_style=None):
     if seg.get("lang") == "tr":
         pitch = "+10Hz" if seg.get("kind") == "proper_noun" else "+5Hz"
-        return VOICE_TR, pitch
-    return VOICE_EN, "+0Hz"
+        return VOICE_TR, pitch, "+0%"
+    if voice_style and voice_style in CHARACTER_VOICE_MAP:
+        return CHARACTER_VOICE_MAP[voice_style]
+    return VOICE_EN, "+0Hz", "+0%"
+
+
+def resample_linear(samples, factor):
+    if not samples or abs(factor - 1.0) < 0.01:
+        return samples
+    out_len = max(1, int(len(samples) / factor))
+    max_idx = len(samples) - 1
+    out = []
+    for i in range(out_len):
+        pos = i * factor
+        idx0 = int(pos)
+        if idx0 >= max_idx:
+            out.append(samples[max_idx])
+        else:
+            frac = pos - idx0
+            val = samples[idx0] * (1.0 - frac) + samples[idx0 + 1] * frac
+            out.append(int(round(val)))
+    return out
+
+
+def apply_voice_style_dsp(samples, sr, voice_style):
+    if not samples or not voice_style:
+        return samples
+    out = list(samples)
+
+    if voice_style in ("robot", "alien"):
+        # Crisp 55Hz sci-fi ring modulation + 14ms metallic resonator echo
+        delay = int(0.014 * sr)
+        processed = []
+        for i, s in enumerate(out):
+            mod = 0.58 + 0.42 * math.sin(2.0 * math.pi * 55.0 * i / sr)
+            echo = out[i - delay] * 0.28 if i >= delay else 0.0
+            processed.append(s * mod + echo)
+        out = processed
+    elif voice_style == "duck":
+        # Cartoon high-pitched chipmunk/duck formant lift
+        out = resample_linear(out, 1.16)
+    elif voice_style in ("dino", "frog", "dragon"):
+        # Giant booming cartoon pitch drop + subtle cavern echo on dino/dragon
+        out = resample_linear(out, 0.90)
+        if voice_style in ("dino", "dragon"):
+            delay = int(0.035 * sr)
+            out = [
+                out[i] + (out[i - delay] * 0.24 if i >= delay else 0.0)
+                for i in range(len(out))
+            ]
+
+    peak = max((abs(s) for s in out), default=0)
+    if peak > 1000:
+        gain = min(2.0, 22000.0 / peak)
+        out = [max(-32767, min(32767, int(round(s * gain)))) for s in out]
+    else:
+        out = [max(-32767, min(32767, int(round(s)))) for s in out]
+    return out
 
 
 def read_wav_samples(wav_path):
@@ -156,7 +226,7 @@ def compute_rms(samples):
     return math.sqrt(total / len(samples))
 
 
-async def synthesize_segments_to_m4a(segments, m4a_path, wav_out_path=None):
+async def synthesize_segments_to_m4a(segments, m4a_path, wav_out_path=None, voice_style=None):
     clean_segs = []
     for seg in segments or []:
         t = sanitize_segment_text(seg.get("text", ""))
@@ -172,10 +242,10 @@ async def synthesize_segments_to_m4a(segments, m4a_path, wav_out_path=None):
 
     tmp_dir = tempfile.mkdtemp(prefix="tts_seg_")
     try:
-        if len(clean_segs) == 1 and wav_out_path is None:
-            voice, pitch = get_voice_and_pitch(clean_segs[0])
+        if len(clean_segs) == 1 and wav_out_path is None and not voice_style:
+            voice, pitch, rate = get_voice_and_pitch(clean_segs[0])
             mp3_path = os.path.join(tmp_dir, "single.mp3")
-            await edge_tts.Communicate(clean_segs[0]["text"], voice, pitch=pitch).save(mp3_path)
+            await edge_tts.Communicate(clean_segs[0]["text"], voice, pitch=pitch, rate=rate).save(mp3_path)
             subprocess.run(
                 ["afconvert", "-f", "m4af", "-d", "aac", mp3_path, m4a_path],
                 check=True,
@@ -187,10 +257,10 @@ async def synthesize_segments_to_m4a(segments, m4a_path, wav_out_path=None):
         # Synthesize each segment to 24kHz mono PCM WAV
         rendered = []
         for idx, seg in enumerate(clean_segs):
-            voice, pitch = get_voice_and_pitch(seg)
+            voice, pitch, rate = get_voice_and_pitch(seg, voice_style=voice_style)
             mp3_path = os.path.join(tmp_dir, f"seg_{idx}.mp3")
             wav_path = os.path.join(tmp_dir, f"seg_{idx}.wav")
-            await edge_tts.Communicate(seg["text"], voice, pitch=pitch).save(mp3_path)
+            await edge_tts.Communicate(seg["text"], voice, pitch=pitch, rate=rate).save(mp3_path)
             subprocess.run(
                 ["afconvert", "-f", "WAVE", "-d", f"LEI16@{SAMPLE_RATE}", "-c", "1", mp3_path, wav_path],
                 check=True,
@@ -199,6 +269,8 @@ async def synthesize_segments_to_m4a(segments, m4a_path, wav_out_path=None):
             )
             samples, sr = read_wav_samples(wav_path)
             samples = trim_and_fade_samples(samples, sr)
+            if voice_style and seg.get("lang") != "tr":
+                samples = apply_voice_style_dsp(samples, sr, voice_style)
             rendered.append({
                 "lang": seg["lang"],
                 "kind": seg["kind"],
@@ -245,6 +317,7 @@ async def synthesize_item(sem, item, progress):
     text = item["text"]
     slug = item["slug"]
     segments = item.get("segments") or [{"lang": "en", "text": text, "kind": "phrase"}]
+    voice_style = item.get("voice_style")
     force_regen = item.get("force_regen", False)
     m4a_path = os.path.join(OUTPUT_DIR, f"{slug}.m4a")
 
@@ -256,7 +329,7 @@ async def synthesize_item(sem, item, progress):
         for attempt in range(3):
             try:
                 tmp_m4a = os.path.join(OUTPUT_DIR, f"{slug}.tmp.m4a")
-                await synthesize_segments_to_m4a(segments, tmp_m4a)
+                await synthesize_segments_to_m4a(segments, tmp_m4a, voice_style=voice_style)
                 os.replace(tmp_m4a, m4a_path)
 
                 progress["completed"] += 1
@@ -308,6 +381,11 @@ async def main():
         help="Regenerate legacy public/audio/en/*deniz*.{m4a,wav} files",
     )
     parser.add_argument(
+        "--regen-funny",
+        action="store_true",
+        help="Force-regenerate funny comedy & surprise character clips using voiceStyle voices + DSP",
+    )
+    parser.add_argument(
         "--dry-run",
         action="store_true",
         help="Inspect segmentation and counts without calling TTS or writing files",
@@ -339,6 +417,7 @@ async def main():
     for t in targets:
         text = t["text"]
         segments = t.get("segments") or [{"lang": "en", "text": text, "kind": "phrase"}]
+        voice_style = t.get("voiceStyle")
         is_pure_tr = bool(t.get("isPureTurkish", False))
         has_tr = is_pure_tr or any(s.get("lang") == "tr" for s in segments) or len(segments) > 1
 
@@ -358,12 +437,13 @@ async def main():
 
         m4a_path = os.path.join(OUTPUT_DIR, f"{slug}.m4a")
         missing = not (os.path.exists(m4a_path) and os.path.getsize(m4a_path) > 500)
-        force_regen = bool(args.regen_bilingual and has_tr)
+        force_regen = bool((args.regen_bilingual and has_tr) or (args.regen_funny and voice_style))
 
         items.append({
             "text": text,
             "slug": slug,
             "segments": segments,
+            "voice_style": voice_style,
             "is_pure_tr": is_pure_tr,
             "has_tr": has_tr,
             "force_regen": force_regen,

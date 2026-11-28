@@ -517,7 +517,7 @@ test('soundEffects: covers playDiDit, suspended AudioContext resume, and beat st
     playGiggle(false);
     playSillyToot(false);
     playComicPop(false);
-    assert.equal(oscStartCount - beforeFunny, 8);
+    assert.equal(oscStartCount - beforeFunny, 9);
 
     const steps = [];
     startKidsSongBeat(false, 2, (s) => steps.push(s));

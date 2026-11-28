@@ -102,6 +102,9 @@ for (const sc of Object.values(SCENES_DATA || {})) {
     add(d.audioKey || d.targetWord);
     add(d.targetWord);
     add(d.sentence);
+    if (d.differenceText) {
+      add(`${d.name}! ${d.differenceText}`);
+    }
   }
 }
 

@@ -22756,16 +22756,8 @@
     "hash": "9f8eb1c99ac980d2"
   },
   {
-    "text": "Welcome to Nirvana Cosmopolitan Hotel, Deniz! Here is your room key card!",
-    "hash": "803dbce5b91908b0"
-  },
-  {
-    "text": "nirvana",
-    "hash": "6cd9fb9cd1127453"
-  },
-  {
-    "text": "cosmopolitan",
-    "hash": "a77e3b0e45776261"
+    "text": "Welcome to the hotel, Deniz! Here is your room key!",
+    "hash": "75cfe2fa28636a8f"
   },
   {
     "text": "hotel",
@@ -22782,10 +22774,6 @@
   {
     "text": "key",
     "hash": "25becc3d22131af1"
-  },
-  {
-    "text": "card",
-    "hash": "80350f033b4857c9"
   },
   {
     "text": "Thank you! Where is the pool?",
@@ -22944,8 +22932,8 @@
     "hash": "ff08fa7095872b88"
   },
   {
-    "text": "The water slides are open, Deniz! Put on your goggles and get ready!",
-    "hash": "e364db7c72d38179"
+    "text": "The water slides are open, Deniz! Let us swim!",
+    "hash": "f8189e9960630389"
   },
   {
     "text": "water",
@@ -22960,12 +22948,8 @@
     "hash": "7a5c3387262bb2ae"
   },
   {
-    "text": "goggles",
-    "hash": "0c783c04583cf9b7"
-  },
-  {
-    "text": "get",
-    "hash": "886c8af1f067b669"
+    "text": "swim",
+    "hash": "2c665231a52e43b1"
   },
   {
     "text": "Let's go on the water slide!",
@@ -23088,24 +23072,12 @@
     "hash": "e95f790a97af4dfc"
   },
   {
-    "text": "Hello Deniz! Swimming makes you hungry! What would you like to order?",
-    "hash": "88981b2a90cbf450"
-  },
-  {
-    "text": "swimming",
-    "hash": "71ba32565c5899d2"
-  },
-  {
-    "text": "makes",
-    "hash": "edb8016da7378519"
+    "text": "Hi Deniz! Are you hungry? What would you like?",
+    "hash": "9d6e3690f0c7fa3d"
   },
   {
     "text": "hungry",
     "hash": "8740fc5de4da2230"
-  },
-  {
-    "text": "order",
-    "hash": "40b353401bca5162"
   },
   {
     "text": "A cheeseburger and fries, please!",
@@ -23436,8 +23408,8 @@
     "hash": "416859f98acaa940"
   },
   {
-    "text": "The sea is warm and blue today, Deniz! What shall we do at the beach?",
-    "hash": "afd9a3989698d4b5"
+    "text": "The sea is warm and blue, Deniz! Let us play!",
+    "hash": "7b7672e08b3ac400"
   },
   {
     "text": "sea",
@@ -23450,10 +23422,6 @@
   {
     "text": "blue",
     "hash": "d8967437f210faee"
-  },
-  {
-    "text": "beach",
-    "hash": "2639c6e2242e7981"
   },
   {
     "text": "Let's swim and build a sandcastle!",
@@ -23588,32 +23556,16 @@
     "hash": "c22c23e93ec77ea3"
   },
   {
-    "text": "Let us walk around the shopping mall together, Deniz! What catches your eye?",
-    "hash": "5f31639feb4b2154"
+    "text": "Let us walk in the mall, Deniz! What do you want?",
+    "hash": "4086a167c40f87f8"
   },
   {
     "text": "walk",
     "hash": "d40ae3b0c0061f37"
   },
   {
-    "text": "around",
-    "hash": "cc2ce9e689416887"
-  },
-  {
     "text": "mall",
     "hash": "cdcd741aa863d598"
-  },
-  {
-    "text": "together",
-    "hash": "8b1a2cf07410c1bc"
-  },
-  {
-    "text": "catches",
-    "hash": "76b0ab848c8afe8a"
-  },
-  {
-    "text": "eye",
-    "hash": "458224b100f33d21"
   },
   {
     "text": "Let's visit the toy store and get ice cream!",
@@ -23740,20 +23692,8 @@
     "hash": "3b9c8eb9e952a955"
   },
   {
-    "text": "Oh no, Deniz! Look at the picture: where is the soccer ball hiding?",
-    "hash": "53b6f7a44cb13898"
-  },
-  {
-    "text": "oh",
-    "hash": "68c670f90753d226"
-  },
-  {
-    "text": "no",
-    "hash": "cacac45cea534f59"
-  },
-  {
-    "text": "picture",
-    "hash": "68bcc99a9a15487e"
+    "text": "Look, Deniz! Where is the soccer ball?",
+    "hash": "a99c127785a2ee17"
   },
   {
     "text": "where",
@@ -23762,10 +23702,6 @@
   {
     "text": "soccer",
     "hash": "0cb766a4a7a9fd88"
-  },
-  {
-    "text": "hiding",
-    "hash": "01ab03a9ef4ba996"
   },
   {
     "text": "It is under the table!",
@@ -23986,6 +23922,10 @@
   {
     "text": "puppy",
     "hash": "44cd793abaf1c598"
+  },
+  {
+    "text": "hiding",
+    "hash": "01ab03a9ef4ba996"
   },
   {
     "text": "The puppy is behind the tree!",
@@ -24328,28 +24268,12 @@
     "hash": "d007f50da8da438e"
   },
   {
-    "text": "Look at that giant dinosaur and space rocket, Deniz! What do you want to see?",
-    "hash": "88254b42feeaa792"
-  },
-  {
-    "text": "that",
-    "hash": "2e6a20fbcc3a8079"
-  },
-  {
-    "text": "giant",
-    "hash": "73b145cf3f42dd95"
+    "text": "Look at the dinosaur and rocket, Deniz! What do you like?",
+    "hash": "faffa58b0aef5eb6"
   },
   {
     "text": "dinosaur",
     "hash": "a73d9b740e035c38"
-  },
-  {
-    "text": "space",
-    "hash": "2e5ef13a5be82757"
-  },
-  {
-    "text": "see",
-    "hash": "23da835d80aec19e"
   },
   {
     "text": "Let's look at the space rocket!",
@@ -24620,24 +24544,12 @@
     "hash": "5ad3efab56363217"
   },
   {
-    "text": "Look at the tall giraffe and friendly elephant, Deniz! Which animal should we visit?",
-    "hash": "a1d8e6eb6a5badca"
-  },
-  {
-    "text": "tall",
-    "hash": "e3c79d58e7aa3496"
-  },
-  {
-    "text": "friendly",
-    "hash": "1a283c90d2681ac7"
+    "text": "Look at the giraffe and elephant, Deniz! Which animal do you like?",
+    "hash": "3dcb03fcc5d9bbec"
   },
   {
     "text": "animal",
     "hash": "6a9eacb1bdde21d9"
-  },
-  {
-    "text": "visit",
-    "hash": "d5c66afc9d3226aa"
   },
   {
     "text": "Let's see the elephants and penguins!",
@@ -28152,6 +28064,10 @@
     "hash": "7153f4ba5e04df1b"
   },
   {
+    "text": "tall",
+    "hash": "e3c79d58e7aa3496"
+  },
+  {
     "text": "Galata",
     "hash": "4871d908eef1cab2"
   },
@@ -28324,6 +28240,10 @@
     "hash": "ca22a4f59c08db9c"
   },
   {
+    "text": "swimming",
+    "hash": "71ba32565c5899d2"
+  },
+  {
     "text": "pool",
     "hash": "def43fec151b361c"
   },
@@ -28338,6 +28258,10 @@
   {
     "text": "cool",
     "hash": "c834d7f68e4e57cd"
+  },
+  {
+    "text": "goggles",
+    "hash": "0c783c04583cf9b7"
   },
   {
     "text": "swims",
@@ -28462,6 +28386,10 @@
   {
     "text": "snaps",
     "hash": "bac8b1a4b1a66bf5"
+  },
+  {
+    "text": "together",
+    "hash": "8b1a2cf07410c1bc"
   },
   {
     "text": "create",
@@ -28810,6 +28738,10 @@
   {
     "text": "zooms",
     "hash": "a8e468757fa5d477"
+  },
+  {
+    "text": "giant",
+    "hash": "73b145cf3f42dd95"
   },
   {
     "text": "aquapark",
@@ -29224,6 +29156,10 @@
     "hash": "4453cbadc937a93b"
   },
   {
+    "text": "see",
+    "hash": "23da835d80aec19e"
+  },
+  {
     "text": "round",
     "hash": "815fcd8b3aedf077"
   },
@@ -29246,6 +29182,10 @@
   {
     "text": "roars",
     "hash": "0b4d1c1a8ff0b509"
+  },
+  {
+    "text": "friendly",
+    "hash": "1a283c90d2681ac7"
   },
   {
     "text": "What giant bones did Deniz see at the museum?",
@@ -29282,6 +29222,10 @@
   {
     "text": "puts",
     "hash": "ff06aaee52a859d8"
+  },
+  {
+    "text": "space",
+    "hash": "2e5ef13a5be82757"
   },
   {
     "text": "helmet",
@@ -29702,6 +29646,10 @@
   {
     "text": "wraps",
     "hash": "7202338fff22662f"
+  },
+  {
+    "text": "around",
+    "hash": "cc2ce9e689416887"
   },
   {
     "text": "Milo gets a crunchy treat and wags his tail!",
@@ -30174,6 +30122,10 @@
   {
     "text": "High five! Teamwork makes the game so fun!",
     "hash": "eff4fc9e5f681099"
+  },
+  {
+    "text": "makes",
+    "hash": "edb8016da7378519"
   },
   {
     "text": "game",

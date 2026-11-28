@@ -121,7 +121,7 @@ export function getExtraStoryWorlds(childName = 'Deniz') {
             color: 'from-amber-500 to-orange-500',
             actionBadge: '🌟 Welcome!',
           },
-          characterLine: `Welcome to Nirvana Cosmopolitan Hotel, ${childName}! Here is your room key card!`,
+          characterLine: `Welcome to the hotel, ${childName}! Here is your room key!`,
           audioKey: 'welcome',
           questionPrompt: `What does ${childName} ask after getting the key card?`,
           choices: [
@@ -194,7 +194,7 @@ export function getExtraStoryWorlds(childName = 'Deniz') {
             color: 'from-cyan-500 to-blue-600',
             actionBadge: '🌊 Water Slides',
           },
-          characterLine: `The water slides are open, ${childName}! Put on your goggles and get ready!`,
+          characterLine: `The water slides are open, ${childName}! Let us swim!`,
           audioKey: 'lets_play',
           questionPrompt: `What does ${childName} say at the aquapark?`,
           choices: [
@@ -270,7 +270,7 @@ export function getExtraStoryWorlds(childName = 'Deniz') {
             color: 'from-orange-500 to-red-500',
             actionBadge: '🍔 Order Food',
           },
-          characterLine: `Hello ${childName}! Swimming makes you hungry! What would you like to order?`,
+          characterLine: `Hi ${childName}! Are you hungry? What would you like?`,
           audioKey: 'breakfast_prompt',
           questionPrompt: `How does ${childName} order politely at the restaurant?`,
           choices: [
@@ -427,7 +427,7 @@ export function getExtraStoryWorlds(childName = 'Deniz') {
             color: 'from-cyan-500 to-sky-600',
             actionBadge: '🏖️ Beach Fun',
           },
-          characterLine: `The sea is warm and blue today, ${childName}! What shall we do at the beach?`,
+          characterLine: `The sea is warm and blue, ${childName}! Let us play!`,
           audioKey: 'lets_play',
           questionPrompt: `What does ${childName} choose at the beach?`,
           choices: [
@@ -501,7 +501,7 @@ export function getExtraStoryWorlds(childName = 'Deniz') {
             color: 'from-purple-500 to-pink-500',
             actionBadge: '🍦 Treat Time',
           },
-          characterLine: `Let us walk around the shopping mall together, ${childName}! What catches your eye?`,
+          characterLine: `Let us walk in the mall, ${childName}! What do you want?`,
           audioKey: 'welcome',
           questionPrompt: `What does ${childName} say in the shopping mall?`,
           choices: [
@@ -582,9 +582,9 @@ export function getExtraStoryWorlds(childName = 'Deniz') {
             color: 'from-emerald-500 to-teal-600',
             actionBadge: '📍 Find the Ball',
           },
-          characterLine: `Oh no, ${childName}! Look at the picture: where is the soccer ball hiding?`,
+          characterLine: `Look, ${childName}! Where is the soccer ball?`,
           audioKey: 'where_ball',
-          questionPrompt: `Look at the picture! Where is the soccer ball?`,
+          questionPrompt: `Where is the soccer ball?`,
           choices: [
             {
               id: 'opt_1',
@@ -809,7 +809,7 @@ export function getExtraStoryWorlds(childName = 'Deniz') {
             color: 'from-indigo-600 to-purple-700',
             actionBadge: '🚀 Space & Dinos',
           },
-          characterLine: `Look at that giant dinosaur and space rocket, ${childName}! What do you want to see?`,
+          characterLine: `Look at the dinosaur and rocket, ${childName}! What do you like?`,
           audioKey: 'welcome',
           questionPrompt: `What does ${childName} say at the science museum?`,
           choices: [
@@ -954,7 +954,7 @@ export function getExtraStoryWorlds(childName = 'Deniz') {
             color: 'from-emerald-500 to-lime-600',
             actionBadge: '🐘 Animal Friends',
           },
-          characterLine: `Look at the tall giraffe and friendly elephant, ${childName}! Which animal should we visit?`,
+          characterLine: `Look at the giraffe and elephant, ${childName}! Which animal do you like?`,
           audioKey: 'welcome',
           questionPrompt: `What does ${childName} say at the zoo?`,
           choices: [

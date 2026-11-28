@@ -178,14 +178,18 @@ export function createSpeechListener({
 
   let lastRecognizedText = '';
   let hasEmittedFinal = false;
+  let isAborted = false;
 
   recognition.onstart = () => {
+    isAborted = false;
     hasEmittedFinal = false;
     lastRecognizedText = '';
     onStart?.();
   };
 
   recognition.onresult = (event) => {
+    if (isAborted) return;
+
     let interimTranscript = '';
     let finalTranscript = '';
 
@@ -220,6 +224,9 @@ export function createSpeechListener({
   };
 
   recognition.onerror = (event) => {
+    if (isAborted || event?.error === 'aborted') {
+      return;
+    }
     console.warn('Speech recognition error event:', event.error);
     let msg = 'Could not hear speech clearly. Please try again!';
     if (event.error === 'not-allowed' || event.error === 'permission-denied') {
@@ -231,6 +238,9 @@ export function createSpeechListener({
   };
 
   recognition.onend = () => {
+    if (isAborted) {
+      return;
+    }
     // If recognition stopped without an explicit isFinal, recover last recognized text
     if (!hasEmittedFinal && lastRecognizedText) {
       hasEmittedFinal = true;
@@ -246,6 +256,7 @@ export function createSpeechListener({
   return {
     start: () => {
       try {
+        isAborted = false;
         recognition.start();
       } catch (err) {
         console.warn('Recognition start caught error:', err);
@@ -259,6 +270,9 @@ export function createSpeechListener({
       }
     },
     abort: () => {
+      isAborted = true;
+      hasEmittedFinal = true;
+      lastRecognizedText = '';
       try {
         recognition.abort();
       } catch {}

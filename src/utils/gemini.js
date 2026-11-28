@@ -4,7 +4,7 @@
  * and provides gentle feedback for German and Turkish speaking children.
  */
 
-const GEMINI_TEXT_MODELS = ['gemini-3.6-flash', 'gemini-flash-lite-latest'];
+const GEMINI_TEXT_MODELS = ['gemini-3.6-flash', 'gemini-3.5-flash-lite', 'gemini-flash-lite-latest'];
 const GEMINI_API_BASE = 'https://generativelanguage.googleapis.com/v1beta/models';
 const GEMINI_KEY_STORAGE = 'lego_english_adventure_gemini_key_v1';
 
@@ -74,35 +74,90 @@ export function clearGeminiApiKey() {
 }
 
 /**
- * Call Gemini generateContent with primary model (`gemini-3.6-flash`) and automatic fallback (`gemini-2.5-flash`).
+ * Build a model-compatible request payload (Gemini 3.x uses thinkingLevel, non-3.x omits thinkingConfig).
  */
-async function postGeminiWithFallback(apiKey, payload, timeoutMs = 6500) {
+function buildPayloadForModel(payload, model, stripThinking = false) {
+  const genCfg = payload?.generationConfig;
+  if (!genCfg || !('thinkingConfig' in genCfg)) {
+    return payload;
+  }
+
+  const isGemini3 = /^gemini-3\./i.test(model);
+  if (stripThinking || !isGemini3) {
+    const { thinkingConfig: _removed, ...restGenCfg } = genCfg;
+    return {
+      ...payload,
+      generationConfig: restGenCfg,
+    };
+  }
+
+  return {
+    ...payload,
+    generationConfig: {
+      ...genCfg,
+      thinkingConfig: { thinkingLevel: 'minimal' },
+    },
+  };
+}
+
+/**
+ * Call Gemini generateContent with primary model (`gemini-3.6-flash`) and automatic fallback.
+ */
+async function postGeminiWithFallback(apiKey, payload, timeoutMs = 10000) {
   let lastError = null;
   let lastResponse = null;
 
-  for (const model of GEMINI_TEXT_MODELS) {
+  const sendRequest = async (model, body) => {
     const url = `${GEMINI_API_BASE}/${model}:generateContent?key=${apiKey}`;
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
-
     try {
       const response = await fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         signal: controller.signal,
-        body: JSON.stringify(payload),
+        body: JSON.stringify(body),
       });
       clearTimeout(timeoutId);
+      return response;
+    } catch (err) {
+      clearTimeout(timeoutId);
+      throw err;
+    }
+  };
 
+  for (const model of GEMINI_TEXT_MODELS) {
+    const body = buildPayloadForModel(payload, model, false);
+    const hadThinkingConfig = Boolean(body?.generationConfig?.thinkingConfig);
+
+    try {
+      let response = await sendRequest(model, body);
       if (response.ok) {
         return response;
       }
+
+      if (response.status === 400 && hadThinkingConfig) {
+        const strippedBody = buildPayloadForModel(payload, model, true);
+        response = await sendRequest(model, strippedBody);
+        if (response.ok) {
+          return response;
+        }
+      }
+
       lastResponse = response;
-      if (response.status !== 404 && response.status !== 400 && response.status < 500) {
+      if (response.status === 401) {
+        break;
+      }
+      if (
+        response.status !== 400 &&
+        response.status !== 403 &&
+        response.status !== 404 &&
+        response.status !== 429 &&
+        response.status < 500
+      ) {
         break;
       }
     } catch (err) {
-      clearTimeout(timeoutId);
       lastError = err;
     }
   }
@@ -225,7 +280,7 @@ Respond strictly in valid JSON format:
         generationConfig: {
           responseMimeType: 'application/json',
           temperature: 0.3,
-          thinkingConfig: { thinkingBudget: 0 },
+          thinkingConfig: { thinkingLevel: 'minimal' },
         },
       },
       8000
@@ -614,10 +669,10 @@ export const LEO_MISSIONS = [
 export function getOfflineLeoResponse(message, childName = 'Deniz', missionId = 'free', stepIndex = 0) {
   const text = (message || '').toLowerCase().trim();
   const mission = LEO_MISSIONS.find((m) => m.id === missionId);
+  const numericStep = Math.max(0, Number(stepIndex) || 0);
 
-  if (mission && mission.id !== 'free') {
-    const safeStep = Math.min(Math.max(0, Number(stepIndex) || 0), mission.stepPrompts.length - 1);
-    const stepData = mission.stepPrompts[safeStep];
+  if (mission && mission.id !== 'free' && numericStep < mission.stepPrompts.length) {
+    const stepData = mission.stepPrompts[numericStep];
     if (stepData) {
       return {
         replyEn: stepData.en,
@@ -649,12 +704,33 @@ export function getOfflineLeoResponse(message, childName = 'Deniz', missionId = 
     };
   }
 
-  if (text.includes('color') || text.includes('renk') || text.includes('farbe') || text.includes('red') || text.includes('blue')) {
+  const isAskingLeoColor =
+    text === 'color' ||
+    text === 'renk' ||
+    text === 'farbe' ||
+    text.includes('your favorite color') ||
+    text.includes('what color do you');
+
+  if (isAskingLeoColor) {
     return {
       replyEn: `My favorite color is bright red! What is your favorite color?`,
       replyDe: `Meine Lieblingsfarbe ist leuchtendes Rot! Was ist deine?`,
       replyTr: `Benim en sevdiğim renk parlak kırmızı! Seninki ne?`,
       hints: ['I like blue! 🔵', 'My favorite color is yellow! 💛'],
+      source: 'offline',
+    };
+  }
+
+  const isAnsweringWithColor =
+    /\b(red|blue|yellow|green|orange|purple|pink|kırmızı|mavi|sarı|yeşil|turuncu|rot|blau|gelb|grün)\b/i.test(text);
+
+  if (isAnsweringWithColor) {
+    const nextStep = LEO_MISSIONS[0].stepPrompts[numericStep % LEO_MISSIONS[0].stepPrompts.length];
+    return {
+      replyEn: nextStep.en,
+      replyDe: nextStep.de,
+      replyTr: nextStep.tr,
+      hints: nextStep.hints,
       source: 'offline',
     };
   }
@@ -720,7 +796,7 @@ export function getOfflineLeoResponse(message, childName = 'Deniz', missionId = 
   }
 
   // Default encouraging response
-  const freeStep = LEO_MISSIONS[0].stepPrompts[Math.min(Math.max(0, Number(stepIndex) || 0), 2)];
+  const freeStep = LEO_MISSIONS[0].stepPrompts[numericStep % LEO_MISSIONS[0].stepPrompts.length];
   return {
     replyEn: `That sounds awesome, ${childName}! ${freeStep.en}`,
     replyDe: `Das klingt toll, ${childName}! ${freeStep.de}`,
@@ -790,19 +866,21 @@ Respond strictly in valid JSON format:
         generationConfig: {
           responseMimeType: 'application/json',
           temperature: 0.5,
-          thinkingConfig: { thinkingBudget: 0 },
+          thinkingConfig: { thinkingLevel: 'minimal' },
         },
       },
-      8000
+      10000
     );
 
     if (!response.ok) {
-      return offlineFallback;
+      return { ...offlineFallback, fallbackReason: `HTTP_${response.status}` };
     }
 
     const data = await response.json();
     const parsed = extractGeminiJson(data);
-    if (!parsed) return offlineFallback;
+    if (!parsed) {
+      return { ...offlineFallback, fallbackReason: 'PARSE_ERROR' };
+    }
     const hints =
       Array.isArray(parsed.hints) && parsed.hints.length >= 2
         ? parsed.hints.slice(0, 2).map((h) => String(h))
@@ -816,7 +894,7 @@ Respond strictly in valid JSON format:
     };
   } catch (err) {
     console.warn('Gemini chat failed, falling back to local dialog engine:', err);
-    return offlineFallback;
+    return { ...offlineFallback, fallbackReason: 'NETWORK_ERROR' };
   }
 }
 

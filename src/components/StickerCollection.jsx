@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { lazy, Suspense, useState, useRef, useEffect } from 'react';
 import confetti from 'canvas-confetti';
 import { Lock, Volume2, Award, Mic, Sparkles, CheckCircle2 } from 'lucide-react';
 import { speakEnglish } from '../utils/speech';
@@ -9,6 +9,8 @@ import {
   isSpeechRecognitionSupported,
 } from '../utils/speechRecognition';
 import { recordMasteredWord } from '../utils/reviewTracker';
+
+const LegoWorkshop = lazy(() => import('./LegoWorkshop'));
 
 const STICKER_BADGES = [
   {
@@ -106,11 +108,19 @@ export default function StickerCollection({
   cardLevels = {},
   onEvolveCard,
   onRewardEarned,
+  unlockedStages = { rocket: [1], racecar: [], castle: [] },
+  onUnlockStage,
+  unlockedAccessories = ['cap'],
+  equippedAccessory = 'cap',
+  onUnlockAccessory,
+  onEquipAccessory,
+  onNavigateToArena,
   isMuted = false,
   childName = 'Deniz',
   childAge = 7,
   geminiApiKey = '',
 }) {
+  const [activeView, setActiveView] = useState('cards'); // 'cards' | 'builder'
   const [localLevels, setLocalLevels] = useState({});
   const [listeningBadgeId, setListeningBadgeId] = useState(null);
   const [statusByBadge, setStatusByBadge] = useState({});
@@ -232,7 +242,55 @@ export default function StickerCollection({
   };
 
   return (
-    <div className="w-full max-w-5xl mx-auto px-3 py-4">
+    <div className="w-full max-w-5xl mx-auto px-3 py-4 space-y-4">
+      {/* Switcher: Hero Cards vs Lego Builder */}
+      <div className="flex items-center justify-center gap-2.5 flex-wrap">
+        <button
+          type="button"
+          onClick={() => {
+            playTap(isMuted);
+            setActiveView('cards');
+          }}
+          className={`px-4 py-2 rounded-2xl border-2 font-display font-black text-xs sm:text-sm cursor-pointer transition ${
+            activeView === 'cards'
+              ? 'bg-amber-400 text-slate-950 border-amber-600 shadow-sm'
+              : 'bg-white text-slate-700 border-slate-200 hover:border-amber-300'
+          }`}
+        >
+          🏆 Hero Badge Cards ({unlockedCount}/{STICKER_BADGES.length})
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            playTap(isMuted);
+            setActiveView('builder');
+          }}
+          className={`px-4 py-2 rounded-2xl border-2 font-display font-black text-xs sm:text-sm cursor-pointer transition ${
+            activeView === 'builder'
+              ? 'bg-blue-600 text-white border-blue-800 shadow-sm'
+              : 'bg-white text-slate-700 border-slate-200 hover:border-blue-300'
+          }`}
+        >
+          🧱 Lego Builder ({bricks} Bricks)
+        </button>
+      </div>
+
+      {activeView === 'builder' ? (
+        <Suspense fallback={<div className="p-8 text-center font-display font-black text-slate-600">Loading Lego Builder...</div>}>
+          <LegoWorkshop
+            unlockedStages={unlockedStages}
+            bricks={bricks}
+            onUnlockStage={onUnlockStage || (() => {})}
+            onNavigateToArena={onNavigateToArena || (() => {})}
+            isMuted={isMuted}
+            unlockedAccessories={unlockedAccessories}
+            equippedAccessory={equippedAccessory}
+            onUnlockAccessory={onUnlockAccessory || (() => {})}
+            onEquipAccessory={onEquipAccessory || (() => {})}
+            childName={childName}
+          />
+        </Suspense>
+      ) : (
       <div className="bg-white rounded-3xl shadow-xl border-4 border-amber-200 p-5 sm:p-7">
         <div className="flex items-center justify-between gap-3 flex-wrap mb-5">
           <h2 className="font-display font-black text-2xl sm:text-3xl text-slate-900 flex items-center gap-2">
@@ -379,6 +437,7 @@ export default function StickerCollection({
           })}
         </div>
       </div>
+      )}
     </div>
   );
 }

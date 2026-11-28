@@ -740,6 +740,8 @@ export async function chatWithLeoGemini({
   childAge = 7,
   missionId = 'free',
   stepIndex = 0,
+  history = [],
+  personalContext = '',
 }) {
   const offlineFallback = getOfflineLeoResponse(message, childName, missionId, stepIndex);
   const effectiveKey = getEffectiveGeminiApiKey(apiKey);
@@ -748,16 +750,27 @@ export async function chatWithLeoGemini({
   }
 
   const activeMission = LEO_MISSIONS.find((m) => m.id === missionId) || LEO_MISSIONS[0];
+  const recentHistory = Array.isArray(history)
+    ? history
+        .slice(-6)
+        .filter((m) => m && m.en)
+        .map((m) => `${m.sender === 'leo' ? 'Leo' : childName}: ${m.en}`)
+        .join('\n')
+    : '';
+  const extraContext =
+    typeof personalContext === 'string' && personalContext.trim()
+      ? `\nParent personalization notes: ${personalContext.trim().slice(0, 400)}`
+      : '';
+
   const systemPrompt = `You are Leo, a playful, warm Lego builder friend talking with a ${childAge}-year-old beginner English learner named ${childName}.
-The child speaks German and Turkish at home in Aachen, attends class 1b at primary school, loves building giant Lego sets, plays piano on Mondays, plays basketball on Wednesdays, and is practicing to win a Silver swimming medal on Sundays!
-His mom is a doctor (anesthesiologist), his dad is a 5G engineer with a doctorate PhD, and his favorite food is Spaghetti Bolognese. He loves baking sweet pudding & cake with his parents, watching Checker Tobi and Woozle Goozle, and holidaying in Turkey with his friends!
-Active Roleplay Mission: "${activeMission.titleTr}" (step ${Number(stepIndex) + 1} of ${activeMission.stepsCount}).
-The child said to you: "${message}".
+The child speaks German and Turkish at home and is learning everyday English.${extraContext}
+Active Roleplay Mission: "${activeMission.labelEn || activeMission.titleTr}" (step ${Number(stepIndex) + 1} of ${activeMission.stepsCount}).
+${recentHistory ? `Recent conversation:\n${recentHistory}\n` : ''}The child just said to you: "${message}".
 
 Rules:
-1. Reply in ONE ultra-clear, simple beginner English sentence of 5 to 8 basic words (everyday words like colors, animals, Lego, cars, rockets, basketball, pizza) and end with an easy question or playful prompt matching the mission.
-2. NEVER use walkie-talkie static words or radio jargon like "Krrch", "Over", "Roger", "Copy", or complex idioms.
-3. If the child spoke in German or Turkish, understand them warmly and answer in simple, easy English.
+1. Reply in ONE ultra-clear, simple beginner English sentence of 5 to 9 basic words (everyday words like colors, animals, Lego, cars, rockets, basketball, pizza) and end with an easy question or playful prompt matching the mission and recent conversation.
+2. Natural Recasting: If the child makes a small grammar or vocabulary mistake (e.g., "I goed park" or mixes in a German/Turkish word), never scold — gently model the correct English phrase naturally inside your warm reply (e.g., "Cool, you went to the park! What did you play?").
+3. NEVER use walkie-talkie static words or radio jargon like "Krrch", "Over", "Roger", "Copy", or complex idioms.
 4. Provide natural, child-friendly German (replyDe) and Turkish (replyTr) translations of your exact sentence.
 5. Also provide "hints": an array of exactly 2 super-short, simple English reply choices with 1 emoji each (3-6 words) that ${childName} can say next.
 

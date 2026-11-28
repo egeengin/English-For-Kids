@@ -64,6 +64,7 @@ export default function AdventureIsland({
   selectedDayId = 'day-1',
   questProgress = {},
   dailyQuizAnswers = {},
+  dueReviewCount = 0,
   leoCostume = 'cap',
   onChangeCostume,
   onLaunchQuest,
@@ -332,6 +333,33 @@ export default function AdventureIsland({
         </div>
       </section>
 
+      {/* Brain Warm-Up Banner when spaced-repetition words are due */}
+      {dueReviewCount > 0 && (
+        <div className="rounded-3xl bg-gradient-to-r from-emerald-500 to-teal-600 text-white px-5 py-3.5 border-3 border-emerald-700 shadow-md flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <span className="text-3xl leading-none">🔁</span>
+            <div>
+              <div className="font-display font-black text-sm sm:text-base">
+                Brain Warm-Up: {dueReviewCount} {dueReviewCount === 1 ? 'word is' : 'words are'} ready to review!
+              </div>
+              <div className="text-xs font-bold text-emerald-100">
+                Quick 1-minute listening &amp; speaking boost before your next stop
+              </div>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              playTap(isMuted);
+              onNavigateTab('smart_review');
+            }}
+            className="px-4 py-2 rounded-2xl bg-amber-300 hover:bg-amber-200 text-slate-950 font-display font-black text-xs sm:text-sm shadow-sm cursor-pointer transition"
+          >
+            Warm Up Now →
+          </button>
+        </div>
+      )}
+
       {/* VISUAL WORLD MAP: Pick 1 Land at a time -> See 5 Big Stepping Stones */}
       <section aria-label="Adventure Island Map" className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2 px-1">
@@ -579,7 +607,7 @@ export default function AdventureIsland({
           <div>
             <div className="font-display font-black text-base text-slate-900">🕹️ Arcade Pier</div>
             <div className="text-xs font-bold text-slate-500">
-              Balloons, phonics &amp; quizzes
+              Phonics, balloons, speaking &amp; more
             </div>
           </div>
         </button>

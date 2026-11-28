@@ -77,6 +77,7 @@ export const INITIAL_STATE = {
   unlockedAccessories: ['cap'],
   equippedAccessory: 'cap',
   customWords: [],
+  personalNotes: '',
   soundMuted: false,
   geminiApiKey: getEffectiveGeminiApiKey(),
   // Guru features persistence:
@@ -97,6 +98,7 @@ export const INITIAL_STATE = {
     { id: 'p-1', name: 'Deniz', age: 7, avatar: '👦', targetLanguage: 'en', nativeLanguages: ['de', 'tr'] }
   ],
   activeProfileId: 'p-1',
+  profileSnapshots: {},
 };
 
 /**
@@ -148,5 +150,47 @@ export function saveState(state) {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(persistedState));
   } catch (err) {
     console.error('Failed to save state to localStorage:', err);
+  }
+}
+
+export function exportStateSnapshot(state) {
+  const { geminiApiKey: _geminiApiKey, ...safeState } = state || {};
+  return JSON.stringify(
+    {
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      state: safeState,
+    },
+    null,
+    2
+  );
+}
+
+export function validateImportedState(rawJson) {
+  try {
+    const parsed = typeof rawJson === 'string' ? JSON.parse(rawJson) : rawJson;
+    const candidate = parsed?.state && typeof parsed.state === 'object' ? parsed.state : parsed;
+    if (!candidate || typeof candidate !== 'object' || Array.isArray(candidate)) {
+      return null;
+    }
+    if (!('stars' in candidate) && !('childName' in candidate) && !('questProgress' in candidate)) {
+      return null;
+    }
+    return {
+      ...INITIAL_STATE,
+      ...candidate,
+      lastTab:
+        candidate.lastTab && VALID_KID_TABS.has(candidate.lastTab)
+          ? candidate.lastTab
+          : 'island',
+      dailyChecklist: candidate.dailyChecklist || {},
+      dailyQuizAnswers: candidate.dailyQuizAnswers || {},
+      questProgress: candidate.questProgress || {},
+      discoveryResults: candidate.discoveryResults || {},
+      cardLevels: candidate.cardLevels || {},
+      profileSnapshots: candidate.profileSnapshots || {},
+    };
+  } catch {
+    return null;
   }
 }

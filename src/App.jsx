@@ -3,7 +3,6 @@ import Navbar from './components/Navbar';
 const GameArena = lazy(() => import('./components/GameArena'));
 const ParentDashboard = lazy(() => import('./components/ParentDashboard'));
 const MathGateModal = lazy(() => import('./components/MathGateModal'));
-const WelcomeScreen = lazy(() => import('./components/WelcomeScreen'));
 const BreakModal = lazy(() => import('./components/BreakModal'));
 const AdventureIsland = lazy(() => import('./components/AdventureIsland'));
 const ArcadeHub = lazy(() => import('./components/ArcadeHub'));
@@ -34,14 +33,17 @@ import {
   markSpokenPhraseInProgress,
   claimQuestChestInProgress,
 } from './data/islandMapData';
-import { loadSavedState, saveState, VALID_KID_TABS } from './utils/storage';
+import { loadSavedState, saveState, VALID_KID_TABS, INITIAL_STATE } from './utils/storage';
 import { saveGeminiApiKey } from './utils/gemini';
 import { stopSpeech, cancelHoverSpeech, preloadSpeechManifest } from './utils/speech';
+import { getDueReviewCount, clearReviewTracker } from './utils/reviewTracker';
+import { clearCompletedKeys } from './utils/seenTracker';
 import {
   logDailyActivity,
   getDailyMemorySummary,
   shouldShowDailyRecall,
   markDailyRecallSeen,
+  clearDailyLogs,
 } from './utils/dailyMemory';
 import {
   Sparkles,
@@ -67,7 +69,6 @@ export default function App() {
   const [currentTab, setCurrentTab] = useState(() => state.lastTab || 'island');
   const [isMathGateOpen, setIsMathGateOpen] = useState(false);
   const [isParentUnlocked, setIsParentUnlocked] = useState(false);
-  const [showWelcome, setShowWelcome] = useState(false);
   const [isDailyRecallOpen, setIsDailyRecallOpen] = useState(() => {
     if (!shouldShowDailyRecall()) return false;
     return Boolean(
@@ -280,6 +281,20 @@ export default function App() {
 
   // Parent resets learning progress
   const handleResetProgress = () => {
+    clearReviewTracker();
+    clearDailyLogs();
+    clearCompletedKeys([
+      'lego_played_arcade_v1',
+      'lego_story_solved_chapters_v1',
+      'lego_completed_minibooks_v1',
+      'lego_phonics_completed_v1',
+      'lego_completed_scenes_v1',
+      'lego_scene_found_map_v1',
+      'lego_completed_rhyme_sets_v1',
+      'lego_completed_coloring_v1',
+      'lego_balloon_mastered_v1',
+      'lego_balloon_review_v1',
+    ]);
     setState(prev => ({
       ...prev,
       stars: 0,
@@ -287,7 +302,13 @@ export default function App() {
       masteredWords: [],
       practicingWords: [],
       unlockedStages: { rocket: [1], racecar: [], castle: [] },
+      unlockedAccessories: ['cap'],
+      equippedAccessory: 'cap',
       cardLevels: {},
+      questProgress: {},
+      dailyQuizAnswers: {},
+      discoveryResults: {},
+      dailyChecklist: {},
       totalQuestionsAnswered: 0,
     }));
     setSessionQuestionsCount(0);
@@ -304,14 +325,150 @@ export default function App() {
     }));
   };
 
-  // Parent updates child profile or Gemini API settings
-  const handleUpdateProfile = ({ childName, childAge, geminiApiKey }) => {
-    saveGeminiApiKey(geminiApiKey);
-    setState(prev => ({
+  const handleUnlockStage = (modelId, stageNum, cost = 0) => {
+    setState((prev) => {
+      const currentStages = prev.unlockedStages?.[modelId] || [];
+      if (currentStages.includes(stageNum) || (prev.bricks || 0) < cost) return prev;
+      return {
+        ...prev,
+        bricks: (prev.bricks || 0) - cost,
+        unlockedStages: {
+          ...(prev.unlockedStages || {}),
+          [modelId]: [...currentStages, stageNum],
+        },
+      };
+    });
+  };
+
+  const handleUnlockAccessory = (accId, cost = 0) => {
+    setState((prev) => {
+      const unlocked = prev.unlockedAccessories || ['cap'];
+      if (unlocked.includes(accId) || (prev.bricks || 0) < cost) return prev;
+      return {
+        ...prev,
+        bricks: (prev.bricks || 0) - cost,
+        unlockedAccessories: [...unlocked, accId],
+        equippedAccessory: accId,
+      };
+    });
+  };
+
+  const handleEquipAccessory = (accId) => {
+    setState((prev) => ({
       ...prev,
-      childName: (childName && childName.trim()) || 'Deniz',
-      childAge: Number(childAge) || 7,
-      geminiApiKey: typeof geminiApiKey === 'string' ? geminiApiKey.trim() : '',
+      equippedAccessory: accId || 'cap',
+    }));
+  };
+
+  // Parent updates child profile, personal notes, or Gemini API settings
+  const handleUpdateProfile = ({ childName, childAge, geminiApiKey, personalNotes }) => {
+    saveGeminiApiKey(geminiApiKey);
+    setState(prev => {
+      const nextName = (childName && childName.trim()) || 'Deniz';
+      const nextAge = Number(childAge) || 7;
+      const currentProfiles = Array.isArray(prev.profiles) && prev.profiles.length > 0
+        ? prev.profiles
+        : INITIAL_STATE.profiles;
+      const updatedProfiles = currentProfiles.map((p) =>
+        p.id === (prev.activeProfileId || 'p-1')
+          ? { ...p, name: nextName, age: nextAge }
+          : p
+      );
+      return {
+        ...prev,
+        childName: nextName,
+        childAge: nextAge,
+        geminiApiKey: typeof geminiApiKey === 'string' ? geminiApiKey.trim() : '',
+        personalNotes: typeof personalNotes === 'string' ? personalNotes : (prev.personalNotes || ''),
+        profiles: updatedProfiles,
+      };
+    });
+  };
+
+  const extractProfileSnapshot = (s) => ({
+    childName: s.childName,
+    childAge: s.childAge,
+    stars: s.stars,
+    bricks: s.bricks,
+    streak: s.streak,
+    totalQuestionsAnswered: s.totalQuestionsAnswered,
+    masteredWords: s.masteredWords || [],
+    practicingWords: s.practicingWords || [],
+    unlockedStages: s.unlockedStages || { rocket: [1], racecar: [], castle: [] },
+    unlockedAccessories: s.unlockedAccessories || ['cap'],
+    equippedAccessory: s.equippedAccessory || 'cap',
+    customWords: s.customWords || [],
+    personalNotes: s.personalNotes || '',
+    questProgress: s.questProgress || {},
+    dailyQuizAnswers: s.dailyQuizAnswers || {},
+    discoveryResults: s.discoveryResults || {},
+    dailyChecklist: s.dailyChecklist || {},
+    cardLevels: s.cardLevels || {},
+    selectedDayId: s.selectedDayId || 'day-1',
+  });
+
+  const handleSwitchProfile = (targetId) => {
+    setState((prev) => {
+      const currentId = prev.activeProfileId || 'p-1';
+      if (targetId === currentId) return prev;
+      const targetMeta = (prev.profiles || []).find((p) => p.id === targetId);
+      if (!targetMeta) return prev;
+      const snapshots = {
+        ...(prev.profileSnapshots || {}),
+        [currentId]: extractProfileSnapshot(prev),
+      };
+      const restored = snapshots[targetId] || {
+        ...extractProfileSnapshot(INITIAL_STATE),
+        childName: targetMeta.name,
+        childAge: targetMeta.age,
+      };
+      return {
+        ...prev,
+        ...restored,
+        activeProfileId: targetId,
+        profileSnapshots: snapshots,
+      };
+    });
+  };
+
+  const handleCreateProfile = (name, age = 7) => {
+    const cleanName = String(name || '').trim();
+    if (!cleanName) return;
+    setState((prev) => {
+      const currentId = prev.activeProfileId || 'p-1';
+      const newId = `p-${Date.now()}`;
+      const newMeta = {
+        id: newId,
+        name: cleanName,
+        age: Number(age) || 7,
+        avatar: '🧒',
+        targetLanguage: 'en',
+        nativeLanguages: ['de', 'tr'],
+      };
+      const snapshots = {
+        ...(prev.profileSnapshots || {}),
+        [currentId]: extractProfileSnapshot(prev),
+      };
+      const freshSnapshot = {
+        ...extractProfileSnapshot(INITIAL_STATE),
+        childName: cleanName,
+        childAge: Number(age) || 7,
+      };
+      return {
+        ...prev,
+        ...freshSnapshot,
+        profiles: [...(prev.profiles || INITIAL_STATE.profiles), newMeta],
+        activeProfileId: newId,
+        profileSnapshots: snapshots,
+      };
+    });
+  };
+
+  const handleImportBackup = (validatedState) => {
+    if (!validatedState) return;
+    setState((prev) => ({
+      ...validatedState,
+      geminiApiKey: prev.geminiApiKey || '',
     }));
   };
 
@@ -449,20 +606,12 @@ export default function App() {
   const childName = state.childName || 'Deniz';
   const childAge = state.childAge || 7;
   const geminiApiKey = state.geminiApiKey || '';
+  const dueReviewCount = getDueReviewCount();
 
   return (
     <Suspense fallback={<div className="min-h-screen flex items-center justify-center bg-[#FFFDF5] font-display font-black text-slate-700">Loading {childName}’s Adventure Island…</div>}>
     <div className="min-h-screen flex flex-col island-sky-bg text-slate-900 pb-32 sm:pb-8 print:bg-white print:pb-0">
       
-      {/* Welcome & Audio Unlock Overlay on First Load */}
-      {showWelcome && (
-        <WelcomeScreen
-          onStart={() => setShowWelcome(false)}
-          isMuted={state.soundMuted}
-          childName={childName}
-        />
-      )}
-
       {/* Break & Screen-Time Awareness Modal */}
       <BreakModal
         isOpen={showBreakModal}
@@ -515,6 +664,7 @@ export default function App() {
             selectedDayId={selectedDayId}
             questProgress={state.questProgress || {}}
             dailyQuizAnswers={state.dailyQuizAnswers || {}}
+            dueReviewCount={dueReviewCount}
             leoCostume={state.equippedAccessory || 'cap'}
             onChangeCostume={handleChangeLeoCostume}
             onLaunchQuest={handleLaunchQuest}
@@ -535,6 +685,7 @@ export default function App() {
             onSaveDailyQuizAnswer={handleSaveDailyQuizAnswer}
             onResetDailyQuizQuestions={handleResetDailyQuizQuestions}
             onRewardEarned={handleRewardEarned}
+            onQuestionCompleted={handleQuestionCompleted}
             onOpenDiscoveryGame={() => setCurrentTab('discovery')}
             onOpenStory={() => setCurrentTab('story')}
             onOpenDailyRecall={() => setIsDailyRecallOpen(true)}
@@ -560,6 +711,7 @@ export default function App() {
             onClearDiscoveryQuestions={handleClearDiscoveryQuestions}
             onResetDiscovery={handleResetDiscovery}
             onRewardEarned={handleRewardEarned}
+            onQuestionCompleted={handleQuestionCompleted}
             onOpenPrintable={handleOpenPrintable}
             onSwitchToDay={handleSwitchToDay}
             isMuted={state.soundMuted}
@@ -636,7 +788,7 @@ export default function App() {
         )}
 
         {/* Clean Back-to-Arcade Bar inside Individual Mini-Games */}
-        {['silly_sentences', 'balloons', 'phonics', 'differences', 'memory', 'sound_pairs', 'rhymes', 'questions', 'quick_speak', 'smart_review', 'listen_color', 'put_it', 'collection', 'discovery'].includes(currentTab) && (
+        {['silly_sentences', 'balloons', 'phonics', 'differences', 'memory', 'sound_pairs', 'rhymes', 'questions', 'quick_speak', 'smart_review', 'listen_color', 'put_it', 'collection', 'discovery', 'arena'].includes(currentTab) && (
           <div className="w-full max-w-6xl mx-auto px-3 sm:px-6 pt-4 pb-1 flex items-center justify-between gap-2">
             <button
               type="button"
@@ -661,6 +813,7 @@ export default function App() {
           <ArcadeHub
             childName={childName}
             stars={state.stars}
+            dueReviewCount={dueReviewCount}
             leoCostume={state.equippedAccessory || 'cap'}
             onSelectGame={(gameId) => handleTabChange(gameId)}
             onOpenWalkieTalkie={() => setIsWalkieTalkieOpen(true)}
@@ -680,6 +833,8 @@ export default function App() {
         {currentTab === 'balloons' && (
           <BalloonPopGame
             onRewardEarned={handleRewardEarned}
+            onQuestionCompleted={handleQuestionCompleted}
+            customWords={state.customWords || []}
             onNavigateToWorkshop={() => setCurrentTab('daily')}
             isMuted={state.soundMuted}
           />
@@ -706,7 +861,15 @@ export default function App() {
         )}
 
         {currentTab === 'smart_review' && (
-          <SmartReviewGame onRewardEarned={handleRewardEarned} isMuted={state.soundMuted} />
+          <SmartReviewGame
+            onRewardEarned={handleRewardEarned}
+            onQuestionCompleted={handleQuestionCompleted}
+            customWords={state.customWords || []}
+            childName={childName}
+            childAge={childAge}
+            geminiApiKey={geminiApiKey}
+            isMuted={state.soundMuted}
+          />
         )}
 
         {currentTab === 'listen_color' && (
@@ -723,6 +886,13 @@ export default function App() {
             cardLevels={state.cardLevels || {}}
             onEvolveCard={handleEvolveCard}
             onRewardEarned={handleRewardEarned}
+            unlockedStages={state.unlockedStages || { rocket: [1], racecar: [], castle: [] }}
+            onUnlockStage={handleUnlockStage}
+            unlockedAccessories={state.unlockedAccessories || ['cap']}
+            equippedAccessory={state.equippedAccessory || 'cap'}
+            onUnlockAccessory={handleUnlockAccessory}
+            onEquipAccessory={handleEquipAccessory}
+            onNavigateToArena={() => handleTabChange('arena')}
             isMuted={state.soundMuted}
             childName={childName}
             childAge={childAge}
@@ -739,7 +909,7 @@ export default function App() {
             onWordResult={handleWordResult}
             onNavigateToWorkshop={() => setCurrentTab('collection')}
             onQuestionCompleted={handleQuestionCompleted}
-            isAdventureStarted={!showWelcome}
+            isAdventureStarted={true}
             isMuted={state.soundMuted}
             childName={childName}
             childAge={childAge}
@@ -759,6 +929,10 @@ export default function App() {
             dailyQuizAnswers={state.dailyQuizAnswers || {}}
             curriculumLevels={CURRICULUM_LEVELS}
             customWords={state.customWords || []}
+            personalNotes={state.personalNotes || ''}
+            profiles={state.profiles || []}
+            activeProfileId={state.activeProfileId || 'p-1'}
+            appState={state}
             onAddCustomWord={handleAddCustomWord}
             onDeleteCustomWord={handleDeleteCustomWord}
             onResetProgress={handleResetProgress}
@@ -768,6 +942,9 @@ export default function App() {
             childAge={childAge}
             geminiApiKey={geminiApiKey}
             onUpdateProfile={handleUpdateProfile}
+            onSwitchProfile={handleSwitchProfile}
+            onCreateProfile={handleCreateProfile}
+            onImportBackup={handleImportBackup}
             onOpenCertificate={() => setIsCertificateOpen(true)}
           />
         )}
@@ -811,7 +988,7 @@ export default function App() {
         <button
           onClick={() => handleTabChange('games')}
           className={`min-h-[50px] flex-1 flex flex-col items-center justify-center gap-1 text-[11px] font-bold cursor-pointer ${
-            ['games', 'silly_sentences', 'balloons', 'phonics', 'differences', 'memory', 'sound_pairs', 'rhymes', 'questions', 'quick_speak', 'smart_review', 'listen_color', 'put_it', 'collection', 'discovery'].includes(currentTab)
+            ['games', 'silly_sentences', 'balloons', 'phonics', 'differences', 'memory', 'sound_pairs', 'rhymes', 'questions', 'quick_speak', 'smart_review', 'listen_color', 'put_it', 'collection', 'discovery', 'arena'].includes(currentTab)
               ? 'text-rose-400 font-black'
               : 'text-slate-400'
           }`}
@@ -860,6 +1037,7 @@ export default function App() {
         childName={childName}
         childAge={childAge}
         geminiApiKey={geminiApiKey}
+        personalContext={state.personalNotes || ''}
         leoCostume={state.equippedAccessory || 'cap'}
         isMuted={state.soundMuted}
       />

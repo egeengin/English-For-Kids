@@ -28,6 +28,7 @@ import {
 } from '../utils/soundEffects';
 
 import { VOCAB_CATEGORIES, getPhonicsWordsFromBank } from '../data/vocabularyBank500';
+import { recordMasteredWord, recordMissedWord } from '../utils/reviewTracker';
 
 const PHONICS_COMPLETED_STORAGE_KEY = 'lego_phonics_completed_v1';
 const PHONICS_WORDS = getPhonicsWordsFromBank();
@@ -71,10 +72,14 @@ const PHONICS_TIERS = [
   { id: 'tier1', label: '🧱 Level 1 (3 Letters)' },
   { id: 'tier2', label: '⚡ Level 2 (4–5 Letters)' },
   { id: 'tier3', label: '🚀 Level 3 (6–8 Letters)' },
+  { id: 'tier_digraphs', label: '✨ Digraphs (SH/CH/TH/OO/EE)' },
 ];
+
+const DIGRAPH_REGEX = /(SH|CH|TH|OO|EE|CK)/;
 
 function matchesTier(item, tierId) {
   if (!tierId || tierId === 'all') return true;
+  if (tierId === 'tier_digraphs') return DIGRAPH_REGEX.test(item.word || '');
   const len = item.letters.length;
   if (tierId === 'tier1') return len === 3;
   if (tierId === 'tier2') return len >= 4 && len <= 5;
@@ -83,6 +88,27 @@ function matchesTier(item, tierId) {
 
 function getGermanFalseFriendHint(upperWord) {
   if (!upperWord) return null;
+  if (upperWord.includes('TH')) {
+    return '💡 Sound Tip: Put your tongue gently between teeth for TH (/θ/ or /ð/)!';
+  }
+  if (upperWord.includes('SH')) {
+    return '💡 Sound Tip: SH sounds like quiet "shhh" (like German SCH)!';
+  }
+  if (upperWord.includes('CH')) {
+    return '💡 Sound Tip: CH sounds like a sneeze "ch" (like TSCH)!';
+  }
+  if (upperWord.includes('OO')) {
+    return '💡 Sound Tip: Double OO often makes a long /uː/ (moon) or short /ʊ/ (book)!';
+  }
+  if (upperWord.includes('EE')) {
+    return '💡 Sound Tip: Double EE makes a long smiling /iː/ sound (tree)!';
+  }
+  if (upperWord.includes('CK')) {
+    return '💡 Sound Tip: CK at the end makes one crisp /k/ sound!';
+  }
+  if (/[AIOU][BCDFGHJKLMNPQRSTVWXYZ]E$/.test(upperWord)) {
+    return '💡 Magic E: The silent E at the end makes the vowel say its name!';
+  }
   if (upperWord.includes('W')) {
     return '💡 Sound Tip: In English, W sounds like /w/ (round lips)!';
   }
@@ -93,6 +119,19 @@ function getGermanFalseFriendHint(upperWord) {
     return '💡 Sound Tip: Watch out — EI sounds different in English!';
   }
   return null;
+}
+
+function renderDigraphParts(word = '') {
+  const parts = String(word).split(/(SH|CH|TH|OO|EE|CK)/g).filter(Boolean);
+  return parts.map((part, idx) =>
+    DIGRAPH_REGEX.test(part) ? (
+      <span key={idx} className="px-1.5 py-0.5 mx-0.5 rounded-lg bg-slate-900 text-yellow-300">
+        {part}
+      </span>
+    ) : (
+      <span key={idx}>{part}</span>
+    )
+  );
 }
 
 function findNextUncompletedIndex(completedIds, afterIndex = -1, categoryId = 'all', tierId = 'all') {
@@ -215,6 +254,7 @@ export default function PhonicsBuilder({
         setCompletedIds(nextCompleted);
         saveCompletedIds(nextCompleted);
       }
+      recordMasteredWord(currentWord.word, currentWord.emoji, currentWord.tr || '');
 
       if (!isMuted) {
         playSuccess();
@@ -236,6 +276,7 @@ export default function PhonicsBuilder({
     }
 
     // Incorrect: return cleanly to the exact original shuffled bricks
+    recordMissedWord(currentWord.word, currentWord.emoji, currentWord.tr || '');
     if (!isMuted) {
       playWobble();
       speakEnglish("Good try! Let's listen again.");
@@ -671,7 +712,7 @@ export default function PhonicsBuilder({
                     Awesome, {childName}!
                   </h3>
                   <p className="text-xs sm:text-sm font-bold text-slate-800">
-                    You built <strong>{currentWord.word}</strong>! (+2 Bricks 🧱 +1 Star ⭐)
+                    You built <strong className="inline-flex items-center">{renderDigraphParts(currentWord.word)}</strong>! (+2 Bricks 🧱 +1 Star ⭐)
                   </p>
                 </div>
               </div>

@@ -72,7 +72,7 @@ export default function Navbar({
             const Icon = tab.icon;
             const isActive =
               tab.id === 'games'
-                ? ['games', 'silly_sentences', 'balloons', 'phonics', 'differences', 'memory', 'sound_pairs', 'rhymes', 'questions', 'quick_speak', 'smart_review', 'listen_color', 'put_it', 'collection', 'discovery'].includes(currentTab)
+                ? ['games', 'silly_sentences', 'balloons', 'phonics', 'differences', 'memory', 'sound_pairs', 'rhymes', 'questions', 'quick_speak', 'smart_review', 'listen_color', 'put_it', 'collection', 'discovery', 'arena'].includes(currentTab)
                 : tab.id === 'story'
                 ? currentTab === 'story' || currentTab === 'books'
                 : currentTab === tab.id;

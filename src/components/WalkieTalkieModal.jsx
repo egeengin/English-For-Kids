@@ -20,11 +20,13 @@ export default function WalkieTalkieModal({
   childName = 'Deniz',
   childAge = 7,
   geminiApiKey = '',
+  personalContext = '',
   leoCostume = 'cap',
   isMuted = false,
 }) {
   const [activeMissionId, setActiveMissionId] = useState('free');
   const [missionTurnCount, setMissionTurnCount] = useState(0);
+  const [spokenTurnCount, setSpokenTurnCount] = useState(0);
   const [missionAwarded, setMissionAwarded] = useState(false);
   const [isListening, setIsListening] = useState(false);
   const [speechText, setSpeechText] = useState('');
@@ -97,6 +99,7 @@ export default function WalkieTalkieModal({
     setMicError('');
     setActiveMissionId(mission.id);
     setMissionTurnCount(0);
+    setSpokenTurnCount(0);
     setMissionAwarded(false);
 
     const starterEn = mission.starterEn(childName);
@@ -115,7 +118,7 @@ export default function WalkieTalkieModal({
   };
 
   // Send message to Leo (Gemini or local dialog)
-  const handleSendMessage = async (textToSend) => {
+  const handleSendMessage = async (textToSend, { viaVoice = false } = {}) => {
     const message = (textToSend || latestSpeechTextRef.current || textInput || '').trim();
     if (!message) return;
 
@@ -123,7 +126,11 @@ export default function WalkieTalkieModal({
 
     const stepIndex = missionTurnCount;
     const nextTurns = missionTurnCount + 1;
+    const nextSpokenTurns = viaVoice ? spokenTurnCount + 1 : spokenTurnCount;
     setMissionTurnCount(nextTurns);
+    if (viaVoice) setSpokenTurnCount(nextSpokenTurns);
+
+    const historySnapshot = [...conversation, { sender: 'child', en: message }].slice(-6);
 
     // Reset inputs & errors
     setConversation((prev) => [
@@ -144,6 +151,8 @@ export default function WalkieTalkieModal({
         childAge,
         missionId: activeMissionId,
         stepIndex,
+        history: historySnapshot,
+        personalContext,
       });
 
       setConversation((prev) => [
@@ -167,7 +176,11 @@ export default function WalkieTalkieModal({
           // ignore
         }
         if (onRewardEarned) {
-          onRewardEarned({ stars: 5, bricks: 1 });
+          onRewardEarned({
+            stars: nextSpokenTurns > 0 ? 5 : 3,
+            bricks: 1,
+            gameName: 'Talk to Leo',
+          });
         }
       }
 
@@ -211,7 +224,7 @@ export default function WalkieTalkieModal({
         setSpeechText(finalText);
         latestSpeechTextRef.current = finalText;
         if (finalText && finalText.trim().length > 0) {
-          handleSendMessage(finalText);
+          handleSendMessage(finalText, { viaVoice: true });
         }
       },
       onError: (err, errorType) => {
@@ -230,7 +243,7 @@ export default function WalkieTalkieModal({
         setIsListening(false);
         // If there was speech captured that was not automatically finalized, send it
         if (latestSpeechTextRef.current && latestSpeechTextRef.current.trim().length > 0) {
-          handleSendMessage(latestSpeechTextRef.current);
+          handleSendMessage(latestSpeechTextRef.current, { viaVoice: true });
         }
       },
     });
@@ -248,7 +261,7 @@ export default function WalkieTalkieModal({
     setIsListening(false);
 
     if (latestSpeechTextRef.current && latestSpeechTextRef.current.trim().length > 0) {
-      handleSendMessage(latestSpeechTextRef.current);
+      handleSendMessage(latestSpeechTextRef.current, { viaVoice: true });
     }
   };
 

@@ -83,7 +83,7 @@ export function recordMasteredWord(word, emoji = '⭐', tr = '', meta = {}) {
   writeMap(map);
 }
 
-export function getReviewWords(limit = 5) {
+export function getReviewWords(limit = 5, customWords = []) {
   const map = readMap();
   const now = Date.now();
   const allItems = Object.values(map);
@@ -103,12 +103,77 @@ export function getReviewWords(limit = 5) {
     .filter((item) => (item.misses || 0) === 0 && item.nextReviewAt && item.nextReviewAt <= now)
     .sort((a, b) => (a.nextReviewAt || 0) - (b.nextReviewAt || 0));
 
-  const prioritized = [...tricky, ...due].slice(0, limit);
-  if (prioritized.length >= limit) return prioritized;
+  // Priority 3: Parent custom words not yet mastered in review tracker
+  const customEntries = Array.isArray(customWords)
+    ? customWords
+        .filter((cw) => cw && cw.word && !map[String(cw.word).trim()]?.mastered)
+        .map((cw) => ({
+          word: String(cw.word).trim(),
+          emoji: cw.emoji || '⭐',
+          tr: cw.translation || cw.tr || '',
+          misses: 0,
+          mastered: 0,
+          isCustom: true,
+        }))
+    : [];
 
-  const existingKeys = new Set(prioritized.map((t) => t.word.toLowerCase()));
-  const extras = DEFAULT_FALLBACK_WORDS.filter((d) => !existingKeys.has(d.word.toLowerCase()));
+  const seen = new Set();
+  const prioritized = [];
+  for (const entry of [...tricky, ...due, ...customEntries]) {
+    const key = String(entry.word || '').toLowerCase();
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    prioritized.push(entry);
+    if (prioritized.length >= limit) return prioritized;
+  }
+
+  const extras = DEFAULT_FALLBACK_WORDS.filter((d) => !seen.has(d.word.toLowerCase()));
   return [...prioritized, ...extras].slice(0, limit);
+}
+
+export function getAllReviewItems() {
+  const map = readMap();
+  return Object.values(map);
+}
+
+export function getDueReviewCount() {
+  const map = readMap();
+  const now = Date.now();
+  return Object.values(map).filter(
+    (item) => (item.misses || 0) > 0 || (item.nextReviewAt && item.nextReviewAt <= now)
+  ).length;
+}
+
+export function addWordToReview(word, emoji = '⭐', tr = '') {
+  if (!word) return;
+  const key = String(word).trim();
+  if (!key) return;
+  const now = Date.now();
+  const map = readMap();
+  const prev = map[key] || { word: key, emoji, tr, misses: 0, mastered: 0, streak: 0, lastSeen: 0 };
+  map[key] = {
+    ...prev,
+    emoji: emoji || prev.emoji,
+    tr: tr || prev.tr,
+    misses: Math.max(1, prev.misses || 1),
+    streak: 0,
+    nextReviewAt: now,
+    lastSeen: now,
+  };
+  writeMap(map);
+}
+
+export function clearReviewTracker() {
+  if (typeof window === 'undefined' || !window.localStorage) return;
+  try {
+    if (typeof window.localStorage.removeItem === 'function') {
+      window.localStorage.removeItem(STORAGE_KEY);
+    } else {
+      window.localStorage.setItem(STORAGE_KEY, '{}');
+    }
+  } catch {
+    // ignore
+  }
 }
 
 export function getWeeklySummary() {

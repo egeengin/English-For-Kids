@@ -28652,20 +28652,16 @@
     "hash": "af429b461fc10750"
   },
   {
-    "text": "The Moon",
-    "hash": "dc610762736bf43b"
+    "text": "Istanbul",
+    "hash": "a0f21b574065052d"
   },
   {
-    "text": "That is The Moon. I am asking: Where did Deniz go on the airplane?",
-    "hash": "14461cc6407c008b"
+    "text": "That is Istanbul. I am asking: Where did Deniz go on the airplane?",
+    "hash": "3907df97a9034c33"
   },
   {
-    "text": "A Bakery",
-    "hash": "6eb29ea8f3a56c7f"
-  },
-  {
-    "text": "That is A Bakery. I am asking: Where did Deniz go on the airplane?",
-    "hash": "daa013bf90d68293"
+    "text": "That is Aachen. I am asking: Where did Deniz go on the airplane?",
+    "hash": "83f1df8edaad3695"
   },
   {
     "text": "Today is a birthday party at Ballorig!",
@@ -28728,20 +28724,20 @@
     "hash": "6525cc3852fed2a7"
   },
   {
-    "text": "A snow hill",
-    "hash": "8a0ca154892e2b9a"
+    "text": "The water slide",
+    "hash": "e5a43965f12cda02"
   },
   {
-    "text": "That is A snow hill. I am asking: What did Deniz jump into at Ballorig?",
-    "hash": "3b522989bf65e30c"
+    "text": "That is The water slide. I am asking: What did Deniz jump into at Ballorig?",
+    "hash": "a0a9d953f66c73c8"
   },
   {
-    "text": "A submarine",
-    "hash": "e5915745ef18b53c"
+    "text": "The sandbox",
+    "hash": "49ec861f14af8306"
   },
   {
-    "text": "That is A submarine. I am asking: What did Deniz jump into at Ballorig?",
-    "hash": "f36474d73e1460c5"
+    "text": "That is The sandbox. I am asking: What did Deniz jump into at Ballorig?",
+    "hash": "5ca391c79b2f6b44"
   },
   {
     "text": "The ball pit",
@@ -28840,10 +28836,6 @@
     "hash": "df070a31af6211b7"
   },
   {
-    "text": "Istanbul",
-    "hash": "a0f21b574065052d"
-  },
-  {
     "text": "Hungry seagulls fly next to the boat!",
     "hash": "3d4d329fd2882b72"
   },
@@ -28912,20 +28904,12 @@
     "hash": "140d2ceb74f3c2be"
   },
   {
-    "text": "Dad Dr. Ege is a 5G engineer building satellite networks.",
-    "hash": "fd0caa096f60b09c"
+    "text": "Dad is a clever engineer building fast networks.",
+    "hash": "42c9cb1956aab57e"
   },
   {
-    "text": "Dr",
-    "hash": "a3ac6fdf8be3ccc8"
-  },
-  {
-    "text": "Ege",
-    "hash": "0fd410efab9ee9aa"
-  },
-  {
-    "text": "G",
-    "hash": "c7f1a8d436465566"
+    "text": "clever",
+    "hash": "b28be0766d3cb208"
   },
   {
     "text": "engineer",
@@ -28936,8 +28920,8 @@
     "hash": "aa90ebc4e358beb0"
   },
   {
-    "text": "Deniz presses keys on Dad's big tech monitors.",
-    "hash": "26ec3fe0fedbdf95"
+    "text": "Deniz presses keys on Dad's big computer monitor.",
+    "hash": "67ca1d5da5a3313a"
   },
   {
     "text": "presses",
@@ -28948,44 +28932,32 @@
     "hash": "fbcef58e1110042a"
   },
   {
-    "text": "tech",
-    "hash": "b1a838a0bc9da060"
+    "text": "computer",
+    "hash": "0f88aa475a6b5f06"
   },
   {
-    "text": "monitors",
-    "hash": "09fb39ff59bc13c5"
+    "text": "monitor",
+    "hash": "d3d9aed4b56b9ad2"
   },
   {
-    "text": "Mom Melis is an anesthesia resident at SAH Eschweiler.",
-    "hash": "db8114a9c9b7e1dd"
+    "text": "Mom is a kind doctor working at the big hospital.",
+    "hash": "7c4337e6bb0d46f3"
   },
   {
-    "text": "Melis",
-    "hash": "c57984ed00656302"
+    "text": "kind",
+    "hash": "1dcb9d5ed8b3c6d3"
   },
   {
-    "text": "an",
-    "hash": "e6f77620e83f13ea"
+    "text": "doctor",
+    "hash": "ab0faaa88de514d8"
   },
   {
-    "text": "anesthesia",
-    "hash": "a6442dacaa1ecc8a"
+    "text": "working",
+    "hash": "fd0d142f09d16f2b"
   },
   {
-    "text": "resident",
-    "hash": "59b83a4a9fc73746"
-  },
-  {
-    "text": "SAH",
-    "hash": "daa6e8269d7af598"
-  },
-  {
-    "text": "Eschweiler",
-    "hash": "8d0bf3ea3a5a224e"
-  },
-  {
-    "text": "Mom helps patients stay calm and sleep safely during surgery!",
-    "hash": "f181d823b0857bd9"
+    "text": "Mom helps patients stay calm and feel better safely!",
+    "hash": "0d35e05ab2488a9a"
   },
   {
     "text": "helps",
@@ -29004,44 +28976,36 @@
     "hash": "feb4ef9aa7068d82"
   },
   {
-    "text": "sleep",
-    "hash": "56123b5d05145ae9"
+    "text": "better",
+    "hash": "f8a9246a7c5cdd07"
   },
   {
     "text": "safely",
     "hash": "085cd21fba93a8ce"
   },
   {
-    "text": "during",
-    "hash": "0606edc9215d56bd"
+    "text": "Where does Mom care for her patients?",
+    "hash": "0c55158bca55fb57"
   },
   {
-    "text": "surgery",
-    "hash": "f34bb98176be28ce"
+    "text": "That is At a bakery. I am asking: Where does Mom care for her patients?",
+    "hash": "d9b0c07d8b6cff75"
   },
   {
-    "text": "Where does Mom Melis care for her patients?",
-    "hash": "c629d22721733493"
+    "text": "At a fire station",
+    "hash": "87d68271efbe2663"
   },
   {
-    "text": "A Toy Store",
-    "hash": "bf69af1b616f6687"
+    "text": "That is At a fire station. I am asking: Where does Mom care for her patients?",
+    "hash": "8db8686c10c33fc0"
   },
   {
-    "text": "That is A Toy Store. I am asking: Where does Mom Melis care for her patients?",
-    "hash": "40b5ad88404e0a96"
+    "text": "At the big hospital",
+    "hash": "747333cc42dd0be0"
   },
   {
-    "text": "A Fire Station",
-    "hash": "0846d6758645da6d"
-  },
-  {
-    "text": "That is A Fire Station. I am asking: Where does Mom Melis care for her patients?",
-    "hash": "4361e881d1f01ead"
-  },
-  {
-    "text": "That is SAH Eschweiler Hospital. I am asking: Where does Mom Melis care for her patients?",
-    "hash": "3943e53eb8ef590e"
+    "text": "That is At the big hospital. I am asking: Where does Mom care for her patients?",
+    "hash": "d4a9fd88ac099d52"
   },
   {
     "text": "Every Sunday, Deniz practices at the swimming pool.",
@@ -29124,10 +29088,6 @@
     "hash": "2064f9a532dc6b5b"
   },
   {
-    "text": "working",
-    "hash": "fd0d142f09d16f2b"
-  },
-  {
     "text": "hard",
     "hash": "948b8785cc872cdd"
   },
@@ -29140,12 +29100,12 @@
     "hash": "05e1e8902bffa579"
   },
   {
-    "text": "Wooden Stick",
-    "hash": "ba02bb1631a6fb3c"
+    "text": "Swimming Cap",
+    "hash": "b4ab7ef092b8db68"
   },
   {
-    "text": "That is Wooden Stick. I am asking: What medal is Deniz working hard to earn?",
-    "hash": "d25a6077f3721116"
+    "text": "That is Swimming Cap. I am asking: What medal is Deniz working hard to earn?",
+    "hash": "b50496933eb4ed59"
   },
   {
     "text": "Silver Medal",
@@ -29156,12 +29116,12 @@
     "hash": "638e6363e8e07831"
   },
   {
-    "text": "Paper Hat",
-    "hash": "b5eb89ac7ede581e"
+    "text": "Bronze Trophy",
+    "hash": "fd109ab8c1a58d18"
   },
   {
-    "text": "That is Paper Hat. I am asking: What medal is Deniz working hard to earn?",
-    "hash": "af69e29b5785270d"
+    "text": "That is Bronze Trophy. I am asking: What medal is Deniz working hard to earn?",
+    "hash": "43036e062cda89e4"
   },
   {
     "text": "Deniz has built huge Lego sets with thousands of bricks!",
@@ -29284,24 +29244,24 @@
     "hash": "e5b6c3bb3deba9be"
   },
   {
-    "text": "Mud puddles",
-    "hash": "20b1fb66e6c18ed4"
+    "text": "Wooden tables and chairs",
+    "hash": "dc6ddc7a923c1126"
   },
   {
-    "text": "That is Mud puddles. I am asking: What does Deniz build with thousands of bricks?",
-    "hash": "0448c06cf66e310a"
+    "text": "That is Wooden tables and chairs. I am asking: What does Deniz build with thousands of bricks?",
+    "hash": "95ba9380953ef812"
   },
   {
-    "text": "Ice cream cones",
-    "hash": "761fd4bc7535437d"
+    "text": "Paper airplanes",
+    "hash": "a17597ab97f58313"
   },
   {
-    "text": "That is Ice cream cones. I am asking: What does Deniz build with thousands of bricks?",
-    "hash": "650cd9de3fee2828"
+    "text": "That is Paper airplanes. I am asking: What does Deniz build with thousands of bricks?",
+    "hash": "d6caa39a87da1c4d"
   },
   {
-    "text": "Deniz, Mom Melis, and Dad Ege bake treats in the kitchen.",
-    "hash": "48e789a02f4707e9"
+    "text": "Deniz, Mom, and Dad bake treats in the kitchen.",
+    "hash": "b4787918255df1eb"
   },
   {
     "text": "bake",
@@ -29364,8 +29324,8 @@
     "hash": "188f054553adddc7"
   },
   {
-    "text": "Yum! Baking together at Schlossparkstrasse is so sweet!",
-    "hash": "0e94f4608ce952df"
+    "text": "Yum! Baking together at home is so sweet!",
+    "hash": "6626b5b0eb22da32"
   },
   {
     "text": "Yum",
@@ -29376,44 +29336,48 @@
     "hash": "5a06173e16811b89"
   },
   {
-    "text": "Schlossparkstrasse",
-    "hash": "fc8009a052b7fd7e"
+    "text": "home",
+    "hash": "c00fa51fdac33c65"
   },
   {
     "text": "What do Deniz and his parents bake together?",
     "hash": "6fee51c88a3528fc"
   },
   {
-    "text": "Salty soup",
-    "hash": "6cec5156b5993874"
+    "text": "Pepperoni pizza",
+    "hash": "37eb2b1a497005a5"
   },
   {
-    "text": "That is Salty soup. I am asking: What do Deniz and his parents bake together?",
-    "hash": "089d68ebc41432ca"
+    "text": "That is Pepperoni pizza. I am asking: What do Deniz and his parents bake together?",
+    "hash": "d108fab1e8e56a8b"
   },
   {
-    "text": "Green broccoli",
-    "hash": "8da21c241f7a4472"
+    "text": "Apple pie and tea",
+    "hash": "482f0d7b52a39652"
   },
   {
-    "text": "That is Green broccoli. I am asking: What do Deniz and his parents bake together?",
-    "hash": "4c50f3f020951e97"
+    "text": "That is Apple pie and tea. I am asking: What do Deniz and his parents bake together?",
+    "hash": "9fc55b198131f3d6"
   },
   {
     "text": "That is Fluffy cake and pudding. I am asking: What do Deniz and his parents bake together?",
     "hash": "92ade3fa9668b64a"
   },
   {
-    "text": "Every Monday, Deniz has piano class with teacher Jeremias.",
-    "hash": "a7959bd3efd9137c"
+    "text": "Every Monday, Deniz has piano class with his music teacher.",
+    "hash": "4a3cbfde841b001a"
+  },
+  {
+    "text": "his",
+    "hash": "f2c8374955d99a6c"
+  },
+  {
+    "text": "music",
+    "hash": "8f349800546a1842"
   },
   {
     "text": "teacher",
     "hash": "e05301fae2b1a226"
-  },
-  {
-    "text": "Jeremias",
-    "hash": "7cd3ab371595b340"
   },
   {
     "text": "He places his fingers on the black and white keys.",
@@ -29422,10 +29386,6 @@
   {
     "text": "places",
     "hash": "0cc5c078f6bbae5f"
-  },
-  {
-    "text": "his",
-    "hash": "f2c8374955d99a6c"
   },
   {
     "text": "fingers",
@@ -29468,8 +29428,12 @@
     "hash": "9d8716133251c2f5"
   },
   {
-    "text": "Jeremias smiles and claps for the beautiful melody!",
-    "hash": "2a463af4360db574"
+    "text": "His teacher smiles and claps for the beautiful melody!",
+    "hash": "d2c751ab46fd9e6d"
+  },
+  {
+    "text": "His",
+    "hash": "81be3f2bb0afe832"
   },
   {
     "text": "smiles",
@@ -29488,32 +29452,32 @@
     "hash": "69ecdf37550d9c5e"
   },
   {
-    "text": "Who teaches Deniz piano every Monday?",
-    "hash": "41e5ef92d14ac316"
+    "text": "Which instrument does Deniz play every Monday?",
+    "hash": "c39f0d6d75fa90cc"
   },
   {
-    "text": "A Robot",
-    "hash": "7a1873e453124bc5"
+    "text": "The drums",
+    "hash": "9e0bb17a89aaddc1"
   },
   {
-    "text": "That is A Robot. I am asking: Who teaches Deniz piano every Monday?",
-    "hash": "7483baeae0ed161f"
+    "text": "That is The drums. I am asking: Which instrument does Deniz play every Monday?",
+    "hash": "dd2832e2e3970c39"
   },
   {
-    "text": "Teacher Jeremias",
-    "hash": "1a35d9307638e563"
+    "text": "The piano",
+    "hash": "a8560b048e86a380"
   },
   {
-    "text": "That is Teacher Jeremias. I am asking: Who teaches Deniz piano every Monday?",
-    "hash": "82d3f5d9b5123177"
+    "text": "That is The piano. I am asking: Which instrument does Deniz play every Monday?",
+    "hash": "aaad30851f397e61"
   },
   {
-    "text": "A Pirate",
-    "hash": "a2b7cb91a80bda46"
+    "text": "The guitar",
+    "hash": "59c2b9dddcc165da"
   },
   {
-    "text": "That is A Pirate. I am asking: Who teaches Deniz piano every Monday?",
-    "hash": "ac6683039cd87b10"
+    "text": "That is The guitar. I am asking: Which instrument does Deniz play every Monday?",
+    "hash": "63d35e56bd9d24ce"
   },
   {
     "text": "Deniz loves flying to Turkey for holiday trips!",
@@ -29600,44 +29564,40 @@
     "hash": "76319ebba427ef03"
   },
   {
-    "text": "An Igloo",
-    "hash": "4f597e0700e8b1ed"
+    "text": "A mountain cabin",
+    "hash": "03769a895486111c"
   },
   {
-    "text": "That is An Igloo. I am asking: Which hotel does Deniz love staying at in Turkey?",
-    "hash": "f4662ee3c99b4fd6"
+    "text": "That is A mountain cabin. I am asking: Which hotel does Deniz love staying at in Turkey?",
+    "hash": "d6409737f2515e75"
   },
   {
-    "text": "A Treehouse",
-    "hash": "40e7af0ca381f3a3"
+    "text": "A forest tent",
+    "hash": "e40f8c3cafe5af8b"
   },
   {
-    "text": "That is A Treehouse. I am asking: Which hotel does Deniz love staying at in Turkey?",
-    "hash": "b0c58ef5ad930d01"
+    "text": "That is A forest tent. I am asking: Which hotel does Deniz love staying at in Turkey?",
+    "hash": "e376654ff629352e"
   },
   {
-    "text": "Deniz loves watching Checker Tobi and Woozle Goozle on TV!",
-    "hash": "e4745cc8edb45a65"
+    "text": "Deniz loves watching fun science shows on TV!",
+    "hash": "60e5c4a26d1b3e8d"
   },
   {
     "text": "watching",
     "hash": "aa7923573c19a8bd"
   },
   {
-    "text": "Checker",
-    "hash": "74a15d70bf420fc8"
+    "text": "fun",
+    "hash": "00c15a94b511d80a"
   },
   {
-    "text": "Tobi",
-    "hash": "b0e7995ac0e5dffa"
+    "text": "science",
+    "hash": "368e8e97b678b15f"
   },
   {
-    "text": "Woozle",
-    "hash": "e24e113624f263b1"
-  },
-  {
-    "text": "Goozle",
-    "hash": "63dae128e33d9616"
+    "text": "shows",
+    "hash": "89944e2922b01602"
   },
   {
     "text": "TV",
@@ -29656,10 +29616,6 @@
     "hash": "435a59b316b36ee4"
   },
   {
-    "text": "science",
-    "hash": "368e8e97b678b15f"
-  },
-  {
     "text": "questions",
     "hash": "c10f5b98d72274dc"
   },
@@ -29676,28 +29632,32 @@
     "hash": "bfcacea9477b743b"
   },
   {
-    "text": "Woozle tests wild inventions with funny explosions!",
-    "hash": "c09301b27693742a"
+    "text": "Clever inventors test wild experiments in the lab!",
+    "hash": "6258d15dd9f9449f"
   },
   {
-    "text": "tests",
-    "hash": "da294d658eb3f7d6"
+    "text": "Clever",
+    "hash": "0639a4f81b4cd6c2"
+  },
+  {
+    "text": "inventors",
+    "hash": "84d20c37dd9b2a8d"
+  },
+  {
+    "text": "test",
+    "hash": "fc5ee186390c50c1"
   },
   {
     "text": "wild",
     "hash": "27ddd4fd6c663d81"
   },
   {
-    "text": "inventions",
-    "hash": "fb1e2787b335fa1c"
+    "text": "experiments",
+    "hash": "3d22c52f960e1427"
   },
   {
-    "text": "funny",
-    "hash": "2106e304de52706c"
-  },
-  {
-    "text": "explosions",
-    "hash": "4ba22292f3102c0f"
+    "text": "lab",
+    "hash": "e3272a0a09a0122f"
   },
   {
     "text": "Deniz learns amazing facts about science and nature!",
@@ -29720,60 +29680,44 @@
     "hash": "e4748a773b60b52a"
   },
   {
-    "text": "What shows does Deniz love watching on TV?",
-    "hash": "2f89aa50c49ffec5"
+    "text": "What does Deniz learn about from science shows?",
+    "hash": "988af67bfcc40bd8"
   },
   {
-    "text": "Cooking alone",
-    "hash": "d92d7abae535d53b"
+    "text": "Baking bread",
+    "hash": "8fedc864d0859b8e"
   },
   {
-    "text": "That is Cooking alone. I am asking: What shows does Deniz love watching on TV?",
-    "hash": "ca8d4c83d8fedfea"
+    "text": "That is Baking bread. I am asking: What does Deniz learn about from science shows?",
+    "hash": "e7cb8d78ce6b06da"
   },
   {
-    "text": "Silent movies",
-    "hash": "c81aec41d414cdcb"
+    "text": "Driving trucks",
+    "hash": "3be8a14e3e54c505"
   },
   {
-    "text": "That is Silent movies. I am asking: What shows does Deniz love watching on TV?",
-    "hash": "453b924aaac3cb77"
+    "text": "That is Driving trucks. I am asking: What does Deniz learn about from science shows?",
+    "hash": "374d5e77c3614c04"
   },
   {
-    "text": "That is Checker Tobi Woozle Goozle. I am asking: What shows does Deniz love watching on TV?",
-    "hash": "531c771fde753419"
+    "text": "Science and nature",
+    "hash": "c27f4b7e4daaabf9"
   },
   {
-    "text": "Deniz goes to GGS Laurensberg school in class 1b.",
-    "hash": "e8fe9d1dc5c9bb0b"
+    "text": "That is Science and nature. I am asking: What does Deniz learn about from science shows?",
+    "hash": "96a826fa87fab184"
   },
   {
-    "text": "GGS",
-    "hash": "7f25a21135b04adc"
+    "text": "Deniz goes to primary school in class one.",
+    "hash": "1e2651a3b5929a1a"
   },
   {
-    "text": "Laurensberg",
-    "hash": "328dd4c484d865a5"
+    "text": "primary",
+    "hash": "a36af3d909b5717a"
   },
   {
-    "text": "His kind teacher Frau Schwarz teaches reading, writing, and math.",
-    "hash": "22f1756befbe8ad8"
-  },
-  {
-    "text": "His",
-    "hash": "81be3f2bb0afe832"
-  },
-  {
-    "text": "kind",
-    "hash": "1dcb9d5ed8b3c6d3"
-  },
-  {
-    "text": "Frau",
-    "hash": "ca5c4678e7e34215"
-  },
-  {
-    "text": "Schwarz",
-    "hash": "a9cb3af32c1dea4b"
+    "text": "His kind teacher teaches reading, writing, and math.",
+    "hash": "b6993b56cb9a712f"
   },
   {
     "text": "teaches",
@@ -29812,60 +29756,44 @@
     "hash": "472493fa9623d390"
   },
   {
-    "text": "At recess, he plays with friends Ojas, Elias, Julius, Vukasin, and Liam!",
-    "hash": "cb9501c6c7347eaa"
+    "text": "At recess, he plays outside with his best friends!",
+    "hash": "0ebc67d77667174c"
+  },
+  {
+    "text": "best",
+    "hash": "1da46c45f00fa711"
   },
   {
     "text": "friends",
     "hash": "4d9f62dfbdda802b"
   },
   {
-    "text": "Ojas",
-    "hash": "bbe04e7a05dd5cd1"
+    "text": "What does Deniz do at recess?",
+    "hash": "ee79f8434bbfaae2"
   },
   {
-    "text": "Elias",
-    "hash": "f5b2034e071e3dea"
+    "text": "Reads in the library",
+    "hash": "ba27d19df34e1053"
   },
   {
-    "text": "Julius",
-    "hash": "47eee06732c46895"
+    "text": "That is Reads in the library. I am asking: What does Deniz do at recess?",
+    "hash": "86b6a69683c30247"
   },
   {
-    "text": "Vukasin",
-    "hash": "de62100c60fac23e"
+    "text": "Plays with his best friends",
+    "hash": "e1bbb0c39a7d37a2"
   },
   {
-    "text": "Liam",
-    "hash": "32e6249ce2f8164f"
+    "text": "That is Plays with his best friends. I am asking: What does Deniz do at recess?",
+    "hash": "ee11bf0fe21525b0"
   },
   {
-    "text": "What class is Deniz in at GGS Laurensberg?",
-    "hash": "bfb624dc2edf58b7"
+    "text": "Takes a long nap",
+    "hash": "8fba3be8d078ea4a"
   },
   {
-    "text": "High School",
-    "hash": "0e7e8202c2efa403"
-  },
-  {
-    "text": "That is High School. I am asking: What class is Deniz in at GGS Laurensberg?",
-    "hash": "7272d3756569dabb"
-  },
-  {
-    "text": "Class 1b with Frau Schwarz",
-    "hash": "fad06c4e8f5cb2e5"
-  },
-  {
-    "text": "That is Class 1b with Frau Schwarz. I am asking: What class is Deniz in at GGS Laurensberg?",
-    "hash": "358fdc37d9db6ea7"
-  },
-  {
-    "text": "Kindergarten",
-    "hash": "90b30fe720989a8b"
-  },
-  {
-    "text": "That is Kindergarten. I am asking: What class is Deniz in at GGS Laurensberg?",
-    "hash": "2f5f45c90e769ec1"
+    "text": "That is Takes a long nap. I am asking: What does Deniz do at recess?",
+    "hash": "4b93703933d70947"
   },
   {
     "text": "On a rainy day, we hold a red umbrella.",
@@ -29946,6 +29874,10 @@
   {
     "text": "That is A snowman. I am asking: What appears in the sky after the rain?",
     "hash": "570b001c577af507"
+  },
+  {
+    "text": "A submarine",
+    "hash": "e5915745ef18b53c"
   },
   {
     "text": "That is A submarine. I am asking: What appears in the sky after the rain?",
@@ -30320,6 +30252,10 @@
     "hash": "33ff660c60857e63"
   },
   {
+    "text": "an",
+    "hash": "e6f77620e83f13ea"
+  },
+  {
     "text": "old",
     "hash": "9462ca169bcff6a1"
   },
@@ -30438,10 +30374,6 @@
   {
     "text": "The kind animal doctor checks his heartbeat.",
     "hash": "2e118cdac95a0997"
-  },
-  {
-    "text": "doctor",
-    "hash": "ab0faaa88de514d8"
   },
   {
     "text": "checks",
@@ -30946,10 +30878,6 @@
   {
     "text": "game",
     "hash": "1564631aa888aa5c"
-  },
-  {
-    "text": "fun",
-    "hash": "00c15a94b511d80a"
   },
   {
     "text": "What did Deniz do before the ball went in the hoop?",
@@ -33290,6 +33218,10 @@
   {
     "text": "F",
     "hash": "f067db70033ad819"
+  },
+  {
+    "text": "G",
+    "hash": "c7f1a8d436465566"
   },
   {
     "text": "H",

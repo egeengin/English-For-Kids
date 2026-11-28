@@ -12,6 +12,7 @@ import {
   MessageCircle,
 } from 'lucide-react';
 import { getStoryWorlds } from '../data/storyData';
+import { VOCAB_BANK_500 } from '../data/vocabularyBank500';
 import { speakEnglish, speakDialoguePhrase, prefetchSpeech, stopSpeech } from '../utils/speech';
 import { playSnap, playVictoryFanfare, playStarSparkle, playTap, playGentleWobble, playDiDit } from '../utils/soundEffects';
 import { createSpeechListener, evaluateKidPronunciation, isSpeechRecognitionSupported } from '../utils/speechRecognition';
@@ -80,6 +81,23 @@ const WORD_TRANSLATIONS = {
   deniz: { de: 'Deniz', tr: 'Deniz' },
 };
 
+const WORD_GLOSSARY = (() => {
+  const map = {};
+  for (const [k, v] of Object.entries(WORD_TRANSLATIONS)) {
+    map[k] = { emoji: '💬', de: v.de, tr: v.tr };
+  }
+  for (const item of VOCAB_BANK_500) {
+    const key = String(item.word || '').toLowerCase();
+    if (!key) continue;
+    map[key] = {
+      emoji: item.emoji || map[key]?.emoji || '⭐',
+      de: item.de || map[key]?.de || key,
+      tr: item.tr || map[key]?.tr || key,
+    };
+  }
+  return map;
+})();
+
 export default function StoryAdventure({
   onRewardEarned,
   onNavigateToWorkshop,
@@ -138,6 +156,8 @@ export default function StoryAdventure({
   };
   const [selectedChoiceId, setSelectedChoiceId] = useState(null);
   const [builtSentenceWords, setBuiltSentenceWords] = useState([]);
+  const [wrongBrickWord, setWrongBrickWord] = useState(null);
+  const [sentenceMissCount, setSentenceMissCount] = useState(0);
   const [isChapterSolved, setIsChapterSolved] = useState(false);
   const [isStoryComplete, setIsStoryComplete] = useState(false);
   const [feedbackMessage, setFeedbackMessage] = useState('');
@@ -163,6 +183,8 @@ export default function StoryAdventure({
   const [highlightedWordIndex, setHighlightedWordIndex] = useState(null);
   const [inspectedWord, setInspectedWord] = useState(null);
   const karaokeTimerRef = useRef(null);
+  const karaokeTimeoutsRef = useRef([]);
+  const wrongBrickTimerRef = useRef(null);
 
   const worlds = useMemo(() => getStoryWorlds(childName), [childName]);
   const story = worlds.find((w) => w.id === selectedWorldId) || worlds[0];
@@ -182,36 +204,55 @@ export default function StoryAdventure({
     .replace(/\s+/g, ' ')
     .trim();
 
-  // Play dialogue line with synchronized karaoke word highlight matching actual speech pace
+  const clearKaraokeTimers = () => {
+    if (karaokeTimerRef.current) {
+      clearInterval(karaokeTimerRef.current);
+      karaokeTimerRef.current = null;
+    }
+    for (const id of karaokeTimeoutsRef.current) {
+      clearTimeout(id);
+    }
+    karaokeTimeoutsRef.current = [];
+  };
+
+  // Play dialogue line with synchronized karaoke word highlight matching actual speech duration
   const playKaraokeDialogue = (chapterObj) => {
     if (!chapterObj) return;
-    if (karaokeTimerRef.current) clearInterval(karaokeTimerRef.current);
+    clearKaraokeTimers();
     setHighlightedWordIndex(null);
     setInspectedWord(null);
 
-    const words = (chapterObj.characterLine || '').split(' ');
+    const words = (chapterObj.characterLine || '').split(' ').filter(Boolean);
     let hasStarted = false;
     let currentWord = 0;
 
-    const startKaraoke = () => {
-      if (hasStarted) return;
+    const startKaraoke = (meta = {}) => {
+      if (hasStarted || words.length === 0) return;
       hasStarted = true;
       setHighlightedWordIndex(0);
-      // Start the visual timeline only when the audio player actually begins.
-      const intervalMs = Math.max(260, Math.min(520, 60000 / 145));
-      karaokeTimerRef.current = setInterval(() => {
-        currentWord++;
-        if (currentWord < words.length) {
-          setHighlightedWordIndex(currentWord);
+      const durationMs = meta?.duration && meta.duration > 0.2 ? meta.duration * 1000 * 0.92 : 0;
+      if (durationMs > 0 && words.length > 1) {
+        const weights = words.map((w) => Math.max(2, w.replace(/[^a-zA-Z0-9]/g, '').length));
+        const totalWeight = weights.reduce((sum, w) => sum + w, 0);
+        let elapsed = 0;
+        for (let i = 1; i < words.length; i += 1) {
+          elapsed += (weights[i - 1] / totalWeight) * durationMs;
+          const tId = setTimeout(() => setHighlightedWordIndex(i), Math.round(elapsed));
+          karaokeTimeoutsRef.current.push(tId);
         }
-      }, intervalMs);
+      } else {
+        const intervalMs = Math.max(260, Math.min(520, 60000 / 145));
+        karaokeTimerRef.current = setInterval(() => {
+          currentWord++;
+          if (currentWord < words.length) {
+            setHighlightedWordIndex(currentWord);
+          }
+        }, intervalMs);
+      }
     };
 
     const finishKaraoke = () => {
-      if (karaokeTimerRef.current) {
-        clearInterval(karaokeTimerRef.current);
-        karaokeTimerRef.current = null;
-      }
+      clearKaraokeTimers();
       setHighlightedWordIndex(null);
     };
 
@@ -226,9 +267,8 @@ export default function StoryAdventure({
       if (speechRecognitionRef.current) {
         speechRecognitionRef.current.abort();
       }
-      if (karaokeTimerRef.current) {
-        clearInterval(karaokeTimerRef.current);
-      }
+      clearKaraokeTimers();
+      if (wrongBrickTimerRef.current) clearTimeout(wrongBrickTimerRef.current);
     };
   }, []);
 
@@ -250,6 +290,8 @@ export default function StoryAdventure({
   const resetChapterState = () => {
     setSelectedChoiceId(null);
     setBuiltSentenceWords([]);
+    setWrongBrickWord(null);
+    setSentenceMissCount(0);
     setIsChapterSolved(false);
     setFeedbackMessage('');
     setInspectedWord(null);
@@ -355,29 +397,32 @@ export default function StoryAdventure({
     }
   };
 
-  // Handle clicking a word in Sentence Builder mode
+  // Handle clicking a word in Sentence Builder mode (keeps correct bricks intact!)
   const handleAddWordToSentence = (word) => {
+    if (isChapterSolved) return;
     playSnap(isMuted);
 
+    const targetWords = chapter.sentenceBuilder.target;
+    const expectedWord = targetWords[builtSentenceWords.length];
+
+    if (word !== expectedWord) {
+      playGentleWobble(isMuted);
+      setWrongBrickWord(word);
+      setSentenceMissCount((c) => c + 1);
+      setFeedbackMessage(`Almost! Try another brick next! (Need word #${builtSentenceWords.length + 1})`);
+      if (wrongBrickTimerRef.current) clearTimeout(wrongBrickTimerRef.current);
+      wrongBrickTimerRef.current = setTimeout(() => setWrongBrickWord(null), 650);
+      return;
+    }
+
+    setWrongBrickWord(null);
+    setSentenceMissCount(0);
     if (!isMuted) {
-      speakEnglish(word.replace(/[^a-zA-Z]/g, ''));
+      speakEnglish(word.replace(/[^a-zA-Z'’-]/g, ''));
     }
 
     const updated = [...builtSentenceWords, word];
     setBuiltSentenceWords(updated);
-
-    const targetWords = chapter.sentenceBuilder.target;
-    // Check if sentence matches target so far
-    const isPrefixValid = updated.every((w, idx) => w === targetWords[idx]);
-
-    if (!isPrefixValid) {
-      setFeedbackMessage(`That word does not fit. I am asking for: "${targetWords.join(' ')}"`);
-      if (!isMuted) speakEnglish(`That word does not fit. I am asking for ${targetWords.join(' ')}`);
-      setTimeout(() => {
-        setBuiltSentenceWords([]);
-      }, 900);
-      return;
-    }
 
     // Check if complete
     if (updated.length === targetWords.length) {
@@ -417,6 +462,8 @@ export default function StoryAdventure({
   const handleResetSentence = () => {
     playTap(isMuted);
     setBuiltSentenceWords([]);
+    setWrongBrickWord(null);
+    setSentenceMissCount(0);
     setFeedbackMessage('');
   };
 
@@ -807,9 +854,14 @@ export default function StoryAdventure({
                         key={idx}
                         onClick={() => {
                           const clean = word.toLowerCase().replace(/[^a-z]/g, '');
-                          if (!isMuted) speakEnglish(clean);
-                          const trans = WORD_TRANSLATIONS[clean] || { de: clean, tr: clean };
-                          setInspectedWord({ word: word.replace(/[^a-zA-Z]/g, ''), de: trans.de, tr: trans.tr });
+                          if (!isMuted && clean) speakEnglish(clean);
+                          const trans = WORD_GLOSSARY[clean] || { emoji: '💬', de: clean, tr: clean };
+                          setInspectedWord({
+                            word: word.replace(/[^a-zA-Z'’-]/g, ''),
+                            emoji: trans.emoji,
+                            de: trans.de,
+                            tr: trans.tr,
+                          });
                         }}
                         className={`inline-block mx-0.5 px-1.5 py-0.5 rounded-xl transition-all duration-150 cursor-pointer ${
                           isCurrent
@@ -827,12 +879,19 @@ export default function StoryAdventure({
 
                 {/* Word Inspector Card (if clicked) */}
                 {inspectedWord && (
-                  <div className="mt-2.5 p-2.5 bg-yellow-50 border-2 border-yellow-300 rounded-xl flex items-center justify-between text-sm animate-scaleUp">
-                    <div className="flex items-center gap-2">
+                  <div className="mt-2.5 p-2.5 bg-yellow-50 border-2 border-yellow-300 rounded-xl flex items-center justify-between gap-2 text-sm animate-scaleUp">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="text-xl leading-none">{inspectedWord.emoji}</span>
                       <Volume2 className="w-4 h-4 text-amber-600" />
                       <span className="font-black text-slate-900 text-base">"{inspectedWord.word}"</span>
+                      {inspectedWord.tr && inspectedWord.tr.toLowerCase() !== inspectedWord.word.toLowerCase() && (
+                        <span className="text-xs font-bold text-slate-600 bg-white px-2 py-0.5 rounded-lg border border-yellow-200">
+                          🇹🇷 {inspectedWord.tr} • 🇩🇪 {inspectedWord.de}
+                        </span>
+                      )}
                     </div>
                     <button
+                      type="button"
                       onClick={() => setInspectedWord(null)}
                       className="text-slate-400 hover:text-slate-700 font-bold px-1.5 py-0.5 cursor-pointer"
                     >
@@ -962,29 +1021,53 @@ export default function StoryAdventure({
                     Tap the Lego word bricks below in order!
                   </span>
                 )}
-                {builtSentenceWords.map((word, idx) => (
-                  <div
-                    key={idx}
-                    className="bg-blue-600 text-white font-display font-black text-sm px-3.5 py-1.5 rounded-xl shadow-md border-2 border-b-4 border-blue-800 flex items-center gap-1 animate-scaleUp"
-                  >
-                    <span>🧱</span>
-                    <span>{word}</span>
-                  </div>
-                ))}
+                {builtSentenceWords.map((word, idx) => {
+                  const isLast = idx === builtSentenceWords.length - 1 && !isChapterSolved;
+                  return (
+                    <button
+                      key={idx}
+                      type="button"
+                      onClick={() => {
+                        if (!isLast) return;
+                        playTap(isMuted);
+                        setBuiltSentenceWords((prev) => prev.slice(0, -1));
+                      }}
+                      className={`bg-blue-600 text-white font-display font-black text-sm px-3.5 py-1.5 rounded-xl shadow-md border-2 border-b-4 border-blue-800 flex items-center gap-1 animate-scaleUp ${
+                        isLast ? 'cursor-pointer hover:bg-blue-700' : 'cursor-default'
+                      }`}
+                      title={isLast ? 'Tap to remove last brick' : undefined}
+                    >
+                      <span>🧱</span>
+                      <span>{word}</span>
+                    </button>
+                  );
+                })}
               </div>
 
               {/* Available Brick Options */}
               <div className="flex flex-wrap items-center justify-center gap-3">
-                {chapter.sentenceBuilder.options.map((word, idx) => (
-                  <button
-                    key={idx}
-                    onClick={() => handleAddWordToSentence(word)}
-                    className="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 font-display font-black text-base shadow-md border-2 border-b-4 border-amber-600 active:translate-y-1 transition-all flex items-center gap-1.5 cursor-pointer"
-                  >
-                    <span>🧱</span>
-                    <span>{word}</span>
-                  </button>
-                ))}
+                {chapter.sentenceBuilder.options.map((word, idx) => {
+                  const expectedNext = chapter.sentenceBuilder.target[builtSentenceWords.length];
+                  const isHintedNext = sentenceMissCount >= 2 && word === expectedNext;
+                  const isWrong = wrongBrickWord === word;
+                  return (
+                    <button
+                      key={idx}
+                      type="button"
+                      onClick={() => handleAddWordToSentence(word)}
+                      className={`px-4 py-2.5 rounded-xl font-display font-black text-base shadow-md border-2 border-b-4 active:translate-y-1 transition-all flex items-center gap-1.5 cursor-pointer ${
+                        isWrong
+                          ? 'bg-rose-200 border-rose-500 text-rose-900 animate-wobble'
+                          : isHintedNext
+                          ? 'bg-emerald-300 hover:bg-emerald-400 text-slate-950 border-emerald-600 ring-4 ring-emerald-200 animate-pulse'
+                          : 'bg-amber-400 hover:bg-amber-500 text-slate-950 border-amber-600'
+                      }`}
+                    >
+                      <span>🧱</span>
+                      <span>{word}</span>
+                    </button>
+                  );
+                })}
               </div>
 
               {/* Reset sentence button */}
@@ -1256,7 +1339,7 @@ export default function StoryAdventure({
                 onClick={onNavigateToWorkshop}
                 className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-amber-400 text-slate-950 font-display font-black text-xs shadow-md hover:bg-amber-300 transition-all cursor-pointer"
               >
-                <span>🏆 Rozetlerim</span>
+                <span>🏆 Hero Cards</span>
               </button>
             </div>
           </div>

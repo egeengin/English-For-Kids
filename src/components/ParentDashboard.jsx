@@ -20,6 +20,8 @@ import {
   Check,
   Bot,
   ExternalLink,
+  Download,
+  Upload,
 } from 'lucide-react';
 import { speakEnglish, speakTurkish, precacheSpeechLibrary } from '../utils/speech';
 import { getStoryWorlds } from '../data/storyData';
@@ -29,8 +31,10 @@ import { EXTRA_LEVELS } from '../data/extraLevelsData';
 import { SCENES_DATA } from '../data/scenesData';
 import { playTap, playSuccessChime, playGentleWobble } from '../utils/soundEffects';
 import { testGeminiApiKey } from '../utils/gemini';
-import { getWeeklySummary } from '../utils/reviewTracker';
+import { getWeeklySummary, getAllReviewItems, addWordToReview } from '../utils/reviewTracker';
 import { readDailyLogs } from '../utils/dailyMemory';
+import { loadCompletedSet } from '../utils/seenTracker';
+import { exportStateSnapshot, validateImportedState } from '../utils/storage';
 
 export default function ParentDashboard({
   streak,
@@ -50,12 +54,20 @@ export default function ParentDashboard({
   childName = 'Deniz',
   childAge = 7,
   geminiApiKey = '',
+  personalNotes = '',
+  profiles = [],
+  activeProfileId = 'p-1',
+  appState = null,
   onUpdateProfile,
+  onSwitchProfile,
+  onCreateProfile,
+  onImportBackup,
   onOpenCertificate,
 }) {
   // Child Profile & Gemini AI state
   const [profileName, setProfileName] = useState(childName);
   const [profileAge, setProfileAge] = useState(childAge);
+  const [notesInput, setNotesInput] = useState(personalNotes || '');
   const [apiKeyInput, setApiKeyInput] = useState(geminiApiKey || '');
   const [showApiKey, setShowApiKey] = useState(false);
   const [testingApiKey, setTestingApiKey] = useState(false);
@@ -63,6 +75,8 @@ export default function ParentDashboard({
   const [profileSaved, setProfileSaved] = useState(false);
   const [geminiSaved, setGeminiSaved] = useState(false);
   const [precacheStatus, setPrecacheStatus] = useState(null);
+  const [backupNotice, setBackupNotice] = useState(null);
+  const [sentReviewWords, setSentReviewWords] = useState({});
 
   // New word form state
   const [newWord, setNewWord] = useState('');
@@ -82,6 +96,20 @@ export default function ParentDashboard({
 
   const masteredItemsList = allCurriculumItems.filter(item => masteredWords.includes(item.id));
   const practicingItemsList = allCurriculumItems.filter(item => practicingWords.includes(item.id));
+
+  const reviewItems = getAllReviewItems();
+  const reviewMasteredList = reviewItems.filter((i) => (i.mastered || 0) > 0 && (i.misses || 0) === 0);
+  const reviewTrickyList = reviewItems.filter((i) => (i.misses || 0) > 0);
+  const combinedMasteredCount = new Set([
+    ...masteredItemsList.map((i) => i.word.toLowerCase()),
+    ...reviewMasteredList.map((i) => i.word.toLowerCase()),
+  ]).size;
+  const combinedPracticingCount = new Set([
+    ...practicingItemsList.map((i) => i.word.toLowerCase()),
+    ...reviewTrickyList.map((i) => i.word.toLowerCase()),
+  ]).size;
+  const booksReadCount = loadCompletedSet('lego_completed_minibooks_v1').size;
+  const phonicsDoneCount = loadCompletedSet('lego_phonics_completed_v1').size;
 
   // Form submission
   const handleAddWordSubmit = (e) => {
@@ -123,6 +151,7 @@ export default function ParentDashboard({
         childName: profileName.trim(),
         childAge: Number(profileAge) || 7,
         geminiApiKey: apiKeyInput.trim(),
+        personalNotes: notesInput,
       });
     }
     playSuccessChime(isMuted);
@@ -293,7 +322,7 @@ export default function ParentDashboard({
               : 'text-slate-600 hover:bg-slate-100'
           }`}
         >
-          📚 Words ({masteredWords.length}/{allCurriculumItems.length})
+          📚 Words ({combinedMasteredCount}/{allCurriculumItems.length})
         </button>
         <button
           onClick={() => setActiveTab('add')}
@@ -642,9 +671,9 @@ export default function ParentDashboard({
                 <CheckCircle2 className="w-5 h-5 text-blue-500" />
               </div>
               <span className="text-2xl sm:text-3xl font-black font-display text-slate-800">
-                {masteredWords.length}
+                {combinedMasteredCount}
               </span>
-              <span className="text-[10px] text-slate-400 font-bold mt-1">{childName}'s accuracy</span>
+              <span className="text-[10px] text-slate-400 font-bold mt-1">{childName}'s accuracy across games</span>
             </div>
 
             <div className="bg-white rounded-2xl border-3 border-rose-300 p-4 shadow-md flex flex-col">
@@ -653,7 +682,7 @@ export default function ParentDashboard({
                 <HelpCircle className="w-5 h-5 text-rose-500" />
               </div>
               <span className="text-2xl sm:text-3xl font-black font-display text-slate-800">
-                {practicingWords.length}
+                {combinedPracticingCount}
               </span>
               <span className="text-[10px] text-slate-400 font-bold mt-1">Hints or retries used</span>
             </div>
@@ -670,8 +699,33 @@ export default function ParentDashboard({
             </div>
           </div>
 
+          {/* Skill Breakdown Summary */}
+          <div className="bg-white border-2 border-indigo-200 rounded-2xl p-4 shadow-xs space-y-3">
+            <h3 className="font-display font-black text-sm sm:text-base text-slate-800">
+              🧠 Skill Progress Breakdown
+            </h3>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+              <div className="bg-sky-50 border border-sky-200 rounded-xl p-3">
+                <div className="font-black text-sky-900 text-base">📖 {booksReadCount} / 24</div>
+                <div className="font-bold text-sky-700">Mini Books Read</div>
+              </div>
+              <div className="bg-amber-50 border border-amber-200 rounded-xl p-3">
+                <div className="font-black text-amber-900 text-base">🔤 {phonicsDoneCount}</div>
+                <div className="font-bold text-amber-700">Phonics Words Built</div>
+              </div>
+              <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-3">
+                <div className="font-black text-emerald-900 text-base">🔁 {reviewMasteredList.length}</div>
+                <div className="font-bold text-emerald-700">Recall Words Mastered</div>
+              </div>
+              <div className="bg-rose-50 border border-rose-200 rounded-xl p-3">
+                <div className="font-black text-rose-900 text-base">🎯 {reviewTrickyList.length}</div>
+                <div className="font-bold text-rose-700">Active Tricky Queue</div>
+              </div>
+            </div>
+          </div>
+
           {/* Practice Recommendation Alert */}
-          {practicingWords.length > 0 && (
+          {(practicingWords.length > 0 || reviewTrickyList.length > 0) && (
             <div className="bg-amber-50 border-2 border-amber-300 rounded-2xl p-4 flex items-start gap-3">
               <AlertCircle className="w-5 h-5 text-amber-600 flex-shrink-0 mt-0.5" />
               <div>
@@ -688,7 +742,85 @@ export default function ParentDashboard({
                       <span className="text-slate-400">({item.translation})</span>
                     </span>
                   ))}
+                  {reviewTrickyList.slice(0, 8).map((item) => (
+                    <span
+                      key={item.word}
+                      className="px-2.5 py-1 bg-white border border-amber-300 rounded-lg text-xs font-bold text-amber-950 flex items-center gap-1 shadow-2xs"
+                    >
+                      <span>{item.emoji || '⭐'} {item.word}</span>
+                      {item.tr && <span className="text-slate-400">({item.tr})</span>}
+                    </span>
+                  ))}
                 </div>
+              </div>
+            </div>
+          )}
+
+          {/* Backup & Restore Progress */}
+          {appState && (
+            <div className="bg-white border-2 border-slate-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h5 className="text-xs font-black text-slate-800">💾 Backup &amp; Restore Progress</h5>
+                <p className="text-[11px] text-slate-500">
+                  Export a backup JSON file before clearing browser cache, or restore on another device.
+                </p>
+                {backupNotice && (
+                  <p className={`text-[11px] font-bold mt-1 ${backupNotice.ok ? 'text-emerald-700' : 'text-rose-700'}`}>
+                    {backupNotice.msg}
+                  </p>
+                )}
+              </div>
+              <div className="flex items-center gap-2 flex-wrap">
+                <button
+                  type="button"
+                  onClick={() => {
+                    try {
+                      const json = exportStateSnapshot(appState);
+                      const blob = new Blob([json], { type: 'application/json' });
+                      const url = URL.createObjectURL(blob);
+                      const a = document.createElement('a');
+                      a.href = url;
+                      a.download = `english-island-backup-${new Date().toISOString().slice(0, 10)}.json`;
+                      a.click();
+                      setTimeout(() => URL.revokeObjectURL(url), 1000);
+                      setBackupNotice({ ok: true, msg: 'Backup file downloaded!' });
+                    } catch {
+                      setBackupNotice({ ok: false, msg: 'Could not export backup.' });
+                    }
+                  }}
+                  className="px-3 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-300 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span>Export JSON</span>
+                </button>
+                <label className="px-3 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer">
+                  <Upload className="w-3.5 h-3.5" />
+                  <span>Import JSON</span>
+                  <input
+                    type="file"
+                    accept="application/json"
+                    className="hidden"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (!file) return;
+                      const reader = new FileReader();
+                      reader.onload = () => {
+                        const validated = validateImportedState(String(reader.result || ''));
+                        if (validated && onImportBackup) {
+                          onImportBackup(validated);
+                          setProfileName(validated.childName || 'Deniz');
+                          setProfileAge(validated.childAge || 7);
+                          setNotesInput(validated.personalNotes || '');
+                          setBackupNotice({ ok: true, msg: 'Backup restored successfully!' });
+                        } else {
+                          setBackupNotice({ ok: false, msg: 'Invalid backup file.' });
+                        }
+                      };
+                      reader.readAsText(file);
+                      e.target.value = '';
+                    }}
+                  />
+                </label>
               </div>
             </div>
           )}
@@ -743,37 +875,46 @@ export default function ParentDashboard({
               </span>
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              {/* Active Profile Card */}
-              <div className="px-3.5 py-2 bg-blue-100 border-2 border-blue-500 text-blue-950 rounded-xl font-display font-black text-xs flex items-center gap-2 shadow-xs">
-                <span className="text-base">👦</span>
-                <span>{profileName} (Age {profileAge})</span>
-                <span className="px-1.5 py-0.5 bg-blue-600 text-white text-[9px] rounded-full">Active</span>
-              </div>
-
-              {/* Quick Sibling Profile Presets */}
-              <button
-                type="button"
-                onClick={() => {
-                  setProfileName('Aylin');
-                  setProfileAge(6);
-                }}
-                className="px-3 py-2 bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 rounded-xl font-bold text-xs flex items-center gap-1.5 transition cursor-pointer"
-                title="Switch to student profile Aylin"
-              >
-                <span>👧</span>
-                <span>Aylin (Age 6)</span>
-              </button>
+              {(profiles.length > 0 ? profiles : [{ id: activeProfileId, name: profileName, age: profileAge, avatar: '👦' }]).map((p) => {
+                const isActive = p.id === activeProfileId;
+                return (
+                  <button
+                    key={p.id}
+                    type="button"
+                    onClick={() => {
+                      if (!isActive && onSwitchProfile) {
+                        onSwitchProfile(p.id);
+                        setProfileName(p.name);
+                        setProfileAge(p.age);
+                      }
+                    }}
+                    className={`px-3.5 py-2 rounded-xl font-display font-black text-xs flex items-center gap-2 transition cursor-pointer ${
+                      isActive
+                        ? 'bg-blue-100 border-2 border-blue-500 text-blue-950 shadow-xs'
+                        : 'bg-white hover:bg-slate-100 border border-slate-300 text-slate-700'
+                    }`}
+                  >
+                    <span className="text-base">{p.avatar || '👦'}</span>
+                    <span>{p.name} (Age {p.age})</span>
+                    {isActive && <span className="px-1.5 py-0.5 bg-blue-600 text-white text-[9px] rounded-full">Active</span>}
+                  </button>
+                );
+              })}
 
               <button
                 type="button"
                 onClick={() => {
                   const newName = prompt('Enter new student / child name:');
                   if (newName && newName.trim()) {
-                    setProfileName(newName.trim());
+                    const cleanName = newName.trim();
+                    if (onCreateProfile) {
+                      onCreateProfile(cleanName, Number(profileAge) || 7);
+                    }
+                    setProfileName(cleanName);
                   }
                 }}
                 className="px-3 py-2 border-dashed border-2 border-slate-300 hover:border-blue-400 text-slate-600 rounded-xl font-bold text-xs flex items-center gap-1 transition cursor-pointer"
-                title="Add a new child or student profile"
+                title="Add a new child or student profile with separate progress"
               >
                 <PlusCircle className="w-3.5 h-3.5 text-blue-600" />
                 <span>Add Student</span>
@@ -831,48 +972,23 @@ export default function ParentDashboard({
               </div>
             </div>
 
-            {/* Deniz's Profile & Schedule at a Glance */}
-            {profileName.toLowerCase() === 'deniz' && (
-              <div className="p-4 bg-gradient-to-r from-amber-50 to-orange-50 border-2 border-amber-300 rounded-2xl space-y-2">
-                <span className="text-xs font-black uppercase tracking-wider text-amber-950 flex items-center gap-1.5">
-                  <span>🌟</span>
-                  <span>Deniz’s Routine & Family World (Aachen):</span>
-                </span>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-amber-950 font-bold">
-                  <div className="p-2 bg-white/80 rounded-xl border border-amber-200">
-                    <span className="text-amber-800 font-black">📅 Weekly Sports & Music:</span>
-                    <ul className="text-[11px] list-disc list-inside mt-1 text-slate-700">
-                      <li>Mon: Piano with Jeremias 🎹</li>
-                      <li>Wed: Basketball practice 🏀</li>
-                      <li>Sun: Swimming (Silver Medal) 🏊</li>
-                    </ul>
-                  </div>
-                  <div className="p-2 bg-white/80 rounded-xl border border-amber-200">
-                    <span className="text-amber-800 font-black">🏫 School & Friends:</span>
-                    <ul className="text-[11px] list-disc list-inside mt-1 text-slate-700">
-                      <li>GGS Laurensberg Class 1b (Frau Schwarz)</li>
-                      <li>Friends: Ojas, Elias, Julius, Vukasin, Liam</li>
-                    </ul>
-                  </div>
-                  <div className="p-2 bg-white/80 rounded-xl border border-amber-200">
-                    <span className="text-amber-800 font-black">👨‍👩‍👦 Family & Home:</span>
-                    <ul className="text-[11px] list-disc list-inside mt-1 text-slate-700">
-                      <li>Mom Melis (Anesthesia Doctor)</li>
-                      <li>Dad Dr. Ege (5G Engineer)</li>
-                      <li>Aachen, Germany</li>
-                    </ul>
-                  </div>
-                  <div className="p-2 bg-white/80 rounded-xl border border-amber-200">
-                    <span className="text-amber-800 font-black">🍝 Favorites:</span>
-                    <ul className="text-[11px] list-disc list-inside mt-1 text-slate-700">
-                      <li>Food: Spaghetti Bolognese & Cake 🎂</li>
-                      <li>Hotel: Nirvana Cosmopolitan 🏨</li>
-                      <li>TV: Checker Tobi & Woozle Goozle 📺</li>
-                    </ul>
-                  </div>
-                </div>
-              </div>
-            )}
+            {/* Device-Local Personalization Notes for Leo AI (Never bundled in repo) */}
+            <div className="p-4 bg-gradient-to-r from-amber-50 to-orange-50 border-2 border-amber-300 rounded-2xl space-y-2">
+              <label className="text-xs font-black uppercase tracking-wider text-amber-950 flex items-center gap-1.5">
+                <span>🔒</span>
+                <span>Local Personalization Notes for Leo AI (Stored on this device only):</span>
+              </label>
+              <textarea
+                rows={3}
+                value={notesInput}
+                onChange={(e) => setNotesInput(e.target.value)}
+                placeholder="Optional interests for Leo Walkie-Talkie (e.g., loves Lego rockets, swimming, piano, favorite foods)..."
+                className="w-full px-3 py-2 rounded-xl border-2 border-amber-200 focus:border-amber-500 focus:outline-none text-xs font-bold text-slate-800 bg-white"
+              />
+              <span className="text-[11px] text-amber-900/80 font-bold block">
+                Saved only in this browser&apos;s localStorage for AI roleplay context.
+              </span>
+            </div>
 
             {profileSaved && (
               <div className="p-3 bg-emerald-100 border border-emerald-300 text-emerald-800 text-xs font-bold rounded-xl flex items-center gap-2 animate-scaleUp">
@@ -1065,12 +1181,12 @@ export default function ParentDashboard({
             <div className="flex items-center justify-between mb-3">
               <h3 className="text-base sm:text-lg font-black font-display text-emerald-800 flex items-center gap-2">
                 <CheckCircle2 className="w-5 h-5 text-emerald-600" />
-                <span>Mastered Words ({masteredItemsList.length})</span>
+                <span>Mastered Words ({combinedMasteredCount})</span>
               </h3>
-              <span className="text-xs font-bold text-slate-400">Answered without hints</span>
+              <span className="text-xs font-bold text-slate-400">Across Arena &amp; Active Recall</span>
             </div>
 
-            {masteredItemsList.length > 0 ? (
+            {masteredItemsList.length > 0 || reviewMasteredList.length > 0 ? (
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                 {masteredItemsList.map((item) => (
                   <div
@@ -1094,10 +1210,30 @@ export default function ParentDashboard({
                     </button>
                   </div>
                 ))}
+                {reviewMasteredList.map((item) => (
+                  <div
+                    key={`rev-m-${item.word}`}
+                    className="p-3 bg-emerald-50 border-2 border-emerald-200 rounded-xl flex items-center justify-between"
+                  >
+                    <div>
+                      <div className="text-sm font-black font-display text-emerald-950">
+                        {item.emoji || '⭐'} {item.word}
+                      </div>
+                      {item.tr && <div className="text-xs text-emerald-700">{item.tr}</div>}
+                    </div>
+                    <button
+                      onClick={() => handleTestAudio('en', item.word)}
+                      className="p-1.5 text-emerald-600 hover:bg-emerald-100 rounded-lg"
+                      title="Pronounce"
+                    >
+                      <Volume2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                ))}
               </div>
             ) : (
               <p className="text-xs text-slate-400 italic bg-slate-50 p-4 rounded-xl text-center">
-                Your child hasn't mastered words yet. Play a few quizzes in the Play tab!
+                Your child hasn&apos;t mastered words yet. Play a few games or quizzes to build mastery!
               </p>
             )}
           </div>
@@ -1107,12 +1243,12 @@ export default function ParentDashboard({
             <div className="flex items-center justify-between mb-3">
               <h3 className="text-base sm:text-lg font-black font-display text-amber-800 flex items-center gap-2">
                 <HelpCircle className="w-5 h-5 text-amber-600" />
-                <span>Words Needing Practice ({practicingItemsList.length})</span>
+                <span>Words Needing Practice ({combinedPracticingCount})</span>
               </h3>
-              <span className="text-xs font-bold text-slate-400">Hints were requested</span>
+              <span className="text-xs font-bold text-slate-400">Queued for spaced review</span>
             </div>
 
-            {practicingItemsList.length > 0 ? (
+            {practicingItemsList.length > 0 || reviewTrickyList.length > 0 ? (
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                 {practicingItemsList.map((item) => (
                   <div
@@ -1126,6 +1262,26 @@ export default function ParentDashboard({
                       <div className="text-xs text-amber-700">
                         {item.translation}
                       </div>
+                    </div>
+                    <button
+                      onClick={() => handleTestAudio('en', item.word)}
+                      className="p-1.5 text-amber-600 hover:bg-amber-100 rounded-lg"
+                      title="Pronounce"
+                    >
+                      <Volume2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                ))}
+                {reviewTrickyList.map((item) => (
+                  <div
+                    key={`rev-t-${item.word}`}
+                    className="p-3 bg-amber-50 border-2 border-amber-200 rounded-xl flex items-center justify-between"
+                  >
+                    <div>
+                      <div className="text-sm font-black font-display text-amber-950">
+                        {item.emoji || '🔁'} {item.word}
+                      </div>
+                      {item.tr && <div className="text-xs text-amber-700">{item.tr}</div>}
                     </div>
                     <button
                       onClick={() => handleTestAudio('en', item.word)}
@@ -1307,6 +1463,22 @@ export default function ParentDashboard({
                     </div>
 
                     <div className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          addWordToReview(item.word, item.emoji || '⭐', item.translation || '');
+                          playSuccessChime(isMuted);
+                          setSentReviewWords((prev) => ({ ...prev, [item.id]: true }));
+                        }}
+                        className={`px-2 py-1 rounded-lg text-[11px] font-black transition cursor-pointer ${
+                          sentReviewWords[item.id]
+                            ? 'bg-emerald-100 text-emerald-800'
+                            : 'bg-amber-100 hover:bg-amber-200 text-amber-900'
+                        }`}
+                        title="Add to Today's 8 Words Review"
+                      >
+                        {sentReviewWords[item.id] ? 'In Review ✓' : '🔁 Review'}
+                      </button>
                       <button
                         type="button"
                         onClick={() => handleTestAudio('en', item.word)}

@@ -942,12 +942,13 @@ export async function prefetchSpeech(texts = [], lang = 'en-US') {
   }
 }
 
-function playLocalAudioFile(basePath, myToken, onEnd, onError, onStart) {
+function playLocalAudioFile(basePath, myToken, onEnd, onError, onStart, rate = 1.0) {
   if (myToken !== speechSeqToken || typeof Audio === 'undefined') {
     if (onError) onError();
     return;
   }
 
+  const safeRate = typeof rate === 'number' && rate > 0 ? rate : 1.0;
   const m4aUrl = buildLocalAssetUrl(basePath, 'm4a');
   const wavUrl = buildLocalAssetUrl(basePath, 'wav');
   const cachedUrl = preloadedClipUrls.get(m4aUrl);
@@ -960,18 +961,27 @@ function playLocalAudioFile(basePath, myToken, onEnd, onError, onStart) {
   audio.onerror = null;
   audio.onplaying = null;
   audio.oncanplaythrough = null;
-  audio.playbackRate = 1.0;
+  audio.playbackRate = safeRate;
   audio.volume = 1.0;
   audio.src = cachedUrl || m4aUrl;
   activeAudio = audio;
 
   let finished = false;
   let started = false;
-  const notifyStart = () => {
+  const notifyStart = (playerRef = audio) => {
+    try {
+      playerRef.playbackRate = safeRate;
+    } catch {
+      // ignore
+    }
     if (!started) {
       started = true;
       sharedAudioUnlocked = true;
-      if (onStart) onStart();
+      if (onStart) {
+        onStart({
+          duration: Number.isFinite(playerRef.duration) ? playerRef.duration : 0,
+        });
+      }
     }
   };
 
@@ -991,7 +1001,7 @@ function playLocalAudioFile(basePath, myToken, onEnd, onError, onStart) {
       fallbackAudio.onerror = null;
       fallbackAudio.onplaying = null;
       fallbackAudio.oncanplaythrough = null;
-      fallbackAudio.playbackRate = 1.0;
+      fallbackAudio.playbackRate = safeRate;
       fallbackAudio.volume = 1.0;
       fallbackAudio.src = wavUrl;
       activeAudio = fallbackAudio;
@@ -1011,10 +1021,10 @@ function playLocalAudioFile(basePath, myToken, onEnd, onError, onStart) {
         }
       };
 
-      fallbackAudio.onplaying = notifyStart;
+      fallbackAudio.onplaying = () => notifyStart(fallbackAudio);
       const p = fallbackAudio.play();
       if (p !== undefined) {
-        p.then(notifyStart).catch((err) => {
+        p.then(() => notifyStart(fallbackAudio)).catch((err) => {
           if (err?.name === 'NotAllowedError') {
             handleEnd();
             return;
@@ -1026,7 +1036,7 @@ function playLocalAudioFile(basePath, myToken, onEnd, onError, onStart) {
           }
         });
       } else {
-        notifyStart();
+        notifyStart(fallbackAudio);
       }
     } catch {
       if (myToken === speechSeqToken && onError) onError();
@@ -1035,11 +1045,11 @@ function playLocalAudioFile(basePath, myToken, onEnd, onError, onStart) {
 
   audio.onended = handleEnd;
   audio.onerror = tryWavFallback;
-  audio.onplaying = notifyStart;
+  audio.onplaying = () => notifyStart(audio);
 
   const promise = audio.play();
   if (promise !== undefined) {
-    promise.then(notifyStart).catch((err) => {
+    promise.then(() => notifyStart(audio)).catch((err) => {
       if (err?.name === 'NotAllowedError') {
         handleEnd();
         return;
@@ -1047,17 +1057,17 @@ function playLocalAudioFile(basePath, myToken, onEnd, onError, onStart) {
       tryWavFallback();
     });
   } else {
-    notifyStart();
+    notifyStart(audio);
   }
 }
 
-function playSequentialAudioFiles(assetList, myToken, onEnd, onError, onStart) {
+function playSequentialAudioFiles(assetList, myToken, onEnd, onError, onStart, rate = 1.0) {
   if (!assetList || assetList.length === 0) {
     if (onEnd) onEnd();
     return;
   }
   if (assetList.length === 1) {
-    playLocalAudioFile(assetList[0], myToken, onEnd, onError, onStart);
+    playLocalAudioFile(assetList[0], myToken, onEnd, onError, onStart, rate);
     return;
   }
 
@@ -1084,7 +1094,8 @@ function playSequentialAudioFiles(assetList, myToken, onEnd, onError, onStart) {
         }
       },
       onError,
-      isFirst ? onStart : undefined
+      isFirst ? onStart : undefined,
+      rate
     );
   };
 
@@ -1486,7 +1497,11 @@ async function playBlobAudio(wavBlob, myToken, onEnd, rate = 1.0, onStart) {
     };
 
     audio.onplaying = () => {
-      if (myToken === speechSeqToken && onStart) onStart();
+      if (myToken === speechSeqToken && onStart) {
+        onStart({
+          duration: Number.isFinite(audio.duration) ? audio.duration : 0,
+        });
+      }
     };
 
     audio.onerror = () => {
@@ -1560,7 +1575,8 @@ async function speakWithGeminiOrFallback(
           playWebSpeech(clean, lang, myToken, onEnd, webRate, onStart);
         }
       },
-      onStart
+      onStart,
+      blobRate
     );
     return;
   }
@@ -1576,7 +1592,7 @@ async function speakWithGeminiOrFallback(
       } else {
         playWebSpeech(clean, lang, myToken, onEnd, webRate, onStart);
       }
-    }, onStart);
+    }, onStart, blobRate);
     return;
   }
 

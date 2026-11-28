@@ -191,6 +191,20 @@ export function logDailyActivity({
   return current;
 }
 
+export function clearDailyLogs() {
+  if (typeof window === 'undefined' || !window.localStorage) return;
+  try {
+    if (typeof window.localStorage.removeItem === 'function') {
+      window.localStorage.removeItem(STORAGE_KEY);
+      window.localStorage.removeItem(RECALL_SEEN_KEY);
+    } else {
+      window.localStorage.setItem(STORAGE_KEY, '{}');
+    }
+  } catch {
+    // ignore
+  }
+}
+
 export function shouldShowDailyRecall() {
   if (typeof window === 'undefined' || !window.localStorage) return false;
   try {

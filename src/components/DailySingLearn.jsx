@@ -17,7 +17,7 @@ import {
   stopKidsSongBeat,
 } from '../utils/soundEffects';
 
-export default function DailySingLearn({ dayId, isMuted = false, showHelper: _showHelper = false, onGoToQuiz }) {
+export default function DailySingLearn({ dayId, isMuted = false, showHelper = false, onGoToQuiz }) {
   const lesson = DAY_LESSONS[dayId];
   const [isSinging, setIsSinging] = useState(false);
   const [showVideo, setShowVideo] = useState(() => Boolean(lesson?.youtubeClip));
@@ -369,6 +369,9 @@ export default function DailySingLearn({ dayId, isMuted = false, showHelper: _sh
                     <div className="font-display font-black text-base sm:text-lg text-slate-900 leading-snug">
                       {card.en}
                     </div>
+                    {showHelper && card.tr && (
+                      <div className="text-xs font-bold text-slate-500">{card.tr}</div>
+                    )}
                   </button>
                 );
               })}

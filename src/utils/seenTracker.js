@@ -30,3 +30,18 @@ export function markCompletedId(storageKey, prevSet, id) {
   saveCompletedSet(storageKey, next);
   return next;
 }
+
+export function clearCompletedKeys(storageKeys = []) {
+  if (typeof window === 'undefined' || !window.localStorage) return;
+  for (const key of storageKeys) {
+    try {
+      if (typeof window.localStorage.removeItem === 'function') {
+        window.localStorage.removeItem(key);
+      } else {
+        window.localStorage.setItem(key, '[]');
+      }
+    } catch {
+      // ignore
+    }
+  }
+}

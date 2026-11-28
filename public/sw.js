@@ -1,4 +1,4 @@
-const CACHE_NAME = 'lego-english-v6';
+const CACHE_NAME = 'lego-english-v7';
 
 // Static icon only — never precache HTML or JSON so updates deploy cleanly
 const PRECACHE_ASSETS = [
@@ -35,7 +35,10 @@ self.addEventListener('fetch', (event) => {
     url.pathname.endsWith('.m4a') ||
     url.pathname.endsWith('.wav') ||
     url.pathname.endsWith('.svg') ||
-    url.pathname.endsWith('.png')
+    url.pathname.endsWith('.png') ||
+    url.pathname.endsWith('.jpg') ||
+    url.pathname.endsWith('.jpeg') ||
+    url.pathname.endsWith('.webp')
   ) {
     event.respondWith(
       caches.match(event.request).then((cachedResponse) => {

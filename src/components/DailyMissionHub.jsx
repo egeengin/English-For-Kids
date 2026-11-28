@@ -53,6 +53,7 @@ export default function DailyMissionHub({
   onSaveDailyQuizAnswer,
   onResetDailyQuizQuestions,
   onRewardEarned,
+  onQuestionCompleted,
   onOpenDiscoveryGame: _onOpenDiscoveryGame,
   onOpenStory,
   onOpenDailyRecall,
@@ -79,12 +80,15 @@ export default function DailyMissionHub({
   const [activeQuestionIdx, setActiveQuestionIdx] = useState(0);
   const [speakingTarget, setSpeakingTarget] = useState(null);
   const [isSlowMode, setIsSlowMode] = useState(false);
+  const [isEarMode, setIsEarMode] = useState(false);
   const [wrongOptionIds, setWrongOptionIds] = useState(new Set());
+  const [missedQuestionIds, setMissedQuestionIds] = useState(() => new Set());
   const [quizStreak, setQuizStreak] = useState(0);
   const [starBurst, setStarBurst] = useState(null);
 
-  // Learn-step inline voice echo state
+  // Learn-step inline voice echo & listen tracking state
   const [learnListeningWord, setLearnListeningWord] = useState(null);
+  const [learnHeardWords, setLearnHeardWords] = useState({});
   const [learnSpokenWords, setLearnSpokenWords] = useState(() =>
     getSpokenPhrasesForDay(questProgress, currentDayId)
   );
@@ -141,6 +145,7 @@ export default function DailyMissionHub({
     setSpeakCardIdx(0);
     const persistedSpoken = getSpokenPhrasesForDay(questProgress, dayId);
     setLearnSpokenWords(persistedSpoken);
+    setLearnHeardWords({});
     setSpeakPassedMap(persistedSpoken);
     setSpeakFeedback('');
     setSpeakHeardText('');
@@ -148,6 +153,7 @@ export default function DailyMissionHub({
     setIsStopCelebrated(false);
     setQuizStreak(0);
     setWrongOptionIds(new Set());
+    setMissedQuestionIds(new Set());
     if (onSelectDayId) {
       onSelectDayId(dayId);
     } else {
@@ -261,6 +267,7 @@ export default function DailyMissionHub({
           // ignore
         }
         recordMasteredWord(correctOpt.textEn, correctOpt.emoji, correctOpt.labelTr || '');
+        if (onQuestionCompleted) onQuestionCompleted();
         if (viaVoice && !voiceBonusIdsRef.current.has(questionId)) {
           voiceBonusIdsRef.current.add(questionId);
           if (onRewardEarned) {
@@ -300,6 +307,7 @@ export default function DailyMissionHub({
         playDiDit(isMuted);
         recordMissedWord(correctOpt.textEn, correctOpt.emoji, correctOpt.labelTr || '');
         setWrongOptionIds((prev) => new Set([...prev, opt.id]));
+        setMissedQuestionIds((prev) => new Set([...prev, questionId]));
       }
     },
     [
@@ -309,6 +317,7 @@ export default function DailyMissionHub({
       isMuted,
       isSlowMode,
       onMarkQuestStep,
+      onQuestionCompleted,
       onRewardEarned,
       onSaveDailyQuizAnswer,
       quizStreak,
@@ -816,11 +825,19 @@ export default function DailyMissionHub({
                 speechBubble={`Step 1: Tap 🔊 to listen, then tap 🎤 Say It and speak aloud!`}
                 isMuted={isMuted}
               />
-              <div className="px-3.5 py-2 rounded-2xl bg-purple-100 border-2 border-purple-300 text-purple-950 font-display font-black text-xs sm:text-sm flex items-center gap-2">
-                <Mic className="w-4 h-4 text-purple-700" />
-                <span>
-                  Spoken: {Object.keys(learnSpokenWords).length} / {vocabList.length}
-                </span>
+              <div className="flex items-center gap-2 flex-wrap">
+                <div className="px-3.5 py-2 rounded-2xl bg-blue-100 border-2 border-blue-300 text-blue-950 font-display font-black text-xs sm:text-sm flex items-center gap-1.5">
+                  <Volume2 className="w-4 h-4 text-blue-700" />
+                  <span>
+                    Listened: {Object.keys(learnHeardWords).length} / {vocabList.length}
+                  </span>
+                </div>
+                <div className="px-3.5 py-2 rounded-2xl bg-purple-100 border-2 border-purple-300 text-purple-950 font-display font-black text-xs sm:text-sm flex items-center gap-2">
+                  <Mic className="w-4 h-4 text-purple-700" />
+                  <span>
+                    Spoken: {Object.keys(learnSpokenWords).length} / {vocabList.length}
+                  </span>
+                </div>
               </div>
             </div>
 
@@ -845,6 +862,7 @@ export default function DailyMissionHub({
                         onClick={() => {
                           cancelHoverSpeech();
                           unlockAudio();
+                          setLearnHeardWords((prev) => ({ ...prev, [v.en]: true }));
                           speakEnglish(v.en);
                         }}
                         className="flex items-center gap-3.5 min-w-0 text-left cursor-pointer group flex-1"
@@ -866,6 +884,7 @@ export default function DailyMissionHub({
                           onClick={() => {
                             cancelHoverSpeech();
                             unlockAudio();
+                            setLearnHeardWords((prev) => ({ ...prev, [v.en]: true }));
                             speakEnglish(v.en);
                           }}
                           className="p-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white shadow-xs cursor-pointer"
@@ -1007,6 +1026,22 @@ export default function DailyMissionHub({
                 aria-pressed={isSlowMode}
               >
                 🐢
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  playTap(isMuted);
+                  setIsEarMode((prev) => !prev);
+                }}
+                className={`px-2.5 py-2 rounded-xl font-display font-black text-xs border-2 transition cursor-pointer ${
+                  isEarMode
+                    ? 'bg-indigo-600 text-white border-indigo-700 shadow-xs'
+                    : 'bg-slate-100 hover:bg-slate-200 text-slate-700 border-slate-200'
+                }`}
+                title="Ear Mode: hide choice emojis to train listening and reading"
+                aria-pressed={isEarMode}
+              >
+                👂 {isEarMode ? 'Ear On' : 'Ear'}
               </button>
               {activeDailyQuestion && (
                 <button
@@ -1163,7 +1198,9 @@ export default function DailyMissionHub({
                             <span className="w-7 h-7 rounded-xl bg-slate-100 border border-slate-300 text-slate-700 text-xs font-black flex items-center justify-center flex-shrink-0">
                               {optIdx + 1}
                             </span>
-                            <span className="text-3xl sm:text-4xl leading-none">{opt.emoji}</span>
+                            {!isEarMode && (
+                              <span className="text-3xl sm:text-4xl leading-none">{opt.emoji}</span>
+                            )}
                           </div>
                           <button
                             type="button"
@@ -1213,26 +1250,49 @@ export default function DailyMissionHub({
                     <span>Previous</span>
                   </button>
 
-                  {hasNext ? (
-                    <button
-                      type="button"
-                      onClick={() => handleSelectQuestion(safeIdx + 1, true)}
-                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-yellow-400 hover:bg-yellow-300 text-slate-950 font-display font-black text-sm shadow-sm border-2 border-yellow-500 cursor-pointer transition"
-                    >
-                      <span>Next Question</span>
-                      <ArrowRight className="w-4 h-4" />
-                    </button>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => goToStep('speak', 'quiz')}
-                      className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white font-display font-black text-sm shadow-md border-b-4 border-purple-900 cursor-pointer transition"
-                    >
-                      <Mic className="w-4 h-4" />
-                      <span>Next: Speak with Leo!</span>
-                      <ArrowRight className="w-4 h-4" />
-                    </button>
-                  )}
+                  <div className="flex items-center gap-2 flex-wrap">
+                    {!hasNext && missedQuestionIds.size > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          playTap(isMuted);
+                          const missedArr = [...missedQuestionIds];
+                          const firstIdx = dayQuizQuestions.findIndex((item) => missedArr.includes(item.id));
+                          if (onResetDailyQuizQuestions) {
+                            onResetDailyQuizQuestions(missedArr);
+                          }
+                          setMissedQuestionIds(new Set());
+                          setWrongOptionIds(new Set());
+                          handleSelectQuestion(firstIdx >= 0 ? firstIdx : 0, true);
+                        }}
+                        className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-2xl bg-amber-100 hover:bg-amber-200 text-amber-950 border-2 border-amber-400 font-display font-black text-xs sm:text-sm cursor-pointer transition"
+                      >
+                        <RotateCcw className="w-4 h-4" />
+                        <span>Retry {missedQuestionIds.size} Missed</span>
+                      </button>
+                    )}
+
+                    {hasNext ? (
+                      <button
+                        type="button"
+                        onClick={() => handleSelectQuestion(safeIdx + 1, true)}
+                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-yellow-400 hover:bg-yellow-300 text-slate-950 font-display font-black text-sm shadow-sm border-2 border-yellow-500 cursor-pointer transition"
+                      >
+                        <span>Next Question</span>
+                        <ArrowRight className="w-4 h-4" />
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => goToStep('speak', 'quiz')}
+                        className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white font-display font-black text-sm shadow-md border-b-4 border-purple-900 cursor-pointer transition"
+                      >
+                        <Mic className="w-4 h-4" />
+                        <span>Next: Speak with Leo!</span>
+                        <ArrowRight className="w-4 h-4" />
+                      </button>
+                    )}
+                  </div>
                 </div>
               </div>
             );

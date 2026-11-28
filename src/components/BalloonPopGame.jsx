@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import confetti from 'canvas-confetti';
 import {
   Volume2,
@@ -25,12 +25,34 @@ import {
   playComicPop,
 } from '../utils/soundEffects';
 import { FUNNY_COMBO_CHEERS, FUNNY_OOPS_LINES, getFunnyLineByIndex } from '../data/funnyData';
+import { recordMasteredWord, recordMissedWord } from '../utils/reviewTracker';
 
 import { VOCAB_CATEGORIES, VOCAB_BANK_500 } from '../data/vocabularyBank500';
 
 const INITIAL_ROUNDS = 10;
 const BALLOON_MASTERED_KEY = 'lego_balloon_mastered_v1';
 const BALLOON_REVIEW_KEY = 'lego_balloon_review_v1';
+const CUSTOM_BALLOON_COLORS = [
+  'bg-purple-500 border-purple-700',
+  'bg-sky-500 border-sky-700',
+  'bg-emerald-500 border-emerald-700',
+  'bg-rose-500 border-rose-700',
+];
+
+function mapCustomWordsToBalloons(customWords = []) {
+  return (Array.isArray(customWords) ? customWords : [])
+    .filter((w) => w && w.word)
+    .map((w, idx) => ({
+      id: w.id || `custom_balloon_${idx}`,
+      word: w.word,
+      emoji: w.emoji || '⭐',
+      tr: w.translation || w.tr || '',
+      category: 'custom',
+      color: CUSTOM_BALLOON_COLORS[idx % CUSTOM_BALLOON_COLORS.length],
+      questionEn: `Pop the balloon for ${w.word}!`,
+      repeatPhrase: w.hintSentence || w.word,
+    }));
+}
 
 function loadIdSet(storageKey) {
   try {
@@ -60,14 +82,15 @@ function shuffleArray(list) {
   return arr;
 }
 
-function getCategoryPool(categoryId) {
+function getCategoryPool(categoryId, customBalloons = []) {
+  if (categoryId === 'custom' && customBalloons.length > 0) return customBalloons;
   if (!categoryId || categoryId === 'all') return VOCAB_BANK_500;
   const filtered = VOCAB_BANK_500.filter((item) => item.category === categoryId);
   return filtered.length >= 3 ? filtered : VOCAB_BANK_500;
 }
 
-function buildRoundOptions(target, categoryId = 'all') {
-  const pool = getCategoryPool(categoryId).filter((b) => b.id !== target.id);
+function buildRoundOptions(target, categoryId = 'all', customBalloons = []) {
+  const pool = getCategoryPool(categoryId, customBalloons).filter((b) => b.id !== target.id);
   const fallbackPool =
     pool.length >= 3
       ? pool
@@ -76,8 +99,8 @@ function buildRoundOptions(target, categoryId = 'all') {
   return shuffleArray([target, others[0], others[1], others[2]].filter(Boolean));
 }
 
-function createInitialDeck(categoryId = 'all', masteredIds = new Set(), reviewIds = new Set()) {
-  const pool = getCategoryPool(categoryId);
+function createInitialDeck(categoryId = 'all', masteredIds = new Set(), reviewIds = new Set(), customBalloons = []) {
+  const pool = getCategoryPool(categoryId, customBalloons);
   const dueReviews = shuffleArray(pool.filter((item) => reviewIds.has(item.id))).map((item) => ({
     item,
     isReview: true,
@@ -93,13 +116,17 @@ function createInitialDeck(categoryId = 'all', masteredIds = new Set(), reviewId
 
 export default function BalloonPopGame({
   onRewardEarned,
+  onQuestionCompleted,
+  customWords = [],
   isMuted = false,
 }) {
+  const customBalloons = useMemo(() => mapCustomWordsToBalloons(customWords), [customWords]);
   const [selectedCategory, setSelectedCategory] = useState('all');
+  const [displayMode, setDisplayMode] = useState('both'); // 'both' | 'listen' | 'read'
   const [masteredIds, setMasteredIds] = useState(() => loadIdSet(BALLOON_MASTERED_KEY));
   const [reviewIds, setReviewIds] = useState(() => loadIdSet(BALLOON_REVIEW_KEY));
   const [deck, setDeck] = useState(() =>
-    createInitialDeck('all', loadIdSet(BALLOON_MASTERED_KEY), loadIdSet(BALLOON_REVIEW_KEY))
+    createInitialDeck('all', loadIdSet(BALLOON_MASTERED_KEY), loadIdSet(BALLOON_REVIEW_KEY), customBalloons)
   );
   const [roundIdx, setRoundIdx] = useState(0);
   const [score, setScore] = useState(0);
@@ -201,7 +228,7 @@ export default function BalloonPopGame({
 
       const nextEntry = latestDeck[nextIndex];
       setRoundIdx(nextIndex);
-      setOptions(buildRoundOptions(nextEntry.item, selectedCategory));
+      setOptions(buildRoundOptions(nextEntry.item, selectedCategory, customBalloons));
       setPoppedIds(new Set());
       setEchoPhrase(null);
       setHypeMessage('');
@@ -211,7 +238,7 @@ export default function BalloonPopGame({
       setShowQuestionText(false);
       setIsRoundLocked(false);
     },
-    [clearPendingTimers, isMuted, onRewardEarned, selectedCategory]
+    [clearPendingTimers, customBalloons, isMuted, onRewardEarned, selectedCategory]
   );
 
   const handleBalloonClick = (item) => {
@@ -252,10 +279,12 @@ export default function BalloonPopGame({
       const nextStreak = wrongCountInRound === 0 ? streak + 1 : 1;
       setStreak(nextStreak);
       setOopsBanner('');
+      recordMasteredWord(targetItem.word, targetItem.emoji, targetItem.tr || '');
+      if (onQuestionCompleted) onQuestionCompleted();
 
       const bonusStars = nextStreak >= 3 ? 2 : 1;
       if (onRewardEarned) {
-        onRewardEarned({ stars: bonusStars, bricks: 1 });
+        onRewardEarned({ stars: bonusStars, bricks: 1, gameName: 'Balloon Pop', word: { word: targetItem.word, emoji: targetItem.emoji, tr: targetItem.tr || '' } });
       }
 
       if (nextStreak === 2) {
@@ -313,6 +342,7 @@ export default function BalloonPopGame({
     setStreak(0);
     setHypeMessage('');
     playBoing(isMuted);
+    recordMissedWord(targetItem.word, targetItem.emoji, targetItem.tr || '');
     setOopsBanner(getFunnyLineByIndex(FUNNY_OOPS_LINES, wrongCountInRound));
     setWobbleId(item.id);
     if (wobbleTimerRef.current) clearTimeout(wobbleTimerRef.current);
@@ -345,14 +375,14 @@ export default function BalloonPopGame({
     cancelHoverSpeech();
     unlockAudio();
     playTap(isMuted);
-    const freshDeck = createInitialDeck(categoryId, masteredIds, reviewIds);
+    const freshDeck = createInitialDeck(categoryId, masteredIds, reviewIds, customBalloons);
     setSelectedCategory(categoryId);
     setDeck(freshDeck);
     setRoundIdx(0);
     setScore(0);
     setStreak(0);
     setHypeMessage('');
-    setOptions(buildRoundOptions(freshDeck[0].item, categoryId));
+    setOptions(buildRoundOptions(freshDeck[0].item, categoryId, customBalloons));
     setPoppedIds(new Set());
     setIsRoundLocked(false);
     setEchoPhrase(null);
@@ -378,7 +408,7 @@ export default function BalloonPopGame({
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
       if (isGameOver || !targetItem) return;
 
-      if (e.key === '1' || e.key === '2' || e.key === '3') {
+      if (e.key === '1' || e.key === '2' || e.key === '3' || e.key === '4') {
         const chosen = options[Number(e.key) - 1];
         if (chosen) handleBalloonClickRef.current(chosen);
       } else if (e.code === 'Space' && e.target?.tagName !== 'BUTTON') {
@@ -443,26 +473,66 @@ export default function BalloonPopGame({
         </div>
       </div>
 
-      {/* Category Filter Bar */}
-      <div className="w-full flex items-center gap-2 overflow-x-auto pb-2 mb-3">
-        {VOCAB_CATEGORIES.map((cat) => {
-          const isActive = selectedCategory === cat.id;
-          return (
+      {/* Category Filter Bar + Mode Pills */}
+      <div className="w-full flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div className="flex items-center gap-2 overflow-x-auto pb-1 flex-1 min-w-0">
+          {customBalloons.length > 0 && (
             <button
-              key={cat.id}
               type="button"
-              onClick={() => startFreshDeck(cat.id)}
+              onClick={() => startFreshDeck('custom')}
               className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-display font-bold text-xs border-2 transition-all cursor-pointer ${
-                isActive
-                  ? 'bg-rose-500 text-white border-rose-700 shadow-sm scale-[1.02]'
-                  : 'bg-white text-slate-700 border-slate-200 hover:border-rose-300 hover:bg-rose-50'
+                selectedCategory === 'custom'
+                  ? 'bg-purple-600 text-white border-purple-800 shadow-sm scale-[1.02]'
+                  : 'bg-purple-50 text-purple-900 border-purple-200 hover:border-purple-400'
               }`}
             >
-              <span>{cat.emoji}</span>
-              <span>{cat.labelEn || cat.labelTr}</span>
+              <span>🏠</span>
+              <span>Parent Words ({customBalloons.length})</span>
             </button>
-          );
-        })}
+          )}
+          {VOCAB_CATEGORIES.map((cat) => {
+            const isActive = selectedCategory === cat.id;
+            return (
+              <button
+                key={cat.id}
+                type="button"
+                onClick={() => startFreshDeck(cat.id)}
+                className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl font-display font-bold text-xs border-2 transition-all cursor-pointer ${
+                  isActive
+                    ? 'bg-rose-500 text-white border-rose-700 shadow-sm scale-[1.02]'
+                    : 'bg-white text-slate-700 border-slate-200 hover:border-rose-300 hover:bg-rose-50'
+                }`}
+              >
+                <span>{cat.emoji}</span>
+                <span>{cat.labelEn || cat.labelTr}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="flex items-center gap-1 bg-white p-1 rounded-xl border border-slate-200 flex-shrink-0">
+          {[
+            { id: 'both', label: '🎈 Both' },
+            { id: 'listen', label: '👂 Ear Mode' },
+            { id: 'read', label: '📖 Read Only' },
+          ].map((m) => (
+            <button
+              key={m.id}
+              type="button"
+              onClick={() => {
+                playTap(isMuted);
+                setDisplayMode(m.id);
+              }}
+              className={`px-2.5 py-1 rounded-lg font-display font-black text-[11px] cursor-pointer transition ${
+                displayMode === m.id
+                  ? 'bg-slate-900 text-white'
+                  : 'text-slate-600 hover:bg-slate-100'
+              }`}
+            >
+              {m.label}
+            </button>
+          ))}
+        </div>
       </div>
 
       {/* Listening-First Prompt Banner (Text hidden by default so kids listen!) */}
@@ -637,15 +707,19 @@ export default function BalloonPopGame({
                     {idx + 1}
                   </kbd>
 
-                  {/* Big Emoji */}
-                  <span className="text-5xl sm:text-6xl drop-shadow-md mb-2">
-                    {balloon.emoji}
-                  </span>
+                  {/* Big Emoji (hidden in Read Only mode so child reads the word!) */}
+                  {displayMode !== 'read' && (
+                    <span className="text-5xl sm:text-6xl drop-shadow-md mb-2">
+                      {balloon.emoji}
+                    </span>
+                  )}
 
-                  {/* Word Label Capsule */}
-                  <div className="bg-white/95 text-slate-900 font-display font-black text-sm sm:text-base px-3 py-0.5 rounded-full shadow-sm">
-                    {balloon.word}
-                  </div>
+                  {/* Word Label Capsule (hidden in Ear Mode so child listens!) */}
+                  {displayMode !== 'listen' && (
+                    <div className="bg-white/95 text-slate-900 font-display font-black text-sm sm:text-base px-3 py-0.5 rounded-full shadow-sm">
+                      {balloon.word}
+                    </div>
+                  )}
                 </div>
 
                 {/* Balloon Knot */}

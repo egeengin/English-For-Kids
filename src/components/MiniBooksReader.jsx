@@ -1,11 +1,20 @@
 import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import confetti from 'canvas-confetti';
-import { Volume2, ArrowRight, ArrowLeft, BookOpen, CheckCircle2, Sparkles } from 'lucide-react';
+import { Volume2, ArrowRight, ArrowLeft, BookOpen, CheckCircle2, Sparkles, Mic } from 'lucide-react';
+import { VOCAB_BANK_500 } from '../data/vocabularyBank500';
 import { speakEnglish, stopSpeech, triggerHoverSpeech, cancelHoverSpeech, prefetchSpeech } from '../utils/speech';
-import { playSnap, playStarSparkle, playTap, playDiDit } from '../utils/soundEffects';
+import { playSnap, playStarSparkle, playTap, playDiDit, playGentleWobble } from '../utils/soundEffects';
 import { loadCompletedSet, markCompletedId } from '../utils/seenTracker';
+import {
+  createSpeechListener,
+  evaluateKidPronunciation,
+  isSpeechRecognitionSupported,
+} from '../utils/speechRecognition';
 
 const COMPLETED_MINIBOOKS_KEY = 'lego_completed_minibooks_v1';
+const VOCAB_EMOJI_BY_WORD = Object.fromEntries(
+  VOCAB_BANK_500.map((item) => [String(item.word || '').toLowerCase(), item.emoji || '⭐'])
+);
 
 function cleanOptionForSpeech(text) {
   return String(text || '')
@@ -32,8 +41,8 @@ function getMiniBooks(childName = 'Deniz') {
       question: `Where did ${childName} go on the airplane?`,
       options: [
         { text: 'Antalya ☀️', isCorrect: true },
-        { text: 'The Moon 🌙', isCorrect: false },
-        { text: 'A Bakery 🧁', isCorrect: false },
+        { text: 'Istanbul ⛴️', isCorrect: false },
+        { text: 'Aachen 🏫', isCorrect: false },
       ],
     },
     {
@@ -50,8 +59,8 @@ function getMiniBooks(childName = 'Deniz') {
       question: `What did ${childName} jump into at Ballorig?`,
       options: [
         { text: 'The ball pit 🔴', isCorrect: true },
-        { text: 'A snow hill ⛄', isCorrect: false },
-        { text: 'A submarine 🚤', isCorrect: false },
+        { text: 'The water slide 🌊', isCorrect: false },
+        { text: 'The sandbox 🏖️', isCorrect: false },
       ],
     },
     {
@@ -96,16 +105,16 @@ function getMiniBooks(childName = 'Deniz') {
       emoji: '💻',
       color: 'from-rose-500 to-amber-500',
       pages: [
-        { emoji: '📡', text: 'Dad Dr. Ege is a 5G engineer building satellite networks.' },
-        { emoji: '💻', text: `${childName} presses keys on Dad's big tech monitors.` },
-        { emoji: '🏥', text: 'Mom Melis is an anesthesia resident at SAH Eschweiler.' },
-        { emoji: '🩺', text: 'Mom helps patients stay calm and sleep safely during surgery!' },
+        { emoji: '📡', text: 'Dad is a clever engineer building fast networks.' },
+        { emoji: '💻', text: `${childName} presses keys on Dad's big computer monitor.` },
+        { emoji: '🏥', text: 'Mom is a kind doctor working at the big hospital.' },
+        { emoji: '🩺', text: 'Mom helps patients stay calm and feel better safely!' },
       ],
-      question: 'Where does Mom Melis care for her patients?',
+      question: 'Where does Mom care for her patients?',
       options: [
-        { text: 'SAH Eschweiler Hospital 🏥', isCorrect: true },
-        { text: 'A Toy Store 🧸', isCorrect: false },
-        { text: 'A Fire Station 🚒', isCorrect: false },
+        { text: 'At the big hospital 🏥', isCorrect: true },
+        { text: 'At a bakery 🧁', isCorrect: false },
+        { text: 'At a fire station 🚒', isCorrect: false },
       ],
     },
     {
@@ -122,8 +131,8 @@ function getMiniBooks(childName = 'Deniz') {
       question: `What medal is ${childName} working hard to earn?`,
       options: [
         { text: 'Silver Medal 🥈', isCorrect: true },
-        { text: 'Paper Hat 📄', isCorrect: false },
-        { text: 'Wooden Stick 🪵', isCorrect: false },
+        { text: 'Bronze Trophy 🥉', isCorrect: false },
+        { text: 'Swimming Cap 🧢', isCorrect: false },
       ],
     },
     {
@@ -140,8 +149,8 @@ function getMiniBooks(childName = 'Deniz') {
       question: `What does ${childName} build with thousands of bricks?`,
       options: [
         { text: 'Castles, towers and rockets 🚀', isCorrect: true },
-        { text: 'Mud puddles 🌧️', isCorrect: false },
-        { text: 'Ice cream cones 🍦', isCorrect: false },
+        { text: 'Wooden tables and chairs 🪑', isCorrect: false },
+        { text: 'Paper airplanes 📄', isCorrect: false },
       ],
     },
     {
@@ -150,34 +159,34 @@ function getMiniBooks(childName = 'Deniz') {
       emoji: '🍮',
       color: 'from-amber-400 to-orange-500',
       pages: [
-        { emoji: '👨‍🍳', text: `${childName}, Mom Melis, and Dad Ege bake treats in the kitchen.` },
+        { emoji: '👨‍🍳', text: `${childName}, Mom, and Dad bake treats in the kitchen.` },
         { emoji: '🎂', text: 'Together, they stir sweet batter to bake a fluffy cake.' },
         { emoji: '🍫', text: 'Then they cook warm, chocolatey pudding on the stove!' },
-        { emoji: '😋', text: 'Yum! Baking together at Schlossparkstrasse is so sweet!' },
+        { emoji: '😋', text: 'Yum! Baking together at home is so sweet!' },
       ],
       question: `What do ${childName} and his parents bake together?`,
       options: [
         { text: 'Fluffy cake and pudding 🎂', isCorrect: true },
-        { text: 'Salty soup 🥣', isCorrect: false },
-        { text: 'Green broccoli 🥦', isCorrect: false },
+        { text: 'Pepperoni pizza 🍕', isCorrect: false },
+        { text: 'Apple pie and tea 🥧', isCorrect: false },
       ],
     },
     {
       id: 'piano_monday_book',
-      title: 'Monday Piano with Jeremias',
+      title: 'Monday Piano Music',
       emoji: '🎹',
       color: 'from-indigo-500 to-purple-600',
       pages: [
-        { emoji: '🎹', text: `Every Monday, ${childName} has piano class with teacher Jeremias.` },
+        { emoji: '🎹', text: `Every Monday, ${childName} has piano class with his music teacher.` },
         { emoji: '🎼', text: 'He places his fingers on the black and white keys.' },
         { emoji: '🎶', text: 'He plays cheerful notes: Do, Re, Mi, Fa, Sol!' },
-        { emoji: '👏', text: 'Jeremias smiles and claps for the beautiful melody!' },
+        { emoji: '👏', text: 'His teacher smiles and claps for the beautiful melody!' },
       ],
-      question: `Who teaches ${childName} piano every Monday?`,
+      question: `Which instrument does ${childName} play every Monday?`,
       options: [
-        { text: 'Teacher Jeremias 🎹', isCorrect: true },
-        { text: 'A Pirate 🏴‍☠️', isCorrect: false },
-        { text: 'A Robot 🤖', isCorrect: false },
+        { text: 'The piano 🎹', isCorrect: true },
+        { text: 'The guitar 🎸', isCorrect: false },
+        { text: 'The drums 🥁', isCorrect: false },
       ],
     },
     {
@@ -194,44 +203,44 @@ function getMiniBooks(childName = 'Deniz') {
       question: `Which hotel does ${childName} love staying at in Turkey?`,
       options: [
         { text: 'Nirvana Cosmopolitan 🏨', isCorrect: true },
-        { text: 'An Igloo ⛄', isCorrect: false },
-        { text: 'A Treehouse 🛖', isCorrect: false },
+        { text: 'A mountain cabin 🏔️', isCorrect: false },
+        { text: 'A forest tent ⛺', isCorrect: false },
       ],
     },
     {
       id: 'checker_science_book',
-      title: 'Checker Tobi & Woozle Goozle',
+      title: 'Science & Wild Inventions',
       emoji: '📺',
       color: 'from-violet-500 to-fuchsia-600',
       pages: [
-        { emoji: '📺', text: `${childName} loves watching Checker Tobi and Woozle Goozle on TV!` },
+        { emoji: '📺', text: `${childName} loves watching fun science shows on TV!` },
         { emoji: '❓', text: 'They ask exciting science questions about how things work.' },
-        { emoji: '🧪', text: 'Woozle tests wild inventions with funny explosions!' },
+        { emoji: '🧪', text: 'Clever inventors test wild experiments in the lab!' },
         { emoji: '💡', text: `${childName} learns amazing facts about science and nature!` },
       ],
-      question: `What shows does ${childName} love watching on TV?`,
+      question: `What does ${childName} learn about from science shows?`,
       options: [
-        { text: 'Checker Tobi & Woozle Goozle 📺', isCorrect: true },
-        { text: 'Cooking alone 🍳', isCorrect: false },
-        { text: 'Silent movies 📽️', isCorrect: false },
+        { text: 'Science and nature 💡', isCorrect: true },
+        { text: 'Baking bread 🥖', isCorrect: false },
+        { text: 'Driving trucks 🚚', isCorrect: false },
       ],
     },
     {
       id: 'school_1b_book',
-      title: 'Class 1b at GGS Laurensberg',
+      title: 'Class 1 at Primary School',
       emoji: '🏫',
       color: 'from-blue-500 to-indigo-600',
       pages: [
-        { emoji: '🏫', text: `${childName} goes to GGS Laurensberg school in class 1b.` },
-        { emoji: '👩‍🏫', text: 'His kind teacher Frau Schwarz teaches reading, writing, and math.' },
+        { emoji: '🏫', text: `${childName} goes to primary school in class one.` },
+        { emoji: '👩‍🏫', text: 'His kind teacher teaches reading, writing, and math.' },
         { emoji: '🧮', text: `${childName} solves two-digit addition math challenges!` },
-        { emoji: '🏃', text: 'At recess, he plays with friends Ojas, Elias, Julius, Vukasin, and Liam!' },
+        { emoji: '🏃', text: 'At recess, he plays outside with his best friends!' },
       ],
-      question: `What class is ${childName} in at GGS Laurensberg?`,
+      question: `What does ${childName} do at recess?`,
       options: [
-        { text: 'Class 1b with Frau Schwarz 🏫', isCorrect: true },
-        { text: 'Kindergarten 🍼', isCorrect: false },
-        { text: 'High School 🎓', isCorrect: false },
+        { text: 'Plays with his best friends 🏃', isCorrect: true },
+        { text: 'Takes a long nap 😴', isCorrect: false },
+        { text: 'Reads in the library 📖', isCorrect: false },
       ],
     },
     {
@@ -471,8 +480,16 @@ export default function MiniBooksReader({ onRewardEarned, isMuted = false, child
   const [quizSolved, setQuizSolved] = useState(false);
   const [completedBookIds, setCompletedBookIds] = useState(() => loadCompletedSet(COMPLETED_MINIBOOKS_KEY));
   const [wrongOptions, setWrongOptions] = useState(new Set());
+  const [tappedWordInfo, setTappedWordInfo] = useState(null);
+  const [isReadAloudListening, setIsReadAloudListening] = useState(false);
+  const [readAloudHeard, setReadAloudHeard] = useState('');
+  const [readAloudFeedback, setReadAloudFeedback] = useState('');
+  const [readAloudPassedPages, setReadAloudPassedPages] = useState(() => new Set());
   const timerRef = useRef(null);
+  const karaokeTimeoutsRef = useRef([]);
   const readingSessionRef = useRef(0);
+  const readAloudListenerRef = useRef(null);
+  const micSupported = isSpeechRecognitionSupported();
 
   const book = books[bookIdx];
   const isQuestionPage = pageIdx >= book.pages.length;
@@ -485,11 +502,16 @@ export default function MiniBooksReader({ onRewardEarned, isMuted = false, child
       clearTimeout(timerRef.current);
       timerRef.current = null;
     }
+    for (const id of karaokeTimeoutsRef.current) {
+      clearTimeout(id);
+    }
+    karaokeTimeoutsRef.current = [];
   }, []);
 
   useEffect(() => {
     return () => {
       readingSessionRef.current += 1;
+      if (readAloudListenerRef.current) readAloudListenerRef.current.abort();
       stopSpeech();
       clearReadingTimers();
     };
@@ -501,18 +523,32 @@ export default function MiniBooksReader({ onRewardEarned, isMuted = false, child
     if (!sentence) return;
 
     setIsReading(true);
-    const words = sentence.split(' ');
+    const words = sentence.split(' ').filter(Boolean);
     let hasStarted = false;
     let idx = 0;
-    const startHighlight = () => {
-      if (readingSession !== readingSessionRef.current || hasStarted) return;
+    const startHighlight = (meta = {}) => {
+      if (readingSession !== readingSessionRef.current || hasStarted || words.length === 0) return;
       hasStarted = true;
       setHighlightIdx(0);
-      timerRef.current = setInterval(() => {
-        if (readingSession !== readingSessionRef.current) return;
-        idx++;
-        if (idx < words.length) setHighlightIdx(idx);
-      }, 360);
+      const durationMs = meta?.duration && meta.duration > 0.2 ? meta.duration * 1000 * 0.92 : 0;
+      if (durationMs > 0 && words.length > 1) {
+        const weights = words.map((w) => Math.max(2, w.replace(/[^a-zA-Z0-9]/g, '').length));
+        const totalWeight = weights.reduce((sum, w) => sum + w, 0);
+        let elapsed = 0;
+        for (let i = 1; i < words.length; i += 1) {
+          elapsed += (weights[i - 1] / totalWeight) * durationMs;
+          const tId = setTimeout(() => {
+            if (readingSession === readingSessionRef.current) setHighlightIdx(i);
+          }, Math.round(elapsed));
+          karaokeTimeoutsRef.current.push(tId);
+        }
+      } else {
+        timerRef.current = setInterval(() => {
+          if (readingSession !== readingSessionRef.current) return;
+          idx++;
+          if (idx < words.length) setHighlightIdx(idx);
+        }, 360);
+      }
     };
     const finishReading = () => {
       if (readingSession !== readingSessionRef.current) return;
@@ -555,8 +591,13 @@ export default function MiniBooksReader({ onRewardEarned, isMuted = false, child
   const handlePrevPage = () => {
     playTap(isMuted);
     stopSpeech();
+    if (readAloudListenerRef.current) readAloudListenerRef.current.abort();
+    setIsReadAloudListening(false);
+    setReadAloudHeard('');
+    setReadAloudFeedback('');
+    setTappedWordInfo(null);
     readingSessionRef.current += 1;
-    if (timerRef.current) clearInterval(timerRef.current);
+    clearReadingTimers();
     setHighlightIdx(-1);
     setIsReading(false);
     setPageIdx((p) => Math.max(0, p - 1));
@@ -565,11 +606,71 @@ export default function MiniBooksReader({ onRewardEarned, isMuted = false, child
   const handleNextPage = () => {
     playTap(isMuted);
     stopSpeech();
+    if (readAloudListenerRef.current) readAloudListenerRef.current.abort();
+    setIsReadAloudListening(false);
+    setReadAloudHeard('');
+    setReadAloudFeedback('');
+    setTappedWordInfo(null);
     readingSessionRef.current += 1;
-    if (timerRef.current) clearInterval(timerRef.current);
+    clearReadingTimers();
     setHighlightIdx(-1);
     setIsReading(false);
     setPageIdx((p) => Math.min(book.pages.length, p + 1));
+  };
+
+  const handleReadAloud = () => {
+    if (!currentPageText) return;
+    if (!micSupported) {
+      setReadAloudFeedback('Read the sentence aloud with Leo!');
+      return;
+    }
+    if (isReadAloudListening) {
+      if (readAloudListenerRef.current) readAloudListenerRef.current.stop();
+      setIsReadAloudListening(false);
+      return;
+    }
+    if (readAloudListenerRef.current) readAloudListenerRef.current.abort();
+    playTap(isMuted);
+    stopSpeech();
+    setReadAloudHeard('');
+    setReadAloudFeedback('');
+    setIsReadAloudListening(true);
+
+    const pageKey = `${book.id}:${pageIdx}`;
+    readAloudListenerRef.current = createSpeechListener({
+      lang: 'en-US',
+      onInterim: (t) => setReadAloudHeard(t),
+      onResult: async ({ transcript, isFinal } = {}) => {
+        if (!isFinal) return;
+        setIsReadAloudListening(false);
+        const finalText = transcript || '';
+        setReadAloudHeard(finalText);
+        const res = await evaluateKidPronunciation({
+          targetPhrase: currentPageText,
+          transcript: finalText,
+          childName,
+        });
+        if (res?.isAccepted) {
+          playStarSparkle(isMuted);
+          if (!readAloudPassedPages.has(pageKey)) {
+            setReadAloudPassedPages((prev) => new Set([...prev, pageKey]));
+            if (onRewardEarned) {
+              onRewardEarned({ stars: 1, bricks: 0, bookTitle: book?.title || 'Mini Book' });
+            }
+          }
+          setReadAloudFeedback('Super reading! (+1 ⭐)');
+        } else {
+          playGentleWobble(isMuted);
+          setReadAloudFeedback(res?.feedbackEn || 'Nice try! Listen and read it again.');
+        }
+      },
+      onError: () => {
+        setIsReadAloudListening(false);
+        setReadAloudFeedback('Could not hear clearly. Try again!');
+      },
+      onEnd: () => setIsReadAloudListening(false),
+    });
+    readAloudListenerRef.current?.start();
   };
 
   const selectBook = (idx) => {
@@ -736,6 +837,8 @@ export default function MiniBooksReader({ onRewardEarned, isMuted = false, child
                       setHighlightIdx(idx);
                       playSnap(isMuted);
                       const cleanWord = word.replace(/[^a-zA-Z0-9'’-]/g, '');
+                      const emojiHint = VOCAB_EMOJI_BY_WORD[cleanWord.toLowerCase()];
+                      setTappedWordInfo(cleanWord ? { word: cleanWord, emoji: emojiHint || '📖' } : null);
                       if (!isMuted && cleanWord) {
                         speakEnglish(cleanWord, () => {
                           setHighlightIdx((curr) => (curr === idx ? -1 : curr));
@@ -752,6 +855,13 @@ export default function MiniBooksReader({ onRewardEarned, isMuted = false, child
                   </button>
                 ))}
               </div>
+
+              {tappedWordInfo && (
+                <div className="mb-4 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-2xl bg-amber-50 border-2 border-amber-200 text-sm font-display font-black text-slate-900">
+                  <span>{tappedWordInfo.emoji}</span>
+                  <span>{tappedWordInfo.word}</span>
+                </div>
+              )}
 
               <div className="flex items-center justify-center gap-3 flex-wrap">
                 <button
@@ -775,6 +885,29 @@ export default function MiniBooksReader({ onRewardEarned, isMuted = false, child
                   <span>Read to Me</span>
                 </button>
 
+                {micSupported && (
+                  <button
+                    type="button"
+                    onClick={handleReadAloud}
+                    className={`px-5 py-3.5 rounded-2xl font-display font-black text-base shadow-md flex items-center gap-2 cursor-pointer transition active:scale-95 ${
+                      isReadAloudListening
+                        ? 'bg-rose-500 text-white animate-pulse ring-4 ring-rose-300'
+                        : readAloudPassedPages.has(`${book.id}:${pageIdx}`)
+                        ? 'bg-emerald-100 text-emerald-900 border-2 border-emerald-400'
+                        : 'bg-purple-600 hover:bg-purple-700 text-white'
+                    }`}
+                  >
+                    <Mic className="w-5 h-5" />
+                    <span>
+                      {isReadAloudListening
+                        ? 'Listening...'
+                        : readAloudPassedPages.has(`${book.id}:${pageIdx}`)
+                        ? 'Read Aloud ✓'
+                        : 'Read Aloud (+1 ⭐)'}
+                    </span>
+                  </button>
+                )}
+
                 <button
                   type="button"
                   onClick={handleNextPage}
@@ -786,6 +919,21 @@ export default function MiniBooksReader({ onRewardEarned, isMuted = false, child
                   <ArrowRight className="w-5 h-5" />
                 </button>
               </div>
+
+              {(readAloudHeard || readAloudFeedback) && (
+                <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+                  {readAloudHeard && (
+                    <span className="px-3 py-1 rounded-xl bg-slate-100 border border-slate-200 text-xs font-bold text-slate-700">
+                      Heard: “{readAloudHeard}”
+                    </span>
+                  )}
+                  {readAloudFeedback && (
+                    <span className="px-3 py-1 rounded-xl bg-amber-100 border border-amber-300 text-xs font-black text-amber-900">
+                      {readAloudFeedback}
+                    </span>
+                  )}
+                </div>
+              )}
             </>
           ) : (
             <div className="max-w-xl mx-auto">

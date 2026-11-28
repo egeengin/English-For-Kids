@@ -15,20 +15,17 @@ export function isSpeechRecognitionSupported() {
 }
 
 /**
- * Common German & Turkish phonetic variations for early English learners
+ * Common English phonetic/accent variations for early learners
+ * (e.g., German/Turkish-influenced English pronunciation like "ret" for "red").
+ * Pure native-language words belong in NATIVE_BRIDGE_MAP so the app gently
+ * bridges the child back to English instead of falsely praising non-English words.
  */
 const PHONETIC_MAP = {
-  // Greetings & Conversational
+  // Greetings & Conversational (phonetic approximations)
   'gud': 'good',
-  'gut': 'good',
-  'guten': 'good',
   'mornin': 'morning',
-  'morgen': 'morning',
   'nayt': 'night',
-  'nacht': 'night',
   'helo': 'hello',
-  'hallo': 'hello',
-  'merhaba': 'hello',
   'may': 'my',
   'mein': 'my',
   'nem': 'name',
@@ -39,50 +36,64 @@ const PHONETIC_MAP = {
   'denis': 'deniz',
   'deniz': 'deniz',
   'plis': 'please',
-  'bitte': 'please',
-  'lütfen': 'please',
   'tenk': 'thank',
   'tenks': 'thanks',
-  'danke': 'thank',
-  'teşekkür': 'thank',
   'yu': 'you',
-  'du': 'you',
   'bay': 'bye',
-  'tschüss': 'goodbye',
-  'güle': 'goodbye',
 
-  // Colors
+  // Colors (phonetic approximations)
   'ret': 'red',
-  'rot': 'red',
-  'kırmızı': 'red',
   'blu': 'blue',
-  'blau': 'blue',
-  'mavi': 'blue',
   'yelov': 'yellow',
-  'gelb': 'yellow',
-  'sarı': 'yellow',
   'grin': 'green',
-  'grün': 'green',
-  'yeşil': 'green',
   'oranc': 'orange',
-  'turuncu': 'orange',
 
-  // Animals & Transport
+  // Animals, Transport & Food (phonetic approximations)
   'dok': 'dog',
-  'hund': 'dog',
-  'köpek': 'dog',
   'ket': 'cat',
-  'katze': 'cat',
-  'kedi': 'cat',
   'kar': 'car',
-  'auto': 'car',
-  'araba': 'car',
   'treyn': 'train',
-  'zug': 'train',
-  'tren': 'train',
   'apıl': 'apple',
-  'apfel': 'apple',
-  'elma': 'apple',
+};
+
+/**
+ * German & Turkish native-language translations caught to give a warm bridge
+ * back to English ("Good meaning! In English we say ...").
+ */
+const NATIVE_BRIDGE_MAP = {
+  // German
+  'guten': { en: 'good', lang: 'de' },
+  'morgen': { en: 'morning', lang: 'de' },
+  'nacht': { en: 'night', lang: 'de' },
+  'hallo': { en: 'hello', lang: 'de' },
+  'bitte': { en: 'please', lang: 'de' },
+  'danke': { en: 'thank', lang: 'de' },
+  'du': { en: 'you', lang: 'de' },
+  'tschüss': { en: 'goodbye', lang: 'de' },
+  'rot': { en: 'red', lang: 'de' },
+  'blau': { en: 'blue', lang: 'de' },
+  'gelb': { en: 'yellow', lang: 'de' },
+  'grün': { en: 'green', lang: 'de' },
+  'hund': { en: 'dog', lang: 'de' },
+  'katze': { en: 'cat', lang: 'de' },
+  'auto': { en: 'car', lang: 'de' },
+  'zug': { en: 'train', lang: 'de' },
+  'apfel': { en: 'apple', lang: 'de' },
+  // Turkish
+  'merhaba': { en: 'hello', lang: 'tr' },
+  'lütfen': { en: 'please', lang: 'tr' },
+  'teşekkür': { en: 'thank', lang: 'tr' },
+  'güle': { en: 'goodbye', lang: 'tr' },
+  'kırmızı': { en: 'red', lang: 'tr' },
+  'mavi': { en: 'blue', lang: 'tr' },
+  'sarı': { en: 'yellow', lang: 'tr' },
+  'yeşil': { en: 'green', lang: 'tr' },
+  'turuncu': { en: 'orange', lang: 'tr' },
+  'köpek': { en: 'dog', lang: 'tr' },
+  'kedi': { en: 'cat', lang: 'tr' },
+  'araba': { en: 'car', lang: 'tr' },
+  'tren': { en: 'train', lang: 'tr' },
+  'elma': { en: 'apple', lang: 'tr' },
 };
 
 /**
@@ -335,6 +346,23 @@ export async function evaluateKidPronunciation({
       feedbackTr: `Güzel tanışma, ${childName}! 👦`,
       source: 'local',
     };
+  }
+
+  // Check 3b: Native-language (Turkish/German) bridge — praise meaning, ask for English!
+  for (const spoken of spokenTokens) {
+    const hit = NATIVE_BRIDGE_MAP[spoken];
+    if (hit && targetTokens.some((tok) => tok === hit.en || calculateSimilarity(tok, hit.en) >= 0.8)) {
+      return {
+        isAccepted: false,
+        isNativeLanguage: true,
+        detectedLanguage: hit.lang,
+        stars: 1,
+        feedbackEn: `Good meaning! That is ${hit.lang === 'tr' ? 'Turkish' : 'German'}. In English we say "${targetPhrase}" — try saying it in English!`,
+        feedbackDe: `Richtige Bedeutung! Auf Englisch sagen wir "${targetPhrase}" — sag es auf Englisch!`,
+        feedbackTr: `Doğru anlam! İngilizcede "${targetPhrase}" diyoruz — hadi İngilizce söyle!`,
+        source: 'local',
+      };
+    }
   }
 
   // Check 4: Gemini AI Integration Fallback!

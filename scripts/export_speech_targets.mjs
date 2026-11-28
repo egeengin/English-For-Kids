@@ -12,6 +12,7 @@ import { DAY_LESSONS } from '../src/data/dailyLessonsData.js';
 import { ISLAND_STOPS_BY_DAY_ID } from '../src/data/islandMapData.js';
 import { LEO_MISSIONS, getOfflineLeoResponse } from '../src/utils/gemini.js';
 import { cleanTextForTTS } from '../src/utils/speech.js';
+import { isPureTurkishText, splitBilingualSegments } from '../src/utils/bilingualSpeech.js';
 import {
   LEO_TICKLE_LINES,
   KID_JOKES,
@@ -441,7 +442,12 @@ for (let streak = 1; streak <= 30; streak++) {
   add(`You are on a ${streak}-day streak!`);
 }
 
-const all = [...en].map((t) => ({ text: t, hash: hashClip(t) }));
+const all = [...en].map((t) => ({
+  text: t,
+  hash: hashClip(t),
+  isPureTurkish: isPureTurkishText(t),
+  segments: splitBilingualSegments(t),
+}));
 console.log('Total unique English speech texts:', all.length);
 await writeFile('scripts/speech_targets.json', `${JSON.stringify(all, null, 2)}\n`);
 console.log('Saved to scripts/speech_targets.json');

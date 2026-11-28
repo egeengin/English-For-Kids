@@ -9,6 +9,7 @@ import {
   getAzureSpeechAssetSync,
   preloadSpeechManifest,
 } from './azureSpeechManifest.js';
+import { isPureTurkishText, splitBilingualSegments } from './bilingualSpeech.js';
 
 export { preloadSpeechManifest };
 
@@ -1218,8 +1219,32 @@ function selectBestWebSpeechVoice(voiceList, lang) {
     .sort((a, b) => scoreVoice(b) - scoreVoice(a))[0];
 }
 
+function buildBilingualFallbackChunks(text, lang = 'en-US') {
+  const input = String(text || '').trim();
+  if (!input) return [];
+  if (String(lang || 'en-US').toLowerCase().startsWith('en')) {
+    if (isPureTurkishText(input)) {
+      return [{ lang: 'tr-TR', text: input }];
+    }
+    const segs = splitBilingualSegments(input);
+    if (segs.some((s) => s.lang === 'tr')) {
+      return segs.map((s) => ({
+        lang: s.lang === 'tr' ? 'tr-TR' : 'en-US',
+        text: s.text,
+      }));
+    }
+  }
+  return [{ lang, text: input }];
+}
+
 function playWebSpeech(text, lang = 'en-US', myToken, onEnd, rate = 0.9, onStart) {
   if (myToken !== speechSeqToken || typeof window === 'undefined' || !('speechSynthesis' in window)) {
+    if (myToken === speechSeqToken && onEnd) onEnd();
+    return;
+  }
+
+  const queue = buildBilingualFallbackChunks(text, lang);
+  if (queue.length === 0) {
     if (myToken === speechSeqToken && onEnd) onEnd();
     return;
   }
@@ -1231,15 +1256,28 @@ function playWebSpeech(text, lang = 'en-US', myToken, onEnd, rate = 0.9, onStart
     window.speechSynthesis.cancel();
     window.speechSynthesis.resume();
 
-    // Brief 40ms gap after cancel() avoids synchronous Chromium/WebKit audio buffer glitches
-    webSpeechTimeout = setTimeout(() => {
-      if (myToken !== speechSeqToken) return;
+    let finished = false;
+    const finishAll = () => {
+      if (!finished) {
+        finished = true;
+        activeUtterance = null;
+        if (myToken === speechSeqToken && onEnd) onEnd();
+      }
+    };
 
+    const speakNext = (idx) => {
+      if (myToken !== speechSeqToken || finished) return;
+      if (idx >= queue.length) {
+        finishAll();
+        return;
+      }
+
+      const item = queue[idx];
       try {
-        const utterance = new SpeechSynthesisUtterance(text);
+        const utterance = new SpeechSynthesisUtterance(item.text);
         activeUtterance = utterance;
 
-        utterance.lang = lang;
+        utterance.lang = item.lang;
         utterance.rate = rate;
         utterance.pitch = 1.0;
         utterance.volume = 1.0;
@@ -1248,34 +1286,44 @@ function playWebSpeech(text, lang = 'en-US', myToken, onEnd, rate = 0.9, onStart
           voices = window.speechSynthesis.getVoices();
         }
 
-        const preferredVoice = selectBestWebSpeechVoice(voices, lang);
+        const preferredVoice = selectBestWebSpeechVoice(voices, item.lang);
         if (preferredVoice) {
           utterance.voice = preferredVoice;
         }
 
-        let finished = false;
-        const finish = () => {
-          if (!finished) {
-            finished = true;
-            if (activeUtterance === utterance) activeUtterance = null;
-            if (myToken === speechSeqToken && onEnd) onEnd();
+        let itemDone = false;
+        const advance = () => {
+          if (itemDone) return;
+          itemDone = true;
+          if (activeUtterance === utterance) activeUtterance = null;
+          if (myToken !== speechSeqToken) return;
+          if (idx + 1 < queue.length) {
+            speakNext(idx + 1);
+          } else {
+            finishAll();
           }
         };
 
-        utterance.onend = finish;
-        utterance.onerror = finish;
+        utterance.onend = advance;
+        utterance.onerror = advance;
 
         window.speechSynthesis.speak(utterance);
-        if (onStart) onStart();
+        if (idx === 0 && onStart) onStart();
 
+        if (webSpeechTimeout) clearTimeout(webSpeechTimeout);
         webSpeechTimeout = setTimeout(() => {
           if (activeUtterance === utterance) {
-            finish();
+            advance();
           }
-        }, Math.max(3000, Math.min(8000, text.length * 110)));
+        }, Math.max(3000, Math.min(8000, item.text.length * 110)));
       } catch {
-        if (myToken === speechSeqToken && onEnd) onEnd();
+        finishAll();
       }
+    };
+
+    // Brief 40ms gap after cancel() avoids synchronous Chromium/WebKit audio buffer glitches
+    webSpeechTimeout = setTimeout(() => {
+      speakNext(0);
     }, 40);
   } catch {
     if (myToken === speechSeqToken && onEnd) onEnd();
@@ -1331,8 +1379,14 @@ async function playGoogleNaturalStream(text, lang, myToken, onEnd, rate = 1.0, o
     throw new Error('AUDIO_UNAVAILABLE');
   }
 
-  const tl = getGoogleTtsLangCode(lang);
-  const chunks = chunkTextForTTS(text, 180);
+  const bilingualSegs = buildBilingualFallbackChunks(text, lang);
+  const chunks = [];
+  for (const seg of bilingualSegs) {
+    const tl = getGoogleTtsLangCode(seg.lang);
+    for (const piece of chunkTextForTTS(seg.text, 180)) {
+      chunks.push({ text: piece, tl });
+    }
+  }
   if (chunks.length === 0) {
     if (onEnd) onEnd();
     return;
@@ -1354,7 +1408,7 @@ async function playGoogleNaturalStream(text, lang, myToken, onEnd, rate = 1.0, o
 
     const playChunk = (idx) => {
       if (myToken !== speechSeqToken) return;
-      const chunkUrl = buildGoogleTtsUrl(chunks[idx], tl);
+      const chunkUrl = buildGoogleTtsUrl(chunks[idx].text, chunks[idx].tl);
 
       player.onended = null;
       player.onerror = null;
@@ -1386,7 +1440,7 @@ async function playGoogleNaturalStream(text, lang, myToken, onEnd, rate = 1.0, o
           const preloader = new Audio();
           preloader.preload = 'auto';
           preloader.referrerPolicy = 'no-referrer';
-          preloader.src = buildGoogleTtsUrl(chunks[idx + 1], tl);
+          preloader.src = buildGoogleTtsUrl(chunks[idx + 1].text, chunks[idx + 1].tl);
           try {
             preloader.load();
           } catch {
@@ -1559,6 +1613,9 @@ async function speakWithGeminiOrFallback(
     typeof navigator === 'undefined' || navigator.onLine !== false;
   const notFileProtocol =
     typeof window === 'undefined' || !window.location || window.location.protocol !== 'file:';
+  const fallbackLang = lang.toLowerCase().startsWith('en') && isPureTurkishText(clean)
+    ? 'tr-TR'
+    : lang;
 
   const sequentialAssets = await resolveSequentialAssets(clean, lang);
   if (sequentialAssets && sequentialAssets.length > 0) {
@@ -1568,11 +1625,11 @@ async function speakWithGeminiOrFallback(
       onEnd,
       () => {
         if (canTryNetwork && notFileProtocol) {
-          playGoogleNaturalStream(clean, lang, myToken, onEnd, blobRate, onStart).catch(() => {
-            playWebSpeech(clean, lang, myToken, onEnd, webRate, onStart);
+          playGoogleNaturalStream(clean, fallbackLang, myToken, onEnd, blobRate, onStart).catch(() => {
+            playWebSpeech(clean, fallbackLang, myToken, onEnd, webRate, onStart);
           });
         } else {
-          playWebSpeech(clean, lang, myToken, onEnd, webRate, onStart);
+          playWebSpeech(clean, fallbackLang, myToken, onEnd, webRate, onStart);
         }
       },
       onStart,
@@ -1584,13 +1641,13 @@ async function speakWithGeminiOrFallback(
   if (localKey && KNOWN_EN_WORDS.has(localKey)) {
     playLocalAudioFile(`/audio/${localFolder}/${localKey}`, myToken, onEnd, () => {
       if (canTryNetwork && notFileProtocol) {
-        playGoogleNaturalStream(clean, lang, myToken, onEnd, blobRate, onStart).catch(() => {
+        playGoogleNaturalStream(clean, fallbackLang, myToken, onEnd, blobRate, onStart).catch(() => {
           if (myToken === speechSeqToken) {
-            playWebSpeech(clean, lang, myToken, onEnd, webRate, onStart);
+            playWebSpeech(clean, fallbackLang, myToken, onEnd, webRate, onStart);
           }
         });
       } else {
-        playWebSpeech(clean, lang, myToken, onEnd, webRate, onStart);
+        playWebSpeech(clean, fallbackLang, myToken, onEnd, webRate, onStart);
       }
     }, onStart, blobRate);
     return;
@@ -1610,14 +1667,14 @@ async function speakWithGeminiOrFallback(
 
   if (canTryNetwork && notFileProtocol) {
     try {
-      await playGoogleNaturalStream(clean, lang, myToken, onEnd, blobRate, onStart);
+      await playGoogleNaturalStream(clean, fallbackLang, myToken, onEnd, blobRate, onStart);
       return;
     } catch {
       if (myToken !== speechSeqToken) return;
     }
   }
 
-  playWebSpeech(clean, lang, myToken, onEnd, webRate, onStart);
+  playWebSpeech(clean, fallbackLang, myToken, onEnd, webRate, onStart);
 }
 
 let hoverSpeechTimer = null;

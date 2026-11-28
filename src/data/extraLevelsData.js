@@ -101,17 +101,17 @@ export const EXTRA_LEVELS = [
         ['b', 'This is my shoe!', '👟', false],
         ['c', 'I am hungry!', '🍕', false],
       ]),
-      makeQ('l2-q8', '🍎', '🔄 Tekrar: How do you say "Elmaları severim"?', '🔄 Tekrar (Bölüm 1): "Elmaları severim" hangisidir?', [
+      makeQ('l2-q8', '🍎', '🔄 Review: How do you say "Elmaları severim"?', '🔄 Tekrar (Bölüm 1): "Elmaları severim" hangisidir?', [
         ['a', 'I like apples!', '🍎', true],
         ['b', 'I don’t like apples!', '🤢', false],
         ['c', 'That is your apple!', '👉', false],
       ], true),
-      makeQ('l2-q9', '🥦', '🔄 Tekrar: How do you say "Brokoliyi sevmem"?', '🔄 Tekrar (Bölüm 1): "Brokoliyi sevmem" hangisidir?', [
+      makeQ('l2-q9', '🥦', '🔄 Review: How do you say "Brokoliyi sevmem"?', '🔄 Tekrar (Bölüm 1): "Brokoliyi sevmem" hangisidir?', [
         ['a', 'I don’t like broccoli!', '🥦', true],
         ['b', 'I like broccoli!', '😋', false],
         ['c', 'I have got broccoli!', '🚲', false],
       ], true),
-      makeQ('l2-q10', '💧', '🔄 Tekrar: How do you politely ask for water?', '🔄 Tekrar (Bölüm 1): Kibarca nasıl su istersin?', [
+      makeQ('l2-q10', '💧', '🔄 Review: How do you politely ask for water?', '🔄 Tekrar (Bölüm 1): Kibarca nasıl su istersin?', [
         ['a', 'Can I have water, please?', '💧', true],
         ['b', 'I am hungry!', '🍕', false],
         ['c', 'This is my bike!', '🚲', false],
@@ -187,17 +187,17 @@ export const EXTRA_LEVELS = [
         ['b', 'Play quiet!', '🤫', false],
         ['c', 'This is broccoli!', '🥦', false],
       ]),
-      makeQ('l4-q8', '🐆', '🔄 Tekrar: How does a cheetah run?', '🔄 Tekrar (Bölüm 3): Çita nasıl koşar? (Hızlı)', [
+      makeQ('l4-q8', '🐆', '🔄 Review: How does a cheetah run?', '🔄 Tekrar (Bölüm 3): Çita nasıl koşar? (Hızlı)', [
         ['a', 'Fast!', '⚡', true],
         ['b', 'Slow!', '🐢', false],
         ['c', 'My turn!', '🎲', false],
       ], true),
-      makeQ('l4-q9', '🕊️', '🔄 Tekrar: Complete "I ___ fly like a bird!"', '🔄 Tekrar (Bölüm 3): "Kuş gibi uçamam!" hangisidir?', [
+      makeQ('l4-q9', '🕊️', '🔄 Review: Complete "I ___ fly like a bird!"', '🔄 Tekrar (Bölüm 3): "Kuş gibi uçamam!" hangisidir?', [
         ['a', 'I can’t fly!', '🕊️', true],
         ['b', 'I can fly!', '✈️', false],
         ['c', 'Let’s play!', '🎮', false],
       ], true),
-      makeQ('l4-q10', '🚲', '🔄 Tekrar: Point to your bike in front of you:', '🔄 Tekrar (Bölüm 2): Yakınındaki bisikletini nasıl gösterirsin?', [
+      makeQ('l4-q10', '🚲', '🔄 Review: Point to your bike in front of you:', '🔄 Tekrar (Bölüm 2): Yakınındaki bisikletini nasıl gösterirsin?', [
         ['a', 'This is my bike!', '🚲', true],
         ['b', 'That is your moon!', '🌙', false],
         ['c', 'Wait for me!', '⏳', false],
@@ -273,17 +273,17 @@ export const EXTRA_LEVELS = [
         ['b', 'Freeze!', '❄️', false],
         ['c', 'Let’s play!', '🎮', false],
       ]),
-      makeQ('l6-q8', '🦘', '🔄 Tekrar: "I am jumping!" means:', '🔄 Tekrar (Bölüm 5): "I am jumping!" ne demektir?', [
+      makeQ('l6-q8', '🦘', '🔄 Review: "I am jumping!" means:', '🔄 Tekrar (Bölüm 5): "I am jumping!" ne demektir?', [
         ['a', 'Zıplıyorum!', '🦘', true],
         ['b', 'Uyuyorum!', '😴', false],
         ['c', 'Açım!', '🍕', false],
       ], true),
-      makeQ('l6-q9', '🤝', '🔄 Tekrar: Match ends! How do you say "İyi oyundu!"?', '🔄 Tekrar (Bölüm 4): Oyun bitince "İyi oyundu!" hangisi?', [
+      makeQ('l6-q9', '🤝', '🔄 Review: Match ends! How do you say "İyi oyundu!"?', '🔄 Tekrar (Bölüm 4): Oyun bitince "İyi oyundu!" hangisi?', [
         ['a', 'Good game!', '🤝', true],
         ['b', 'There is a ball!', '⚽', false],
         ['c', 'I don’t like it!', '🤢', false],
       ], true),
-      makeQ('l6-q10', '🍎', '🔄 Tekrar: How do you say "Elmaları severim"?', '🔄 Tekrar (Bölüm 1): "Elmaları severim" hangisi?', [
+      makeQ('l6-q10', '🍎', '🔄 Review: How do you say "Elmaları severim"?', '🔄 Tekrar (Bölüm 1): "Elmaları severim" hangisi?', [
         ['a', 'I like apples!', '🍎', true],
         ['b', 'How many apples?', '🔢', false],
         ['c', 'I can’t fly!', '🕊️', false],
@@ -359,17 +359,17 @@ export const EXTRA_LEVELS = [
         ['b', 'At four o’clock!', '⏰', false],
         ['c', 'Under the bed!', '🛏️', false],
       ]),
-      makeQ('l10-q8', '🪥', '🔄 Tekrar: "Brush my teeth" means:', '🔄 Tekrar (Bölüm 9): "Brush my teeth" ne demektir?', [
+      makeQ('l10-q8', '🪥', '🔄 Review: "Brush my teeth" means:', '🔄 Tekrar (Bölüm 9): "Brush my teeth" ne demektir?', [
         ['a', 'Dişlerimi fırçalarım!', '🪥', true],
         ['b', 'Mutfağa giderim!', '🍳', false],
         ['c', 'Yüzerim!', '🏊', false],
       ], true),
-      makeQ('l10-q9', '⛵', '🔄 Tekrar: Why does a toy duck float?', '🔄 Tekrar (Bölüm 8): Oyuncak ördek neden suda yüzer?', [
+      makeQ('l10-q9', '⛵', '🔄 Review: Why does a toy duck float?', '🔄 Tekrar (Bölüm 8): Oyuncak ördek neden suda yüzer?', [
         ['a', 'Because it is light!', '⛵', true],
         ['b', 'Because it is heavy!', '🪨', false],
         ['c', 'Whose duck is it?', '🔑', false],
       ], true),
-      makeQ('l10-q10', '📦', '🔄 Tekrar: "In the box" means:', '🔄 Tekrar (Bölüm 7): "In the box" ne demektir?', [
+      makeQ('l10-q10', '📦', '🔄 Review: "In the box" means:', '🔄 Tekrar (Bölüm 7): "In the box" ne demektir?', [
         ['a', 'Kutunun içinde!', '📦', true],
         ['b', 'Kutunun altında!', '⬇️', false],
         ['c', 'Saat sekizde!', '🕗', false],
@@ -445,17 +445,17 @@ export const EXTRA_LEVELS = [
         ['b', 'The smallest apple!', '🍎', false],
         ['c', 'I don’t like it!', '🤢', false],
       ]),
-      makeQ('l12-q8', '🦁', '🔄 Tekrar: Compare a lion and a cat: A lion is...', '🔄 Tekrar (Bölüm 11): "Aslan kediden daha güçlüdür" hangisi?', [
+      makeQ('l12-q8', '🦁', '🔄 Review: Compare a lion and a cat: A lion is...', '🔄 Tekrar (Bölüm 11): "Aslan kediden daha güçlüdür" hangisi?', [
         ['a', 'Stronger than a cat!', '💪', true],
         ['b', 'Smaller than a mouse!', '🐭', false],
         ['c', 'Whose cat is it?', '🔑', false],
       ], true),
-      makeQ('l12-q9', '📍', '🔄 Tekrar: You lost your key. Ask "Anahtarım nerede?":', '🔄 Tekrar (Bölüm 10): "Anahtarım nerede?" nasıl sorulur?', [
+      makeQ('l12-q9', '📍', '🔄 Review: You lost your key. Ask "Anahtarım nerede?":', '🔄 Tekrar (Bölüm 10): "Anahtarım nerede?" nasıl sorulur?', [
         ['a', 'Where is my key?', '🔑', true],
         ['b', 'Who is my key?', '🦸', false],
         ['c', 'The fastest key!', '🐆', false],
       ], true),
-      makeQ('l12-q10', '🧱', '🔄 Tekrar: "There are five bricks!" means:', '🔄 Tekrar (Bölüm 6): "There are five bricks!" ne demektir?', [
+      makeQ('l12-q10', '🧱', '🔄 Review: "There are five bricks!" means:', '🔄 Tekrar (Bölüm 6): "There are five bricks!" ne demektir?', [
         ['a', 'Beş tane tuğla var!', '🧱', true],
         ['b', 'Bir tane tuğla var!', '1️⃣', false],
         ['c', 'Tuğlalar ağır!', '🪨', false],
@@ -531,17 +531,17 @@ export const EXTRA_LEVELS = [
         ['b', 'Yesterday, I ate the park!', '🍕', false],
         ['c', 'Yesterday, I under the park!', '⬇️', false],
       ]),
-      makeQ('l13-q8', '🐳', '🔄 Tekrar: "The blue whale is the biggest!" means:', '🔄 Tekrar (Bölüm 12): Bu cümle ne demektir?', [
+      makeQ('l13-q8', '🐳', '🔄 Review: "The blue whale is the biggest!" means:', '🔄 Tekrar (Bölüm 12): Bu cümle ne demektir?', [
         ['a', 'Mavi balina en büyüğüdür!', '🐳', true],
         ['b', 'Mavi balina en küçüğüdür!', '🐜', false],
         ['c', 'Dün balina yedim!', '🍕', false],
       ], true),
-      makeQ('l13-q9', '🐆', '🔄 Tekrar: "A cheetah is faster than a turtle!" means:', '🔄 Tekrar (Bölüm 11): Bu cümle ne demektir?', [
+      makeQ('l13-q9', '🐆', '🔄 Review: "A cheetah is faster than a turtle!" means:', '🔄 Tekrar (Bölüm 11): Bu cümle ne demektir?', [
         ['a', 'Çita kaplumbağadan daha hızlıdır!', '🐆', true],
         ['b', 'Kaplumbağa en hızlısıdır!', '🐢', false],
         ['c', 'Çita suyun altındadır!', '💧', false],
       ], true),
-      makeQ('l13-q10', '🙏', '🔄 Tekrar: How do you politely ask for milk?', '🔄 Tekrar (Bölüm 1): Kibarca nasıl süt istersin?', [
+      makeQ('l13-q10', '🙏', '🔄 Review: How do you politely ask for milk?', '🔄 Tekrar (Bölüm 1): Kibarca nasıl süt istersin?', [
         ['a', 'Can I have milk, please?', '🥛', true],
         ['b', 'I went milk!', '🚌', false],
         ['c', 'I saw broccoli!', '🥦', false],
@@ -617,17 +617,17 @@ export const EXTRA_LEVELS = [
         ['b', 'under', '⬇️', false],
         ['c', 'than', '⚖️', false],
       ]),
-      makeQ('l14-q8', '🍕', '🔄 Tekrar: Yesterday I ___ hot pizza! (Yedim)', '🔄 Tekrar (Bölüm 13): "Dün sıcak pizza yedim" hangisidir?', [
+      makeQ('l14-q8', '🍕', '🔄 Review: Yesterday I ___ hot pizza! (Yedim)', '🔄 Tekrar (Bölüm 13): "Dün sıcak pizza yedim" hangisidir?', [
         ['a', 'ate', '🍕', true],
         ['b', 'will', '🚀', false],
         ['c', 'am', '🙋', false],
       ], true),
-      makeQ('l14-q9', '🚌', '🔄 Tekrar: Yesterday I ___ to school! (Gittim)', '🔄 Tekrar (Bölüm 13): "Dün okula gittim" nasıl tamamlanır?', [
+      makeQ('l14-q9', '🚌', '🔄 Review: Yesterday I ___ to school! (Gittim)', '🔄 Tekrar (Bölüm 13): "Dün okula gittim" nasıl tamamlanır?', [
         ['a', 'went', '🚌', true],
         ['b', 'going', '🏃', false],
         ['c', 'tomorrow', '🌅', false],
       ], true),
-      makeQ('l14-q10', '👑', '🔄 Tekrar: "The giraffe is the tallest!" means:', '🔄 Tekrar (Bölüm 12): Bu cümle ne demektir?', [
+      makeQ('l14-q10', '👑', '🔄 Review: "The giraffe is the tallest!" means:', '🔄 Tekrar (Bölüm 12): Bu cümle ne demektir?', [
         ['a', 'Zürafa en uzunudur!', '🦒', true],
         ['b', 'Zürafa en küçüğüdür!', '🐜', false],
         ['c', 'Zürafa yüzer!', '⛵', false],
@@ -703,17 +703,17 @@ export const EXTRA_LEVELS = [
         ['b', 'Silent boring news', '📰', false],
         ['c', 'Traffic camera video', '🚦', false],
       ]),
-      makeQ('l15-q8', '👩‍🚀', '🔄 Tekrar: "I want to be an astronaut!" means:', '🔄 Tekrar (Bölüm 14): Bu cümle ne demektir?', [
+      makeQ('l15-q8', '👩‍🚀', '🔄 Review: "I want to be an astronaut!" means:', '🔄 Tekrar (Bölüm 14): Bu cümle ne demektir?', [
         ['a', 'Astronot olmak istiyorum!', '👩‍🚀', true],
         ['b', 'Dün uzaya gittim!', '⏳', false],
         ['c', 'Spagetti severim!', '🍝', false],
       ], true),
-      makeQ('l15-q9', '👀', '🔄 Tekrar: Yesterday I ___ a lion! (Gördüm)', '🔄 Tekrar (Bölüm 13): "Dün bir aslan gördüm" hangisi?', [
+      makeQ('l15-q9', '👀', '🔄 Review: Yesterday I ___ a lion! (Gördüm)', '🔄 Tekrar (Bölüm 13): "Dün bir aslan gördüm" hangisi?', [
         ['a', 'saw', '🦁', true],
         ['b', 'ate', '🍕', false],
         ['c', 'tomorrow', '🌅', false],
       ], true),
-      makeQ('l15-q10', '😋', '🔄 Tekrar: Say "Spagetti severim!":', '🔄 Tekrar (Bölüm 1): "Spagetti severim!" hangisidir?', [
+      makeQ('l15-q10', '😋', '🔄 Review: Say "Spagetti severim!":', '🔄 Tekrar (Bölüm 1): "Spagetti severim!" hangisidir?', [
         ['a', 'I like spaghetti!', '🍝', true],
         ['b', 'I don’t like spaghetti!', '🤢', false],
         ['c', 'Under the table!', '🪑', false],
@@ -789,12 +789,12 @@ export const EXTRA_LEVELS = [
         ['b', 'A sleepy cat', '🐱', false],
         ['c', 'A broken pencil', '✏️', false],
       ]),
-      makeQ('l16-q8', '🍝', '🔄 Tekrar: What is Deniz’s favorite food?', '🔄 Tekrar (Bölüm 15): Deniz’in en sevdiği yemek nedir?', [
+      makeQ('l16-q8', '🍝', '🔄 Review: What is Deniz’s favorite food?', '🔄 Tekrar (Bölüm 15): Deniz’in en sevdiği yemek nedir?', [
         ['a', 'Spaghetti Bolognese!', '🍝', true],
         ['b', 'Cold broccoli soup', '🥦', false],
         ['c', 'Dry bread', '🍞', false],
       ], true),
-      makeQ('l16-q9', '📅', '🔄 Tekrar: "Tomorrow, I will swim!" means:', '🔄 Tekrar (Bölüm 14): Bu cümle ne demektir?', [
+      makeQ('l16-q9', '📅', '🔄 Review: "Tomorrow, I will swim!" means:', '🔄 Tekrar (Bölüm 14): Bu cümle ne demektir?', [
         ['a', 'Yarın yüzeceğim!', '🏊', true],
         ['b', 'Dün yüzdüm!', '⏳', false],
         ['c', 'Yüzemem!', '❌', false],

@@ -203,9 +203,9 @@ test('reviewTracker: customWords merge, addWordToReview, getDueReviewCount, and 
   }
 });
 
-test('ArcadeHub exposes all 6 previously hidden games and sw.js caches jpg artwork', () => {
+test('ArcadeHub exposes core games and sw.js caches jpg artwork', () => {
   const arcade = fs.readFileSync('src/components/ArcadeHub.jsx', 'utf8');
-  for (const id of ['phonics', 'sound_pairs', 'quick_speak', 'silly_sentences', 'questions', 'arena']) {
+  for (const id of ['phonics', 'sound_pairs', 'quick_speak', 'silly_sentences', 'questions']) {
     assert.ok(arcade.includes(`'${id}'`), `ArcadeHub must expose ${id}`);
   }
 

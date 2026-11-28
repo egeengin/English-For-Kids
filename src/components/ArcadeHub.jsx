@@ -51,7 +51,6 @@ const READ_SPELL_GAMES = [
 const EXPLORE_GAMES = [
   { id: 'differences', emoji: '🔍', title: 'Spot 7 Differences', desc: 'Find 7 real changes in pictures', color: 'border-emerald-300 hover:border-emerald-500 bg-emerald-50/70' },
   { id: 'memory', emoji: '🃏', title: 'Sound Memory', desc: 'Flip & match English sound pairs', color: 'border-indigo-300 hover:border-indigo-500 bg-indigo-50/70' },
-  { id: 'arena', emoji: '🎯', title: '16-Level Word Arena', desc: 'Master all 16 core vocabulary levels', color: 'border-orange-300 hover:border-orange-500 bg-orange-50/70' },
   { id: 'collection', emoji: '🏆', title: 'Hero Cards & Lego', desc: 'Spend Lego bricks & evolve hero badges', color: 'border-amber-300 hover:border-amber-500 bg-amber-50/70' },
   { id: 'discovery', emoji: '🧭', title: '10-Stage Level Check', desc: 'Test your English across 10 stages', color: 'border-sky-300 hover:border-sky-500 bg-sky-50/70' },
 ];
@@ -286,14 +285,14 @@ export default function ArcadeHub({
         </section>
       )}
 
-      {/* Shelf 4: Explore & Arena */}
+      {/* Shelf 4: Explore & Rewards */}
       {(activeCategory === 'all' || activeCategory === 'explore') && (
         <section className="space-y-2.5 pb-2">
           <h2 className="font-display font-black text-base sm:text-lg text-slate-900 flex items-center gap-2 px-1">
             <Compass className="w-4 h-4 text-sky-600" />
-            <span>Explore &amp; Arena</span>
+            <span>Explore &amp; Rewards</span>
           </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             {EXPLORE_GAMES.map((game) => (
               <ArcadeCard
                 key={game.id}

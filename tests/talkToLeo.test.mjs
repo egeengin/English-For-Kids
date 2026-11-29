@@ -209,6 +209,11 @@ test('geminiLive.js: builds valid BidiGenerateContentSetup and encodes/decodes P
   const prompt = buildLeoLiveSystemPrompt({ childName: 'Deniz', childAge: 7, personalContext: 'Loves Lego rockets' });
   assert.ok(prompt.includes('Deniz'));
   assert.ok(prompt.includes('Loves Lego rockets'));
+  assert.ok(prompt.includes('ENGLISH ONLY'), 'Must enforce strict English-only output');
+  assert.ok(prompt.includes('NEVER speak Turkish, German'), 'Must forbid switching to Turkish or German');
+  assert.ok(prompt.includes('AVOID YES/NO QUESTIONS'), 'Must avoid Yes/No questions');
+  assert.ok(prompt.includes('Pick one!'), 'Must re-ask with simple clues when child says Yes to everything');
+  assert.ok(prompt.includes('Can you say yellow?'), 'Must warmly repeat the correct English answer on wrong answers');
 
   const setupMsg = buildLiveSetupMessage({ childName: 'Deniz', voiceName: 'Puck' });
   assert.equal(setupMsg.setup.model, 'models/gemini-3.8-live');

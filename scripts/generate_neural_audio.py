@@ -226,16 +226,39 @@ def compute_rms(samples):
     return math.sqrt(total / len(samples))
 
 
+def normalize_deniz_for_child_voice(seg):
+    """Render 'Deniz' / 'Deniziz' in the same en-US-AnaNeural child voice with natural phonetic spelling."""
+    text = sanitize_segment_text(seg.get("text", ""))
+    if not text or not has_alnum(text):
+        return None
+    if seg.get("kind") == "proper_noun":
+        m = re.match(r"^(Deniziz|Deniz)([!?.,:;]*)$", text, flags=re.IGNORECASE)
+        if m:
+            base = "Den-izz-iz" if m.group(1).lower() == "deniziz" else "Den-izz"
+            return {"lang": "en", "text": f"{base}{m.group(2)}", "kind": "phrase"}
+    return {
+        "lang": seg.get("lang", "en"),
+        "text": text,
+        "kind": seg.get("kind", "phrase"),
+    }
+
+
 async def synthesize_segments_to_m4a(segments, m4a_path, wav_out_path=None, voice_style=None):
     clean_segs = []
     for seg in segments or []:
-        t = sanitize_segment_text(seg.get("text", ""))
-        if t and has_alnum(t):
-            clean_segs.append({
-                "lang": seg.get("lang", "en"),
-                "text": t,
-                "kind": seg.get("kind", "phrase"),
-            })
+        norm = normalize_deniz_for_child_voice(seg)
+        if not norm:
+            continue
+        if (
+            clean_segs
+            and clean_segs[-1]["lang"] == "en"
+            and norm["lang"] == "en"
+            and not voice_style
+        ):
+            sep = "" if norm["text"][0] in "!?.,:;" else " "
+            clean_segs[-1]["text"] = f"{clean_segs[-1]['text']}{sep}{norm['text']}".strip()
+        else:
+            clean_segs.append(norm)
 
     if not clean_segs:
         raise ValueError("No speakable segments")

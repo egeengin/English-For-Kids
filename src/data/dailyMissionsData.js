@@ -1951,17 +1951,17 @@ const BASE_EXPEDITION_DAYS = [
         ['b', 'Quiet!', '🤫', false],
         ['c', 'Slow!', '🐢', false],
       ]),
-      makeDayQ('d2-q8', '🍎', '🔄 Review: How do you say "Elmaları severim"?', '🔄 Tekrar (Bölüm 1): "Elmaları severim" nasıl söylenir?', [
+      makeDayQ('d2-q8', '🍎', 'How do you say "Elmaları severim"?', '🔄 Tekrar (Bölüm 1): "Elmaları severim" nasıl söylenir?', [
         ['a', 'I like apples!', '🍎', true],
         ['b', 'I don’t like apples!', '🤢', false],
         ['c', 'I can’t apples!', '❌', false],
       ], true),
-      makeDayQ('d2-q9', '🚲', '🔄 Review: How do you say "Benim kırmızı bisikletim var"?', '🔄 Tekrar (Bölüm 2): "Benim kırmızı bisikletim var" hangisi?', [
+      makeDayQ('d2-q9', '🚲', 'How do you say "Benim kırmızı bisikletim var"?', '🔄 Tekrar (Bölüm 2): "Benim kırmızı bisikletim var" hangisi?', [
         ['a', 'I have got a red bike!', '🚲', true],
         ['b', 'I don’t like bike!', '🤢', false],
         ['c', 'That is your bike.', '👉', false],
       ], true),
-      makeDayQ('d2-q10', '💧', '🔄 Review: How do you politely ask for water?', '🔄 Tekrar (Bölüm 1): Kibarca nasıl su istersin?', [
+      makeDayQ('d2-q10', '💧', 'How do you politely ask for water?', '🔄 Tekrar (Bölüm 1): Kibarca nasıl su istersin?', [
         ['a', 'Can I have water, please?', '💧', true],
         ['b', 'I am hungry!', '🍕', false],
         ['c', 'Play loud!', '🔊', false],
@@ -2047,17 +2047,17 @@ const BASE_EXPEDITION_DAYS = [
         ['b', 'I am hungry!', '🍕', false],
         ['c', 'That is your bike.', '🚲', false],
       ]),
-      makeDayQ('d3-q8', '🕊️', '🔄 Review: Complete "I ___ fly like a bird!"', '🔄 Tekrar (Bölüm 3): "Kuş gibi uçamam!" hangisi?', [
+      makeDayQ('d3-q8', '🕊️', 'Complete "I ___ fly like a bird!"', '🔄 Tekrar (Bölüm 3): "Kuş gibi uçamam!" hangisi?', [
         ['a', 'I can’t fly!', '🕊️', true],
         ['b', 'I can fly!', '✈️', false],
         ['c', 'I am jumping!', '🦘', false],
       ], true),
-      makeDayQ('d3-q9', '🤝', '🔄 Review: Invite your friend to play together:', '🔄 Tekrar (Bölüm 4): Arkadaşını "Haydi oynayalım!" diye nasıl çağırırsın?', [
+      makeDayQ('d3-q9', '🤝', 'Invite your friend to play together:', '🔄 Tekrar (Bölüm 4): Arkadaşını "Haydi oynayalım!" diye nasıl çağırırsın?', [
         ['a', 'Let’s play!', '🤝', true],
         ['b', 'Freeze!', '❄️', false],
         ['c', 'I don’t like it.', '🤢', false],
       ], true),
-      makeDayQ('d3-q10', '🥦', '🔄 Review: You do NOT like broccoli:', '🔄 Tekrar (Bölüm 1): "Brokoliyi sevmem" nasıl söylenir?', [
+      makeDayQ('d3-q10', '🥦', 'You do NOT like broccoli:', '🔄 Tekrar (Bölüm 1): "Brokoliyi sevmem" nasıl söylenir?', [
         ['a', 'I don’t like broccoli!', '🥦', true],
         ['b', 'I like broccoli!', '😋', false],
         ['c', 'Touch your nose!', '👃', false],
@@ -2143,17 +2143,17 @@ const BASE_EXPEDITION_DAYS = [
         ['b', 'It will sink!', '🪨', false],
         ['c', 'It will freeze!', '❄️', false],
       ]),
-      makeDayQ('d4-q8', '📦', '🔄 Review: The toy is ___ the box. (Altında)', '🔄 Tekrar (Bölüm 7): Oyuncak kutunun ALTINDA hangisidir?', [
+      makeDayQ('d4-q8', '📦', 'The toy is ___ the box. (Altında)', '🔄 Tekrar (Bölüm 7): Oyuncak kutunun ALTINDA hangisidir?', [
         ['a', 'Under the box!', '⬇️', true],
         ['b', 'On the box!', '⬆️', false],
         ['c', 'Heavy box!', '🪨', false],
       ], true),
-      makeDayQ('d4-q9', '⭐', '🔄 Review: "How many stars?" means:', '🔄 Tekrar (Bölüm 6): "How many stars?" ne sorar?', [
+      makeDayQ('d4-q9', '⭐', '"How many stars?" means:', '🔄 Tekrar (Bölüm 6): "How many stars?" ne sorar?', [
         ['a', 'Kaç tane yıldız var?', '🔢', true],
         ['b', 'Yıldız ağır mı?', '🪨', false],
         ['c', 'Burnuna dokun!', '👃', false],
       ], true),
-      makeDayQ('d4-q10', '🤸', '🔄 Review: "I am jumping!" means:', '🔄 Tekrar (Bölüm 5): "I am jumping!" ne demektir?', [
+      makeDayQ('d4-q10', '🤸', '"I am jumping!" means:', '🔄 Tekrar (Bölüm 5): "I am jumping!" ne demektir?', [
         ['a', 'Zıplıyorum!', '🦘', true],
         ['b', 'Yüzüyorum!', '🏊', false],
         ['c', 'Açım!', '🍕', false],
@@ -2239,17 +2239,17 @@ const BASE_EXPEDITION_DAYS = [
         ['b', 'What are you doing?', '🏃', false],
         ['c', 'Can I have water?', '💧', false],
       ]),
-      makeDayQ('d5-q8', '🧱', '🔄 Review: There ___ 5 yellow bricks in the box.', '🔄 Tekrar (Bölüm 6): Birden çok taş için hangisi?', [
+      makeDayQ('d5-q8', '🧱', 'There ___ 5 yellow bricks in the box.', '🔄 Tekrar (Bölüm 6): Birden çok taş için hangisi?', [
         ['a', 'There are 5 bricks!', '🧱', true],
         ['b', 'There is 5 bricks!', '❌', false],
         ['c', 'I can’t bricks!', '🙈', false],
       ], true),
-      makeDayQ('d5-q9', '👏', '🔄 Review: "Clap your hands!" means:', '🔄 Tekrar (Bölüm 5): "Clap your hands!" ne demektir?', [
+      makeDayQ('d5-q9', '👏', '"Clap your hands!" means:', '🔄 Tekrar (Bölüm 5): "Clap your hands!" ne demektir?', [
         ['a', 'Ellerini çırp!', '👏', true],
         ['b', 'Burnuna dokun!', '👃', false],
         ['c', 'Hızlı koş!', '⚡', false],
       ], true),
-      makeDayQ('d5-q10', '⌛', '🔄 Review: Your friends are running ahead. You say:', '🔄 Tekrar (Bölüm 4): "Beni bekle!" nasıl söylersin?', [
+      makeDayQ('d5-q10', '⌛', 'Your friends are running ahead. You say:', '🔄 Tekrar (Bölüm 4): "Beni bekle!" nasıl söylersin?', [
         ['a', 'Wait for me!', '🏃', true],
         ['b', 'Under the chair!', '🪑', false],
         ['c', 'I am hungry!', '🍕', false],
@@ -2335,17 +2335,17 @@ const BASE_EXPEDITION_DAYS = [
         ['b', 'Freeze!', '❄️', false],
         ['c', 'Good game!', '🎮', false],
       ]),
-      makeDayQ('d6-q8', '⛵', '🔄 Review: Why does a toy boat float?', '🔄 Tekrar (Bölüm 8): Oyuncak tekne neden yüzer?', [
+      makeDayQ('d6-q8', '⛵', 'Why does a toy boat float?', '🔄 Tekrar (Bölüm 8): Oyuncak tekne neden yüzer?', [
         ['a', 'Because it is light!', '⛵', true],
         ['b', 'Because it is heavy!', '🪨', false],
         ['c', 'In the kitchen!', '🍳', false],
       ], true),
-      makeDayQ('d6-q9', '🪑', '🔄 Review: "Under the bed" means:', '🔄 Tekrar (Bölüm 7): "Under the bed" ne demektir?', [
+      makeDayQ('d6-q9', '🪑', '"Under the bed" means:', '🔄 Tekrar (Bölüm 7): "Under the bed" ne demektir?', [
         ['a', 'Yatağın altında!', '⬇️', true],
         ['b', 'Yatağın üstünde!', '⬆️', false],
         ['c', 'Saat sekizde!', '🕗', false],
       ], true),
-      makeDayQ('d6-q10', '🏊', '🔄 Review: "I can swim!" means:', '🔄 Tekrar (Bölüm 3): "I can swim!" ne demektir?', [
+      makeDayQ('d6-q10', '🏊', '"I can swim!" means:', '🔄 Tekrar (Bölüm 3): "I can swim!" ne demektir?', [
         ['a', 'Yüzebilirim!', '🏊', true],
         ['b', 'Yüzemem!', '❌', false],
         ['c', 'Açım!', '🍕', false],
@@ -2431,17 +2431,17 @@ const BASE_EXPEDITION_DAYS = [
         ['b', 'Kitchen!', '🍳', false],
         ['c', 'Float!', '⛵', false],
       ]),
-      makeDayQ('d7-q8', '❓', '🔄 Review: "Who is at the door?" asks:', '🔄 Tekrar (Bölüm 10): "Who is at the door?" ne sorar?', [
+      makeDayQ('d7-q8', '❓', '"Who is at the door?" asks:', '🔄 Tekrar (Bölüm 10): "Who is at the door?" ne sorar?', [
         ['a', 'Kapıda KİM var?', '🚪', true],
         ['b', 'Kapı NEREDE?', '🗺️', false],
         ['c', 'Saat KAÇ?', '⏰', false],
       ], true),
-      makeDayQ('d7-q9', '🪥', '🔄 Review: "Brush my teeth" means:', '🔄 Tekrar (Bölüm 9): "Brush my teeth" ne demektir?', [
+      makeDayQ('d7-q9', '🪥', '"Brush my teeth" means:', '🔄 Tekrar (Bölüm 9): "Brush my teeth" ne demektir?', [
         ['a', 'Dişlerimi fırçalarım!', '🪥', true],
         ['b', 'Mutfağa giderim!', '🍳', false],
         ['c', 'Piyano çalarım!', '🎹', false],
       ], true),
-      makeDayQ('d7-q10', '🍎', '🔄 Review: "Can I have an apple, please?" means:', '🔄 Tekrar (Bölüm 1): Kibarca ne istiyorsun?', [
+      makeDayQ('d7-q10', '🍎', '"Can I have an apple, please?" means:', '🔄 Tekrar (Bölüm 1): Kibarca ne istiyorsun?', [
         ['a', 'Bir elma alabilir miyim lütfen?', '🍎', true],
         ['b', 'Elma sevmem!', '🤢', false],
         ['c', 'Elma çok ağır!', '🪨', false],

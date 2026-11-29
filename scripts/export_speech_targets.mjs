@@ -252,6 +252,8 @@ for (const n of [1, 2, 3]) {
 }
 add('Awesome job Deniz! You opened the treasure chest!');
 add('Welcome to Arcade Pier, Deniz! Pick a game to win stars!');
+add('Pick a game, Deniz! Your progress is saved automatically!');
+add('Pick the REAL Action and Place to build a true English sentence!');
 add('Listen to all 4 phrases, or tap Say It to echo me!');
 add('Listen to all 6 phrases, or tap Say It to echo me!');
 add('Watch the fireworks!');

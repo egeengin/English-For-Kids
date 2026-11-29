@@ -286,12 +286,12 @@ export const EXTENDED_ISLAND_LEVELS = [
         ['b', 'She is an engineer!', '👩', false],
         ['c', 'They is an engineer!', '👥', false],
       ]),
-      makeQ('l17-q9', '💬', '🔄 Review: How do you ask "Top nerede?"', '🔄 Tekrar: "Top nerede?" sorusu hangisidir?', [
+      makeQ('l17-q9', '💬', 'How do you ask "Top nerede?"', '🔄 Tekrar: "Top nerede?" sorusu hangisidir?', [
         ['a', 'Where is the ball?', '⚽', true],
         ['b', 'Who are apples?', '🍎', false],
         ['c', 'Can I fly?', '✈️', false],
       ], true),
-      makeQ('l17-q10', '🎮', '🔄 Review: Say "Şimdi senin sıran!" in English:', '🔄 Tekrar: "Senin sıran" nasıl söylenir?', [
+      makeQ('l17-q10', '🎮', 'Say "Şimdi senin sıran!" in English:', '🔄 Tekrar: "Senin sıran" nasıl söylenir?', [
         ['a', 'It is your turn!', '🎲', true],
         ['b', 'It is sinking!', '⚓', false],
         ['c', 'My cousin is twelve!', '1️⃣2️⃣', false],
@@ -374,12 +374,12 @@ export const EXTENDED_ISLAND_LEVELS = [
         ['b', 'Because it is sunny!', '☀️', false],
         ['c', 'Tomorrow I danced!', '💃', false],
       ]),
-      makeQ('l18-q9', '👵', '🔄 Review: Who is funny and tells great stories? Your...', '🔄 Tekrar (Bölüm 11): Aileden biri:', [
+      makeQ('l18-q9', '👵', 'Who is funny and tells great stories? Your...', '🔄 Tekrar (Bölüm 11): Aileden biri:', [
         ['a', 'My grandpa!', '👴', true],
         ['b', 'My staircase!', '🪜', false],
         ['c', 'My broccoli!', '🥦', false],
       ], true),
-      makeQ('l18-q10', '📦', '🔄 Review: There are three books ___ the table.', '🔄 Tekrar: Masanın ÜZERİNDE nasıl söylenir?', [
+      makeQ('l18-q10', '📦', 'There are three books ___ the table.', '🔄 Tekrar: Masanın ÜZERİNDE nasıl söylenir?', [
         ['a', 'On the table!', '🪵', true],
         ['b', 'Funny the table!', '😂', false],
         ['c', 'Fast the table!', '⚡', false],
@@ -462,12 +462,12 @@ export const EXTENDED_ISLAND_LEVELS = [
         ['b', 'Whose broccoli is it?', '🥦', false],
         ['c', 'When did we swim?', '🏊', false],
       ]),
-      makeQ('l19-q9', '🛁', '🔄 Review: Where is the bathtub and mirror?', '🔄 Tekrar (Bölüm 12): Küvet hangi odadadır?', [
+      makeQ('l19-q9', '🛁', 'Where is the bathtub and mirror?', '🔄 Tekrar (Bölüm 12): Küvet hangi odadadır?', [
         ['a', 'In the bathroom!', '🛁', true],
         ['b', 'In the rainbow!', '🌈', false],
         ['c', 'In the cheetah!', '🐆', false],
       ], true),
-      makeQ('l19-q10', '😂', '🔄 Review: Complete: My sister makes me laugh! ___ is funny!', '🔄 Tekrar (Bölüm 11): Kız kardeşin için:', [
+      makeQ('l19-q10', '😂', 'Complete: My sister makes me laugh! ___ is funny!', '🔄 Tekrar (Bölüm 11): Kız kardeşin için:', [
         ['a', 'She is funny!', '😂', true],
         ['b', 'He are funny!', '👦', false],
         ['c', 'It does snowy!', '❄️', false],
@@ -550,12 +550,12 @@ export const EXTENDED_ISLAND_LEVELS = [
         ['b', 'Basketball shoes!', '👟', false],
         ['c', 'Living room sofa!', '🛋️', false],
       ]),
-      makeQ('l20-q9', '🍂', '🔄 Review: Which season comes right after summer when leaves fall?', '🔄 Tekrar (Bölüm 13): Yazdan sonra yaprakların döküldüğü mevsim:', [
+      makeQ('l20-q9', '🍂', 'Which season comes right after summer when leaves fall?', '🔄 Tekrar (Bölüm 13): Yazdan sonra yaprakların döküldüğü mevsim:', [
         ['a', 'Autumn!', '🍂', true],
         ['b', 'Pajamas!', '🛌', false],
         ['c', 'Wednesday!', '📅', false],
       ], true),
-      makeQ('l20-q10', '🛋️', '🔄 Review: We watch TV on the sofa in the...', '🔄 Tekrar (Bölüm 12): Koltuk hangi odada olur?', [
+      makeQ('l20-q10', '🛋️', 'We watch TV on the sofa in the...', '🔄 Tekrar (Bölüm 12): Koltuk hangi odada olur?', [
         ['a', 'Living room!', '🛋️', true],
         ['b', 'Rainbow garden!', '🌈', false],
         ['c', 'Raincoat!', '🧥', false],
@@ -733,7 +733,7 @@ export const EXTENDED_ISLAND_LEVELS = [
         ['b', 'Tasted under tower!', '🍝', false],
         ['c', 'Yesterday clock!', '⏰', false],
       ], true),
-      makeQ('ps4-q10', '🗺️', '🔄 Review: Where is the piano? Complete detective question:', '🔄 Tekrar: Yer sormak için hangi kelimeyle başlarız?', [
+      makeQ('ps4-q10', '🗺️', 'Where is the piano? Complete detective question:', '🔄 Tekrar: Yer sormak için hangi kelimeyle başlarız?', [
         ['a', 'Where is the piano?', '🎹', true],
         ['b', 'Whose is jumping?', '🦘', false],
         ['c', 'Because is sunny!', '☀️', false],
@@ -816,12 +816,12 @@ export const EXTENDED_ISLAND_LEVELS = [
         ['b', 'In the cloud rainbow!', '🌈', false],
         ['c', 'Under the piano keys!', '🎹', false],
       ]),
-      makeQ('l21-q9', '⏰', '🔄 Review: The bakery opens at 8:00 AM! That is:', '🔄 Tekrar: Saat 8:00 nasıl söylenir?', [
+      makeQ('l21-q9', '⏰', 'The bakery opens at 8:00 AM! That is:', '🔄 Tekrar: Saat 8:00 nasıl söylenir?', [
         ['a', 'Eight o’clock!', '🕗', true],
         ['b', 'Eight scarf!', '🧣', false],
         ['c', 'Eight stairs!', '🪜', false],
       ], true),
-      makeQ('l21-q10', '🧥', '🔄 Review: Put on your jacket before walking to school!', '🔄 Tekrar: "Montunu giy" komutu ne demek?', [
+      makeQ('l21-q10', '🧥', 'Put on your jacket before walking to school!', '🔄 Tekrar: "Montunu giy" komutu ne demek?', [
         ['a', 'Wear your jacket!', '🧥', true],
         ['b', 'Drop your bike!', '🚲', false],
         ['c', 'Bake a book!', '📚', false],
@@ -904,12 +904,12 @@ export const EXTENDED_ISLAND_LEVELS = [
         ['b', 'Whose do you bus?', '❓', false],
         ['c', 'Heavier do you go?', '🪨', false],
       ]),
-      makeQ('l22-q9', '⬅️', '🔄 Review: Tell the bus driver to turn to the left:', '🔄 Tekrar (Bölüm 21): "Sola dön" nasıl söylenir?', [
+      makeQ('l22-q9', '⬅️', 'Tell the bus driver to turn to the left:', '🔄 Tekrar (Bölüm 21): "Sola dön" nasıl söylenir?', [
         ['a', 'Turn left!', '⬅️', true],
         ['b', 'On foot airplane!', '✈️', false],
         ['c', 'Go sunny!', '☀️', false],
       ], true),
-      makeQ('l22-q10', '📚', '🔄 Review: Which town building is full of books to borrow?', '🔄 Tekrar (Bölüm 21): Kitap dolu mekan hangisidir?', [
+      makeQ('l22-q10', '📚', 'Which town building is full of books to borrow?', '🔄 Tekrar (Bölüm 21): Kitap dolu mekan hangisidir?', [
         ['a', 'The library!', '📚', true],
         ['b', 'The bakery bus!', '🚌', false],
         ['c', 'The sneeze!', '🤧', false],
@@ -992,12 +992,12 @@ export const EXTENDED_ISLAND_LEVELS = [
         ['b', 'Eat candy on the sofa!', '🍬', false],
         ['c', 'Put sneakers on my nose!', '👟', false],
       ]),
-      makeQ('l23-q9', '🚆', '🔄 Review: How did we visit Grandma’s city?', '🔄 Tekrar (Bölüm 22): Trenle seyahat nasıl söylenir?', [
+      makeQ('l23-q9', '🚆', 'How did we visit Grandma’s city?', '🔄 Tekrar (Bölüm 22): Trenle seyahat nasıl söylenir?', [
         ['a', 'We went by train!', '🚆', true],
         ['b', 'We went by headache!', '🤕', false],
         ['c', 'We went on bakery!', '🥐', false],
       ], true),
-      makeQ('l23-q10', '🚒', '🔄 Review: Where do firefighters keep the red rescue truck?', '🔄 Tekrar (Bölüm 21): İtfaiye binası:', [
+      makeQ('l23-q10', '🚒', 'Where do firefighters keep the red rescue truck?', '🔄 Tekrar (Bölüm 21): İtfaiye binası:', [
         ['a', 'At the fire station!', '🚒', true],
         ['b', 'Inside the tummy ache!', '🤢', false],
         ['c', 'On the rainbow!', '🌈', false],
@@ -1080,12 +1080,12 @@ export const EXTENDED_ISLAND_LEVELS = [
         ['b', 'It is eight o’clock scarf!', '🧣', false],
         ['c', 'Go straight helicopter!', '🚁', false],
       ]),
-      makeQ('l24-q9', '🩺', '🔄 Review: Mom asks as a doctor: "___ is the matter?"', '🔄 Tekrar (Bölüm 23): Doktorun ilk sorusu:', [
+      makeQ('l24-q9', '🩺', 'Mom asks as a doctor: "___ is the matter?"', '🔄 Tekrar (Bölüm 23): Doktorun ilk sorusu:', [
         ['a', 'What is the matter?', '🩺', true],
         ['b', 'Surprised is the matter?', '😮', false],
         ['c', 'Bakery is the matter?', '🥐', false],
       ], true),
-      makeQ('l24-q10', '💧', '🔄 Review: Which drink keeps you healthy after basketball?', '🔄 Tekrar (Bölüm 23): Basketboldan sonra en sağlıklı içecek:', [
+      makeQ('l24-q10', '💧', 'Which drink keeps you healthy after basketball?', '🔄 Tekrar (Bölüm 23): Basketboldan sonra en sağlıklı içecek:', [
         ['a', 'Fresh water!', '💧', true],
         ['b', 'Proud airplane!', '✈️', false],
         ['c', 'Windy boots!', '🥾', false],
@@ -1257,12 +1257,12 @@ export const EXTENDED_ISLAND_LEVELS = [
         ['b', 'Whose cake is rainy?', '🎂', false],
         ['c', 'Why is January taller?', '🦒', false],
       ]),
-      makeQ('l25-q9', '🏆', '🔄 Review: Your birthday party makes you feel super excited and...', '🔄 Tekrar (Bölüm 24): Harika duygular:', [
+      makeQ('l25-q9', '🏆', 'Your birthday party makes you feel super excited and...', '🔄 Tekrar (Bölüm 24): Harika duygular:', [
         ['a', 'Happy and proud!', '🏆', true],
         ['b', 'Heavy and broken!', '🪨', false],
         ['c', 'Windy and hungry!', '💨', false],
       ], true),
-      makeQ('l25-q10', '✈️', '🔄 Review: Grandma flies from Istanbul to Aachen:', '🔄 Tekrar (Bölüm 22): Uçakla gelmek:', [
+      makeQ('l25-q10', '✈️', 'Grandma flies from Istanbul to Aachen:', '🔄 Tekrar (Bölüm 22): Uçakla gelmek:', [
         ['a', 'By airplane!', '✈️', true],
         ['b', 'By scarf!', '🧣', false],
         ['c', 'By calendar!', '📅', false],
@@ -1345,12 +1345,12 @@ export const EXTENDED_ISLAND_LEVELS = [
         ['b', 'Put on pajamas now!', '🛌', false],
         ['c', 'They are January!', '🗓️', false],
       ]),
-      makeQ('l26-q9', '🥐', '🔄 Review: Where can you buy fresh bread for 2 euros?', '🔄 Tekrar (Bölüm 21): Taze ekmek nereden alınır?', [
+      makeQ('l26-q9', '🥐', 'Where can you buy fresh bread for 2 euros?', '🔄 Tekrar (Bölüm 21): Taze ekmek nereden alınır?', [
         ['a', 'At the bakery!', '🥐', true],
         ['b', 'At the ocean!', '🌊', false],
         ['c', 'At the weekend!', '🎉', false],
       ], true),
-      makeQ('l26-q10', '🎂', '🔄 Review: We buy candles at the shop for my:', '🔄 Tekrar (Bölüm 26): Mumları ne için alırız?', [
+      makeQ('l26-q10', '🎂', 'We buy candles at the shop for my:', '🔄 Tekrar (Bölüm 26): Mumları ne için alırız?', [
         ['a', 'Birthday cake!', '🎂', true],
         ['b', 'Fire station!', '🚒', false],
         ['c', 'Tummy ache!', '🤢', false],
@@ -1433,12 +1433,12 @@ export const EXTENDED_ISLAND_LEVELS = [
         ['b', 'How much does a penguin sneeze?', '🤧', false],
         ['c', 'Whose desert is Tuesday?', '🏜️', false],
       ]),
-      makeQ('l27-q9', '🪙', '🔄 Review: You buy a nature magazine. Ask the price:', '🔄 Tekrar (Bölüm 27): Fiyatı nasıl sorarsın?', [
+      makeQ('l27-q9', '🪙', 'You buy a nature magazine. Ask the price:', '🔄 Tekrar (Bölüm 27): Fiyatı nasıl sorarsın?', [
         ['a', 'How much is it?', '🏷️', true],
         ['b', 'Where is it jungle?', '🌴', false],
         ['c', 'Wait for desert!', '🏜️', false],
       ], true),
-      makeQ('l27-q10', '🔬', '🔄 Review: Why can a wooden log float down a forest river?', '🔄 Tekrar: Neden yüzer?', [
+      makeQ('l27-q10', '🔬', 'Why can a wooden log float down a forest river?', '🔄 Tekrar: Neden yüzer?', [
         ['a', 'Because wood floats on water!', '🪵', true],
         ['b', 'Because lions are calendar!', '📅', false],
         ['c', 'Because winter is expensive!', '💎', false],
@@ -1521,12 +1521,12 @@ export const EXTENDED_ISLAND_LEVELS = [
         ['b', 'Skateboarding volcano!', '🌋', false],
         ['c', 'Bakery scarf!', '🧣', false],
       ]),
-      makeQ('l28-q9', '🌊', '🔄 Review: Swimming dolphins live out in the:', '🔄 Tekrar (Bölüm 28): Yunuslar nerede yaşar?', [
+      makeQ('l28-q9', '🌊', 'Swimming dolphins live out in the:', '🔄 Tekrar (Bölüm 28): Yunuslar nerede yaşar?', [
         ['a', 'In the ocean!', '🌊', true],
         ['b', 'In a wallet!', '🪙', false],
         ['c', 'In chess!', '♟️', false],
       ], true),
-      makeQ('l28-q10', '🎉', '🔄 Review: Which days do you play hobbies all day?', '🔄 Tekrar (Bölüm 26): Okulsuz hafta sonu günleri:', [
+      makeQ('l28-q10', '🎉', 'Which days do you play hobbies all day?', '🔄 Tekrar (Bölüm 26): Okulsuz hafta sonu günleri:', [
         ['a', 'Saturday and Sunday!', '🎉', true],
         ['b', 'Desert and Bakery!', '🥐', false],
         ['c', 'Headache and Scarf!', '🤕', false],
@@ -1698,12 +1698,12 @@ export const EXTENDED_ISLAND_LEVELS = [
         ['b', 'Tummy ache and rainy!', '🌧️', false],
         ['c', 'Cheap and stairs!', '🪜', false],
       ]),
-      makeQ('l29-q9', '⏳', '🔄 Review: Stories usually happen in the past: "Yesterday I ___ a rocket!"', '🔄 Tekrar (Bölüm 31): Geçmiş zamanda "gördüm" nasıl söylenir?', [
+      makeQ('l29-q9', '⏳', 'Stories usually happen in the past: "Yesterday I ___ a rocket!"', '🔄 Tekrar (Bölüm 31): Geçmiş zamanda "gördüm" nasıl söylenir?', [
         ['a', 'Yesterday I saw a rocket!', '👀', true],
         ['b', 'Tomorrow I saw a rocket!', '🗓️', false],
         ['c', 'Today I wears rocket!', '🚀', false],
       ], true),
-      makeQ('l29-q10', '🔭', '🔄 Review: How many planets orbit our Sun in space?', '🔄 Tekrar (Bölüm 34): Güneş sisteminde kaç gezegen vardır?', [
+      makeQ('l29-q10', '🔭', 'How many planets orbit our Sun in space?', '🔄 Tekrar (Bölüm 34): Güneş sisteminde kaç gezegen vardır?', [
         ['a', 'Eight planets!', '🪐', true],
         ['b', 'Two croissants!', '🥐', false],
         ['c', 'Twenty scarves!', '🧣', false],

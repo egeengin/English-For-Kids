@@ -117,8 +117,8 @@ CHARACTER_VOICE_MAP = {
 
 def get_voice_and_pitch(seg, voice_style=None):
     if seg.get("lang") == "tr":
-        pitch = "+10Hz" if seg.get("kind") == "proper_noun" else "+5Hz"
-        return VOICE_TR, pitch, "+0%"
+        pitch = "+18Hz" if seg.get("kind") == "proper_noun" else "+14Hz"
+        return VOICE_TR, pitch, "+4%"
     if voice_style and voice_style in CHARACTER_VOICE_MAP:
         return CHARACTER_VOICE_MAP[voice_style]
     return VOICE_EN, "+0Hz", "+0%"

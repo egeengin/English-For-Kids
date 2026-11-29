@@ -10,6 +10,7 @@ import {
   evaluateKidPronunciation,
   isSpeechRecognitionSupported,
 } from '../utils/speechRecognition';
+import WordVisual from './WordVisual';
 
 function buildReviewOptions(target, roundSeed = 0) {
   if (!target) return [];
@@ -284,8 +285,8 @@ export default function SmartReviewGame({
 
         {recallMode === 'speak' ? (
           /* Mode 2: Look at Picture & Say It Aloud */
-          <div className="rounded-3xl bg-gradient-to-br from-purple-50 via-white to-amber-50 border-3 border-purple-200 p-6 space-y-4">
-            <div className="text-7xl sm:text-8xl leading-none">{target.emoji}</div>
+          <div className="rounded-3xl bg-gradient-to-br from-purple-50 via-white to-amber-50 border-3 border-purple-200 p-6 space-y-4 flex flex-col items-center">
+            <WordVisual word={target.word} emoji={target.emoji} size="lg" />
             <div className="font-display font-black text-2xl sm:text-3xl text-slate-900">
               {showPeekWord || solved ? target.word : 'What is this in English?'}
             </div>
@@ -412,7 +413,7 @@ export default function SmartReviewGame({
                     <kbd className="hidden md:inline-flex absolute top-2.5 left-2.5 px-2 py-0.5 rounded-lg bg-white border border-slate-300 text-slate-600 font-display font-black text-xs">
                       {idx + 1}
                     </kbd>
-                    <span className="text-6xl leading-none">{opt.emoji}</span>
+                    <WordVisual word={opt.word} emoji={opt.emoji} size="md" />
                     {showLabel && (
                       <span
                         className={`font-display font-black text-slate-900 ${

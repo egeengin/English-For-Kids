@@ -597,7 +597,7 @@ const RAW_ENTRIES = [
   ['Between', '↔️', 'Arasında', 'Zwischen', 'adjectives', 'Where is a backpack sitting with a desk and chair on each side?'],
   ['Above', '⬆️', 'Üstünde', 'Über', 'adjectives', 'Where does a kite fly high over the park?'],
   ['Tall', '🦒', 'Uzun', 'Groß', 'adjectives'],
-  ['Short', '🦆', 'Kısa', 'Kurz', 'adjectives'],
+  ['Short', '🤏', 'Kısa', 'Kurz', 'adjectives'],
   ['Fast', '🏎️', 'Hızlı', 'Schnell', 'adjectives', 'How does a red race car move?'],
   ['Slow', '🐢', 'Yavaş', 'Langsam', 'adjectives', 'How does a green turtle walk?'],
   ['Umbrella', '☔', 'Şemsiye', 'Regenschirm', 'nature', 'What do we hold over our head in the rain?'],

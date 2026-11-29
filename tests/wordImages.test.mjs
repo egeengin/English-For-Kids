@@ -11,6 +11,8 @@ test('wordImages: slugifyWord and getWordImageUrl resolve manifest entries and f
   assert.equal(slugifyWord('Ice Cream!'), 'ice_cream');
   assert.equal(getWordImageUrl('Dog'), './images/words/dog.webp');
   assert.equal(getWordImageUrl('Submarine'), './images/words/submarine.webp');
+  assert.equal(getWordImageUrl('Desk lamp'), './images/words/desk_lamp.webp');
+  assert.equal(getWordImageUrl('ABC Chalkboard'), './images/words/chalkboard.webp');
   assert.equal(getWordImageUrl('NonExistentPhraseXYZ'), null);
 });
 

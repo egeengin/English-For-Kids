@@ -313,7 +313,36 @@ def slugify(word: str) -> str:
 
 
 def load_vocab_words() -> list[dict]:
-    js = "import('./src/data/vocabularyBank500.js').then(m => console.log(JSON.stringify(m.VOCAB_BANK_500.map(w => ({word: w.word, category: w.category})))))"
+    js = """
+    import fs from 'node:fs';
+    import('./src/data/vocabularyBank500.js').then(m => {
+      const items = m.VOCAB_BANK_500.map(w => ({word: w.word, category: w.category}));
+      const seen = new Set(items.map(i => i.word.toLowerCase()));
+      const extraFiles = [
+        'src/data/storyData.js',
+        'src/data/storyWorldsExtra.js',
+        'src/data/storyWorldsMore.js',
+        'src/data/scenesData.js',
+        'src/data/dailyLessonsData.js',
+        'src/data/extendedDailyLessons.js',
+        'src/data/curriculum.js',
+      ];
+      for (const f of extraFiles) {
+        const txt = fs.readFileSync(f, 'utf8');
+        for (const match of txt.matchAll(/(?:name|word)\\s*:\\s*['"]([^'"]{2,28})['"]/g)) {
+          const w = match[1].trim();
+          if (w.split(/\\s+/).length <= 2 && !/^(mr\\.|mrs\\.|ms\\.|frau|deniz|leo)/i.test(w)) {
+            const key = w.toLowerCase();
+            if (!seen.has(key)) {
+              seen.add(key);
+              items.push({word: w, category: 'places_music'});
+            }
+          }
+        }
+      }
+      console.log(JSON.stringify(items));
+    });
+    """
     res = subprocess.run(
         ["node", "-e", js],
         cwd=str(ROOT),

@@ -60,7 +60,7 @@ export default function SillyPopInOverlay({
 
     autoCloseTimerRef.current = setTimeout(() => {
       if (onCloseRef.current) onCloseRef.current();
-    }, 4800);
+    }, 7500);
 
     return () => {
       if (autoCloseTimerRef.current) clearTimeout(autoCloseTimerRef.current);

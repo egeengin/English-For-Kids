@@ -324,7 +324,7 @@ export default function BalloonPopGame({
 
       const nextIdx = roundIdx + 1;
       const moveNext = () => finishOrAdvanceRound(nextIdx);
-      const triggerSurprise = Boolean(onTriggerSillyGuest && (nextStreak === 4 || nextStreak === 8));
+      const triggerSurprise = Boolean(onTriggerSillyGuest && (nextStreak === 6 || nextStreak === 12));
 
       if (!isMuted) {
         advanceTimerRef.current = setTimeout(moveNext, triggerSurprise ? 6200 : 4800);

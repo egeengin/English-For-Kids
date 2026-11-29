@@ -101485,78 +101485,104 @@
     "voiceStyle": "dragon"
   },
   {
-    "text": "Whoa! Watch out, I am slipping on my own peel! Wee!",
-    "hash": "f5bdc8cf60de1f35",
+    "text": "Wheee! Great job! Keep going!",
+    "hash": "27a11331401d4b82",
     "isPureTurkish": false,
     "segments": [
       {
         "lang": "en",
-        "text": "Whoa! Watch out, I am slipping on my own peel! Wee!",
+        "text": "Wheee! Great job! Keep going!",
         "kind": "phrase"
       }
     ],
     "voiceStyle": "duck"
   },
   {
-    "text": "Beep boop! Error! Too many smart answers! Initiating silly dance!",
-    "hash": "50ce3083845b293d",
+    "text": "Beep boop! Awesome! Keep going!",
+    "hash": "e88f096f618df412",
     "isPureTurkish": false,
     "segments": [
       {
         "lang": "en",
-        "text": "Beep boop! Error! Too many smart answers! Initiating silly dance!",
+        "text": "Beep boop! Awesome! Keep going!",
         "kind": "phrase"
       }
     ],
     "voiceStyle": "robot"
   },
   {
-    "text": "Ribbit boing! Your brain is faster than my giant frog tongue!",
-    "hash": "a19a66e8e9acdd22",
+    "text": "Ribbit ribbit! You are doing great!",
+    "hash": "fb7ddc59a69031c6",
     "isPureTurkish": false,
     "segments": [
       {
         "lang": "en",
-        "text": "Ribbit boing! Your brain is faster than my giant frog tongue!",
+        "text": "Ribbit ribbit! You are doing great!",
         "kind": "phrase"
       }
     ],
     "voiceStyle": "frog"
   },
   {
-    "text": "Quack quack! You just earned a golden rubber duck award!",
-    "hash": "b30461a0b76afec8",
+    "text": "Quack quack! Super star!",
+    "hash": "7773ce5219e18f98",
     "isPureTurkish": false,
     "segments": [
       {
         "lang": "en",
-        "text": "Quack quack! You just earned a golden rubber duck award!",
+        "text": "Quack quack! Super star!",
         "kind": "phrase"
       }
     ],
     "voiceStyle": "duck"
   },
   {
-    "text": "Bleep bloop! Earth kid brain power is off the charts!",
-    "hash": "b1d9436339d8200b",
+    "text": "Roar! Great job! Keep going!",
+    "hash": "e82a4ca038e7ee5b",
     "isPureTurkish": false,
     "segments": [
       {
         "lang": "en",
-        "text": "Bleep bloop! Earth kid brain power is off the charts!",
+        "text": "Roar! Great job! Keep going!",
+        "kind": "phrase"
+      }
+    ],
+    "voiceStyle": "dino"
+  },
+  {
+    "text": "Whoosh! Way to go!",
+    "hash": "897a8d079fc9c085",
+    "isPureTurkish": false,
+    "segments": [
+      {
+        "lang": "en",
+        "text": "Whoosh! Way to go!",
+        "kind": "phrase"
+      }
+    ],
+    "voiceStyle": "dragon"
+  },
+  {
+    "text": "Bleep bloop! Super job!",
+    "hash": "c935329a7a974ee9",
+    "isPureTurkish": false,
+    "segments": [
+      {
+        "lang": "en",
+        "text": "Bleep bloop! Super job!",
         "kind": "phrase"
       }
     ],
     "voiceStyle": "alien"
   },
   {
-    "text": "Snap snap! High claw for an awesome English superstar!",
-    "hash": "93ccdc185264f936",
+    "text": "Snap snap! Keep going!",
+    "hash": "acf7abe26f05fa73",
     "isPureTurkish": false,
     "segments": [
       {
         "lang": "en",
-        "text": "Snap snap! High claw for an awesome English superstar!",
+        "text": "Snap snap! Keep going!",
         "kind": "phrase"
       }
     ],

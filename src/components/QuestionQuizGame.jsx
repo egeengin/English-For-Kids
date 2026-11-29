@@ -390,7 +390,7 @@ export default function QuestionQuizGame({ onRewardEarned, onTriggerSillyGuest, 
       setScore(nextScore);
       recordMasteredWord(item.word, item.emoji);
       if (onRewardEarned) onRewardEarned(2);
-      const hitSurprise = Boolean(onTriggerSillyGuest && nextScore % 4 === 0);
+      const hitSurprise = Boolean(onTriggerSillyGuest && nextScore % 8 === 0);
       if (nextScore % 4 === 0) {
         confetti({ particleCount: 55, spread: 60, origin: { y: 0.65 } });
       }

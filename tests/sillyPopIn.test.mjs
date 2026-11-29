@@ -46,8 +46,8 @@ test('funnyData: critters, surprise guests, voice challenges, and helpers are we
 
   assert.equal(shouldTriggerQuizSurprise(1, 1), false);
   assert.equal(shouldTriggerQuizSurprise(2, 2), false);
-  assert.equal(shouldTriggerQuizSurprise(3, 3), true);
-  assert.equal(shouldTriggerQuizSurprise(4, 1), true);
+  assert.equal(shouldTriggerQuizSurprise(3, 3), false);
+  assert.equal(shouldTriggerQuizSurprise(4, 1), false);
   assert.equal(shouldTriggerQuizSurprise(6, 6), true);
   assert.equal(shouldTriggerQuizSurprise(8, 2), true);
 });

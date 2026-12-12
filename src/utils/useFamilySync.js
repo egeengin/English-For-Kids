@@ -72,6 +72,21 @@ export function useFamilySync(mayApply, onApply) {
   }, [owner, pullAllowed, run]);
 
   useEffect(() => {
+    if (!owner || !mayApply || readLink(localStorage)) return undefined;
+    if (hasProgress(captureProgress(localStorage))) return undefined;
+    run(async () => {
+      if (!navigator.onLine || readLink(localStorage) || !scope.current.mayApply) return;
+      if (hasProgress(captureProgress(localStorage))) return;
+      const cloud = await api.read(owner);
+      if (!cloud) return;
+      await connectDevice({ api, storage: localStorage, owner, seed: false });
+      scope.current.onApply();
+      setStatus('Shared progress downloaded.');
+    });
+    return undefined;
+  }, [owner, mayApply, run]);
+
+  useEffect(() => {
     if (!owner) return undefined;
     const initial = window.setTimeout(runSync, 1000);
     const interval = window.setInterval(runSync, 10000);

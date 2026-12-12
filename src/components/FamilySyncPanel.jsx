@@ -26,6 +26,11 @@ export default function FamilySyncPanel({ sync }) {
               onChange={(event) => setPassword(event.target.value)} className="mt-1 block w-full rounded-lg border border-slate-300 p-2" />
           </label>
           <button type="submit" className={button} disabled={sync.busy}>Giriş yap</button>
+          {sync.signInWithGoogle && (
+            <button type="button" className={button} disabled={sync.busy} onClick={sync.signInWithGoogle}>
+              Google ile giriş yap
+            </button>
+          )}
         </form>
       )}
       {sync.session && (

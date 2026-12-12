@@ -8,7 +8,7 @@ import { connectDevice, createProgressApi, syncDevice } from './familySync.js';
 const url = import.meta.env.VITE_FAMILY_SUPABASE_URL;
 const key = import.meta.env.VITE_FAMILY_SUPABASE_PUBLISHABLE_KEY;
 const client = url && key ? createClient(url, key, {
-  auth: { storageKey: 'english_island_parent_auth_v1', detectSessionInUrl: false },
+  auth: { storageKey: 'english_island_parent_auth_v1', detectSessionInUrl: true },
 }) : null;
 const api = client && createProgressApi(client);
 
@@ -95,6 +95,13 @@ export function useFamilySync(mayApply, onApply) {
       const { error } = await client.auth.signInWithPassword({ email, password });
       if (error) throw error;
       setStatus('Signed in. Connect this device to start syncing.');
+    }),
+    signInWithGoogle: () => run(async () => {
+      const { error } = await client.auth.signInWithOAuth({
+        provider: 'google',
+        options: { redirectTo: `${window.location.origin}${window.location.pathname}` },
+      });
+      if (error) throw error;
     }),
     signOut: () => run(async () => {
       const { error } = await client.auth.signOut({ scope: 'local' });

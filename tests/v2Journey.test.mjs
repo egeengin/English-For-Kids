@@ -38,6 +38,8 @@ import {
 } from '../src/utils/v2Migration.js';
 import { captureProgress, hasProgress, mergeProgress, MAIN_KEY } from '../src/utils/familyProgress.js';
 import { cleanTextForTTS } from '../src/utils/speech.js';
+import { buildLeoLearningContext, buildDynamicLeoGreeting } from '../src/utils/leoProgressContext.js';
+import { getOfflineLeoResponse } from '../src/utils/gemini.js';
 
 test('V2 Curriculum: 36 linear days, 6 units, Checkpoints, and 36 unique YouTube videoIds', () => {
   assert.equal(V2_UNITS.length, 6);
@@ -226,6 +228,7 @@ test('V2 Rewards, Star Shop, Pet Evolution, and Parent Placement work immutably'
   assert.ok(placed.completedDays['14']);
 
   const coupon = V2_FAMILY_COUPONS[0];
+  state = { ...state, stars: 500 };
   state = purchaseV2ShopItem(state, { kind: 'coupon', itemId: coupon.id, costStars: coupon.costStars });
   const key = state.v2Journey.redeemedCoupons[0].key;
   const fulfilled = fulfillV2FamilyCoupon(state.v2Journey, key);
@@ -235,6 +238,37 @@ test('V2 Rewards, Star Shop, Pet Evolution, and Parent Placement work immutably'
   assert.equal(V2_PET_STAGES.length, 5);
   assert.equal(V2_PET_ITEMS.length, 4);
   assert.equal(V2_PRAISE_EPISODES.length, 6);
+
+  // Verify rebalanced ~1500-star economy tiers
+  for (const s of V2_STICKERS.filter((x) => x.costStars > 0)) {
+    assert.ok(s.costStars >= 40 && s.costStars <= 250, `Sticker ${s.id} costStars=${s.costStars} out of 40..250 range`);
+  }
+  for (const c of V2_FAMILY_COUPONS) {
+    assert.ok(c.costStars >= 300 && c.costStars <= 600, `Coupon ${c.id} costStars=${c.costStars} out of 300..600 range`);
+  }
+});
+
+test('Leo Progress Context: tracks current day, taught words, tricky words, and offline/dynamic greetings', () => {
+  const ctx = buildLeoLearningContext({
+    v2Journey: { currentDayNumber: 7, completedDays: { 1: { stars: 3 }, 6: { stars: 3 } } },
+    reviewItems: [
+      { word: 'Red', misses: 2 },
+      { word: 'Grandmaster', misses: 5 }, // Day 36 future word should be filtered out on Day 7
+    ],
+    personalNotes: 'Loves Lego',
+    childName: 'Deniz',
+  });
+  assert.equal(ctx.currentDayNumber, 7);
+  assert.ok(ctx.todayWords.length === 6);
+  assert.ok(ctx.trickyWords.includes('Red'));
+  assert.equal(ctx.trickyWords.includes('Grandmaster'), false, 'Future untaught words must not appear in trickyWords');
+  assert.ok(ctx.promptContext.includes('Day 7 of 36'));
+
+  const greeting = buildDynamicLeoGreeting({ childName: 'Deniz', learningContext: ctx });
+  assert.ok(greeting.includes('Day 7'));
+
+  const offlineReply = getOfflineLeoResponse('something random', 'Deniz', 'free', 0, ctx);
+  assert.ok(offlineReply.replyEn.includes('Day 7'));
 });
 
 test('V2 Audio Integrity: 100% of V2 curriculum & Deniz Praise Cinema clips exist in manifest.json on disk', () => {

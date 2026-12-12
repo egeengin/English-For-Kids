@@ -51,6 +51,7 @@ import {
   grantParentBonusStars,
   fulfillV2FamilyCoupon,
 } from './utils/v2Migration';
+import { buildLeoLearningContext } from './utils/leoProgressContext';
 import {
   markQuestStepInProgress,
   markSpokenPhraseInProgress,
@@ -625,6 +626,12 @@ export default function App() {
   const reviewItems = getAllReviewItems();
   const v2Journey = state.v2Journey || ensureV2JourneyState(state).v2Journey;
   const availableStars = getAvailableStars(state);
+  const leoLearningContext = buildLeoLearningContext({
+    v2Journey,
+    reviewItems,
+    personalNotes: state.personalNotes || '',
+    childName,
+  });
   const isClassicSubpage =
     currentTab !== 'island' &&
     currentTab !== 'parent' &&
@@ -1286,6 +1293,7 @@ export default function App() {
         childAge={childAge}
         geminiApiKey={geminiApiKey}
         personalContext={state.personalNotes || ''}
+        learningContext={leoLearningContext}
         leoCostume={state.equippedAccessory || 'cap'}
         isMuted={state.soundMuted}
       />

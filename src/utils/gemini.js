@@ -666,7 +666,13 @@ export const LEO_MISSIONS = [
 /**
  * Smart offline dialog response generator for Leo the Lego Builder
  */
-export function getOfflineLeoResponse(message, childName = 'Deniz', missionId = 'free', stepIndex = 0) {
+export function getOfflineLeoResponse(
+  message,
+  childName = 'Deniz',
+  missionId = 'free',
+  stepIndex = 0,
+  learningContext = null
+) {
   const text = (message || '').toLowerCase().trim();
   const mission = LEO_MISSIONS.find((m) => m.id === missionId);
   const numericStep = Math.max(0, Number(stepIndex) || 0);
@@ -694,7 +700,7 @@ export function getOfflineLeoResponse(message, childName = 'Deniz', missionId = 
     };
   }
 
-  if (text.includes('hello') || text.includes('hi') || text.includes('hey') || text.includes('merhaba') || text.includes('hallo')) {
+  if (/\b(hello|hi|hey|merhaba|hallo)\b/i.test(text)) {
     return {
       replyEn: `Hello ${childName}! Are you ready to build something cool?`,
       replyDe: `Hallo ${childName}! Bist du bereit, etwas Cooles zu bauen?`,
@@ -795,6 +801,42 @@ export function getOfflineLeoResponse(message, childName = 'Deniz', missionId = 
     };
   }
 
+  // Progress-aware offline prompts when learningContext is available
+  if (learningContext && Array.isArray(learningContext.todayWords) && learningContext.todayWords.length > 0) {
+    const words = learningContext.todayWords;
+    const tricky = learningContext.trickyWords || [];
+    const recent = learningContext.recentWords || [];
+    const pool = [
+      () => {
+        const w = words[numericStep % words.length];
+        return `Awesome, ${childName}! On Day ${learningContext.currentDayNumber}, can you make a sentence with ${w}?`;
+      },
+      () => {
+        const w = words[(numericStep + 1) % words.length];
+        const wAlt = recent[numericStep % Math.max(1, recent.length)] || words[0];
+        return `Great! Which one do you like more: ${w} or ${wAlt}?`;
+      },
+      () => {
+        if (tricky.length > 0) {
+          const rw = tricky[numericStep % tricky.length];
+          return `Nice job! Let us practice a tricky word: can you say ${rw}?`;
+        }
+        const sample = learningContext.starterSamples?.[numericStep % Math.max(1, learningContext.starterSamples?.length || 0)];
+        return sample
+          ? `Super! Can you say: ${sample}`
+          : `Great speaking, ${childName}! Tell me one more thing about ${learningContext.currentTopic}!`;
+      },
+    ];
+    const replyEn = pool[numericStep % pool.length]();
+    return {
+      replyEn,
+      replyDe: `Toll, ${childName}! Lass uns weiter Englisch üben!`,
+      replyTr: `Harika ${childName}! Öğrendiğin kelimelerle devam edelim!`,
+      hints: [words[0] ? `I like ${words[0]}!` : 'Yes, I can!', words[1] ? `This is ${words[1]}!` : 'Great job!'],
+      source: 'offline',
+    };
+  }
+
   // Default encouraging response
   const freeStep = LEO_MISSIONS[0].stepPrompts[numericStep % LEO_MISSIONS[0].stepPrompts.length];
   return {
@@ -818,8 +860,9 @@ export async function chatWithLeoGemini({
   stepIndex = 0,
   history = [],
   personalContext = '',
+  learningContext = null,
 }) {
-  const offlineFallback = getOfflineLeoResponse(message, childName, missionId, stepIndex);
+  const offlineFallback = getOfflineLeoResponse(message, childName, missionId, stepIndex, learningContext);
   const effectiveKey = getEffectiveGeminiApiKey(apiKey);
   if (!effectiveKey || effectiveKey.length < 10) {
     return offlineFallback;
@@ -833,19 +876,22 @@ export async function chatWithLeoGemini({
         .map((m) => `${m.sender === 'leo' ? 'Leo' : childName}: ${m.en}`)
         .join('\n')
     : '';
+  const learningBlock = learningContext?.promptContext
+    ? `\n${learningContext.promptContext}`
+    : '';
   const extraContext =
     typeof personalContext === 'string' && personalContext.trim()
       ? `\nParent personalization notes: ${personalContext.trim().slice(0, 400)}`
       : '';
 
   const systemPrompt = `You are Leo, a playful, warm Lego builder friend talking with a ${childAge}-year-old beginner English learner named ${childName}.
-${childName}'s home languages are German and Turkish, and this is ${childName}'s English practice time.${extraContext}
+${childName}'s home languages are German and Turkish, and this is ${childName}'s English practice time.${learningBlock}${extraContext}
 Active Roleplay Mission: "${activeMission.labelEn || activeMission.titleTr}" (step ${Number(stepIndex) + 1} of ${activeMission.stepsCount}).
 ${recentHistory ? `Recent conversation:\n${recentHistory}\n` : ''}The child just said to you: "${message}".
 
 Rules (FOLLOW STRICTLY):
 1. ENGLISH ONLY IN replyEn: "replyEn" MUST be 100% simple English ONLY — NEVER put Turkish or German words inside "replyEn", even if the child speaks Turkish or German.
-2. ULTRA-SIMPLE BEGINNER ENGLISH (PRE-A1): Write "replyEn" in 1 or 2 tiny sentences (4 to 8 super-easy everyday words each: colors, animals, numbers, food, toys, Lego, big, small, happy). Avoid Yes/No questions; end with one tiny "A or B?" choice question ("Red or blue?", "Dog or cat?") or easy 1-word question ("What color is a banana?").
+2. PROGRESS-AWARE BEGINNER ENGLISH: Write "replyEn" in 1 or 2 short, warm sentences (5 to 10 words each) using words ${childName} has ALREADY learned in the progress notes above! Vary your questions naturally: ask about today's topic, a mini-riddle, a "What is your favorite...?" question, a "Can you...?" or "Where is...?" question, or gently weave in a tricky review word instead of repeating the same "A or B?" question every turn.
 3. IF THE CHILD SAYS "YES"/"OK" TO EVERYTHING OR DOES NOT UNDERSTAND: NEVER blindly accept "yes", "yeah", "no", or "ok" when the last question required choosing or naming something, and NEVER move on blindly. Give a fun, ultra-simple clue (a sound, color, or everyday example) and ask the SAME question again even more simply (e.g., "Pick one! Woof is a dog, meow is a cat. Dog or cat?").
 4. Natural Recasting & Repeat the Correct Answer: If the child gives a wrong answer, makes a grammar mistake, or uses a Turkish/German word, never scold — warmly say "Good try!", clearly repeat the RIGHT English answer slowly, and invite ${childName} to say it (e.g., "Good try! A banana is yellow. Yellow! Can you say yellow?" or "Good try! In English we say: apple! Can you say apple?").
 5. NEVER use walkie-talkie static words or radio jargon like "Krrch", "Over", "Roger", "Copy", or complex idioms.

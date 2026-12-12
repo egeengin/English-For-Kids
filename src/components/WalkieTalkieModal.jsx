@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import confetti from 'canvas-confetti';
 import { Mic, MicOff, PhoneOff, X, AlertCircle, Sparkles } from 'lucide-react';
-import { chatWithLeoGemini, getEffectiveGeminiApiKey, LEO_MISSIONS } from '../utils/gemini';
+import { chatWithLeoGemini, getEffectiveGeminiApiKey } from '../utils/gemini';
+import { buildDynamicLeoGreeting } from '../utils/leoProgressContext';
 import { createGeminiLiveSession, isGeminiLiveSupported } from '../utils/geminiLive';
 import { createSpeechListener, isSpeechRecognitionSupported } from '../utils/speechRecognition';
 import { speakEnglish, stopSpeech, unlockAudio } from '../utils/speech';
@@ -22,6 +23,7 @@ export default function WalkieTalkieModal({
   childAge = 7,
   geminiApiKey = '',
   personalContext = '',
+  learningContext = null,
   leoCostume = 'cap',
   isMuted = false,
 }) {
@@ -60,6 +62,7 @@ export default function WalkieTalkieModal({
     childAge,
     geminiApiKey,
     personalContext,
+    learningContext,
     isMuted,
     onRewardEarned,
   });
@@ -73,6 +76,7 @@ export default function WalkieTalkieModal({
       childAge,
       geminiApiKey,
       personalContext,
+      learningContext,
       isMuted,
       onRewardEarned,
     };
@@ -200,6 +204,7 @@ export default function WalkieTalkieModal({
         stepIndex: stepIdx,
         history: nextHistory,
         personalContext: propsRef.current.personalContext,
+        learningContext: propsRef.current.learningContext,
       });
 
       if (!callActiveRef.current || reqId !== requestSeqRef.current) return;
@@ -327,7 +332,10 @@ export default function WalkieTalkieModal({
   const startVoiceLoopSession = (sessionToken) => {
     if (!callActiveRef.current || sessionToken !== requestSeqRef.current) return;
     setEngineMode('voice-loop');
-    const greeting = LEO_MISSIONS[0].starterEn(propsRef.current.childName);
+    const greeting = buildDynamicLeoGreeting({
+      childName: propsRef.current.childName,
+      learningContext: propsRef.current.learningContext,
+    });
     historyRef.current = [{ sender: 'leo', en: greeting }];
     voiceLoopStepRef.current = 0;
     setLeoCaption(greeting);
@@ -371,11 +379,18 @@ export default function WalkieTalkieModal({
       setCallState('connecting');
       setLeoCaption('');
 
+      const combinedLiveContext = [
+        propsRef.current.learningContext?.promptContext,
+        propsRef.current.personalContext,
+      ]
+        .filter(Boolean)
+        .join('\n');
+
       const liveSession = createGeminiLiveSession({
         apiKey: effectiveKey,
         childName: propsRef.current.childName,
         childAge: propsRef.current.childAge,
-        personalContext: propsRef.current.personalContext,
+        personalContext: combinedLiveContext,
         voiceName: 'Puck',
         onStateChange: (nextState) => {
           if (!callActiveRef.current || sessionToken !== requestSeqRef.current) return;
@@ -590,6 +605,11 @@ export default function WalkieTalkieModal({
               <Sparkles className="w-3.5 h-3.5" />
               <span>{modeBadgeLabel}</span>
             </span>
+            {learningContext?.currentDayNumber && (
+              <span className="px-2.5 py-1 rounded-full bg-indigo-500/25 border border-indigo-400/40 text-indigo-100 text-xs font-bold">
+                📚 Day {learningContext.currentDayNumber}: {learningContext.currentTopic}
+              </span>
+            )}
             {rewardClaimed ? (
               <span className="px-2.5 py-1 rounded-full bg-emerald-500/25 border border-emerald-400/50 text-emerald-200 text-xs font-black">
                 🏆 +5 ⭐

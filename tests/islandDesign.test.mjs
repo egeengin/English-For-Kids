@@ -212,6 +212,12 @@ test('Full English immersion: categories, Leo missions, and core kid UI avoid Tu
     'src/components/WalkieTalkieModal.jsx',
     'src/components/ErrorBoundary.jsx',
     'src/components/SillySentenceGame.jsx',
+    'src/components/V2JourneyHub.jsx',
+    'src/components/V2DailySession.jsx',
+    'src/components/V2SessionSummaryModal.jsx',
+    'src/components/StarShopModal.jsx',
+    'src/components/StickerSceneBanner.jsx',
+    'src/components/DenizPraiseVideoModal.jsx',
     'src/data/funnyData.js',
     'src/utils/useVoiceQuizAnswer.js',
   ];

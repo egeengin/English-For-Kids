@@ -3,6 +3,7 @@
  */
 
 import { getEffectiveGeminiApiKey } from './gemini.js';
+import { ensureV2JourneyState } from './v2Migration.js';
 
 const STORAGE_KEY = 'lego_english_adventure_state_v1';
 
@@ -115,7 +116,7 @@ export function loadSavedState() {
     const today = getLocalDateKey();
     const streak = computeNextStreak(parsed.lastActiveDate, today, parsed.streak);
 
-    return {
+    return ensureV2JourneyState({
       ...INITIAL_STATE,
       ...parsed,
       childName: (parsed.childName && parsed.childName.trim()) || 'Deniz',
@@ -133,7 +134,7 @@ export function loadSavedState() {
       cardLevels: parsed.cardLevels || {},
       streak,
       lastActiveDate: today,
-    };
+    }, window.localStorage);
   } catch (err) {
     console.warn('Failed to parse saved state, using initial state:', err);
     return INITIAL_STATE;
@@ -176,7 +177,7 @@ export function validateImportedState(rawJson) {
     if (!('stars' in candidate) && !('childName' in candidate) && !('questProgress' in candidate)) {
       return null;
     }
-    return {
+    return ensureV2JourneyState({
       ...INITIAL_STATE,
       ...candidate,
       lastTab:
@@ -189,7 +190,7 @@ export function validateImportedState(rawJson) {
       discoveryResults: candidate.discoveryResults || {},
       cardLevels: candidate.cardLevels || {},
       profileSnapshots: candidate.profileSnapshots || {},
-    };
+    });
   } catch {
     return null;
   }

@@ -1,0 +1,468 @@
+import React, { useState, useEffect } from 'react';
+import {
+  V2_STICKERS,
+  V2_BACKDROPS,
+  V2_PET_STAGES,
+  V2_PET_ITEMS,
+  V2_FAMILY_COUPONS,
+  V2_PRAISE_EPISODES,
+  getPetStageForXp,
+} from '../data/v2RewardsData';
+import { speakEnglish, stopSpeech } from '../utils/speech';
+import {
+  playTap,
+  playCartoonSfx,
+  playSuccess,
+  playVictoryFanfare,
+  playGentleWobble,
+} from '../utils/soundEffects';
+
+const TABS = [
+  { id: 'stickers', label: '🌟 Stickers' },
+  { id: 'cinema', label: '🎬 Praise Cinema' },
+  { id: 'pet', label: '🐉 Sparky Pet' },
+  { id: 'tickets', label: '🎟️ Golden Tickets' },
+];
+
+const RARITY_BADGE = {
+  starter: 'bg-emerald-100 text-emerald-800 border-emerald-300',
+  rare: 'bg-sky-100 text-sky-800 border-sky-300',
+  epic: 'bg-purple-100 text-purple-800 border-purple-300',
+  legendary: 'bg-amber-100 text-amber-900 border-amber-400',
+};
+
+export default function StarShopModal({
+  isOpen,
+  onClose,
+  v2Journey = {},
+  availableStars = 0,
+  isMuted = false,
+  onPurchaseItem,
+  onTogglePinSticker,
+  onSelectBackdrop,
+  onOpenEpisode,
+}) {
+  const [activeTab, setActiveTab] = useState('stickers');
+
+  useEffect(() => {
+    if (!isOpen) {
+      stopSpeech();
+    }
+    return () => {
+      stopSpeech();
+    };
+  }, [isOpen]);
+
+  if (!isOpen) return null;
+
+  const ownedStickers = new Set(v2Journey.ownedStickers || []);
+  const pinnedIds = new Set((v2Journey.pinnedStickers || []).map((p) => p.id));
+  const ownedBackdrops = new Set(v2Journey.ownedBackdrops || ['treehouse']);
+  const activeBackdrop = v2Journey.activeBackdrop || 'treehouse';
+  const unlockedEpisodes = new Set(v2Journey.unlockedEpisodes || ['ep-1']);
+  const redeemedCoupons = new Set(v2Journey.redeemedCoupons || []);
+  const petXp = Number(v2Journey.petXp) || 0;
+  const petStage = getPetStageForXp(petXp);
+  const nextStage = V2_PET_STAGES.find((s) => s.stage === petStage.stage + 1);
+
+  const handleClose = () => {
+    stopSpeech();
+    playTap(isMuted);
+    onClose?.();
+  };
+
+  const handleBuy = (itemType, item) => {
+    if (availableStars < (item.costStars || 0)) {
+      playGentleWobble(isMuted);
+      if (!isMuted) {
+        speakEnglish('Not enough stars yet! Keep learning to earn more!');
+      }
+      return;
+    }
+
+    if (itemType === 'coupon' || itemType === 'episode') {
+      playVictoryFanfare(isMuted);
+    } else {
+      playSuccess(isMuted);
+    }
+
+    if (!isMuted && item.voiceLineEn) {
+      speakEnglish(item.voiceLineEn);
+    }
+
+    onPurchaseItem?.(itemType, item);
+  };
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 backdrop-blur-sm p-3 sm:p-5"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Star Shop"
+    >
+      <div className="w-full max-w-4xl max-h-[90vh] flex flex-col rounded-3xl bg-white border-4 border-amber-300 shadow-2xl overflow-hidden">
+        {/* Header */}
+        <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4 bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-400 border-b-2 border-amber-300">
+          <div className="flex items-center gap-2.5">
+            <span className="text-3xl">🛍️</span>
+            <div>
+              <h2 className="text-xl font-black text-slate-900 leading-tight">
+                Star Shop
+              </h2>
+              <p className="text-xs font-bold text-slate-800">
+                Spend your hard-earned stars on awesome rewards!
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <span className="rounded-full bg-slate-900 text-amber-300 px-3.5 py-1.5 text-sm font-black shadow">
+              ⭐ {availableStars} Stars
+            </span>
+            <button
+              type="button"
+              onClick={handleClose}
+              className="rounded-xl bg-white/80 hover:bg-white text-slate-900 font-extrabold px-3 py-1.5 text-sm shadow-sm transition cursor-pointer"
+            >
+              Close ✕
+            </button>
+          </div>
+        </div>
+
+        {/* 4-Tab Navigation */}
+        <div className="flex flex-wrap gap-2 px-5 py-3 bg-slate-50 border-b border-slate-200">
+          {TABS.map((tab) => {
+            const isActive = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => {
+                  playTap(isMuted);
+                  setActiveTab(tab.id);
+                }}
+                className={`rounded-2xl px-4 py-2 text-xs sm:text-sm font-extrabold transition cursor-pointer ${
+                  isActive
+                    ? 'bg-slate-900 text-amber-300 shadow'
+                    : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-100'
+                }`}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Tab Content */}
+        <div className="flex-1 overflow-y-auto p-5 space-y-6">
+          {activeTab === 'stickers' && (
+            <>
+              {/* Backdrop Switcher */}
+              <div className="rounded-2xl bg-slate-50 border border-slate-200 p-4">
+                <h3 className="text-sm font-black text-slate-800 mb-3">
+                  🖼️ Scene Backdrops
+                </h3>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  {V2_BACKDROPS.map((bd) => {
+                    const isOwned = ownedBackdrops.has(bd.id);
+                    const isSelected = activeBackdrop === bd.id;
+                    return (
+                      <div
+                        key={bd.id}
+                        className={`rounded-2xl p-3 border-2 flex flex-col justify-between gap-2 ${
+                          isSelected
+                            ? 'border-emerald-500 bg-emerald-50'
+                            : 'border-slate-200 bg-white'
+                        }`}
+                      >
+                        <div className="flex items-center gap-2">
+                          <span className="text-2xl">{bd.emoji}</span>
+                          <span className="text-xs font-extrabold text-slate-800">
+                            {bd.titleEn}
+                          </span>
+                        </div>
+                        {isOwned ? (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              playTap(isMuted);
+                              onSelectBackdrop?.(bd.id);
+                            }}
+                            className={`w-full rounded-xl py-1.5 text-xs font-extrabold transition cursor-pointer ${
+                              isSelected
+                                ? 'bg-emerald-600 text-white'
+                                : 'bg-slate-900 hover:bg-slate-800 text-white'
+                            }`}
+                          >
+                            {isSelected ? '✓ Active' : 'Use Scene'}
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => handleBuy('backdrop', bd)}
+                            className="w-full rounded-xl py-1.5 text-xs font-extrabold bg-amber-400 hover:bg-amber-300 text-slate-950 transition cursor-pointer"
+                          >
+                            Unlock ⭐ {bd.costStars}
+                          </button>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Stickers Grid */}
+              <div>
+                <h3 className="text-sm font-black text-slate-800 mb-3">
+                  🌟 Collectible Stickers ({ownedStickers.size} / {V2_STICKERS.length})
+                </h3>
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+                  {V2_STICKERS.map((sticker) => {
+                    const isOwned = ownedStickers.has(sticker.id);
+                    const isPinned = pinnedIds.has(sticker.id);
+                    const rarityStyle =
+                      RARITY_BADGE[sticker.rarity] || RARITY_BADGE.rare;
+
+                    return (
+                      <div
+                        key={sticker.id}
+                        className={`rounded-2xl border-2 p-3 flex flex-col justify-between gap-2 transition ${
+                          isOwned
+                            ? 'border-amber-300 bg-amber-50/40'
+                            : 'border-slate-200 bg-white'
+                        }`}
+                      >
+                        <div className="flex items-start justify-between gap-1">
+                          <span className="text-4xl">{sticker.emoji}</span>
+                          <span
+                            className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full border ${rarityStyle}`}
+                          >
+                            {sticker.rarity}
+                          </span>
+                        </div>
+
+                        <div>
+                          <div className="text-sm font-extrabold text-slate-900">
+                            {sticker.titleEn}
+                          </div>
+                          {sticker.dropDay && !isOwned && (
+                            <div className="text-[11px] font-bold text-indigo-600">
+                              🎁 Day {sticker.dropDay} Capsule
+                            </div>
+                          )}
+                        </div>
+
+                        {isOwned ? (
+                          <div className="flex gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                playCartoonSfx(sticker.sfx || 'pop', isMuted);
+                                if (!isMuted && sticker.voiceLineEn) {
+                                  speakEnglish(sticker.voiceLineEn);
+                                }
+                              }}
+                              className="rounded-xl bg-slate-100 hover:bg-slate-200 px-2.5 py-1.5 text-xs font-bold text-slate-700 cursor-pointer"
+                              title="Play sticker sound"
+                            >
+                              🔊
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                playTap(isMuted);
+                                onTogglePinSticker?.(sticker.id);
+                              }}
+                              className={`flex-1 rounded-xl py-1.5 px-2 text-xs font-extrabold transition cursor-pointer ${
+                                isPinned
+                                  ? 'bg-emerald-600 text-white'
+                                  : 'bg-slate-900 hover:bg-slate-800 text-white'
+                              }`}
+                            >
+                              {isPinned ? '📌 Pinned' : 'Pin to My Screen'}
+                            </button>
+                          </div>
+                        ) : sticker.costStars > 0 ? (
+                          <button
+                            type="button"
+                            onClick={() => handleBuy('sticker', sticker)}
+                            className="w-full rounded-xl py-1.5 text-xs font-extrabold bg-amber-400 hover:bg-amber-300 text-slate-950 transition cursor-pointer"
+                          >
+                            Buy ⭐ {sticker.costStars}
+                          </button>
+                        ) : (
+                          <div className="rounded-xl bg-slate-100 text-slate-500 text-center py-1.5 text-xs font-bold">
+                            Day {sticker.dropDay} Drop
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </>
+          )}
+
+          {activeTab === 'cinema' && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {V2_PRAISE_EPISODES.map((ep) => {
+                const isUnlocked = unlockedEpisodes.has(ep.id);
+                return (
+                  <div
+                    key={ep.id}
+                    className={`rounded-2xl border-2 p-4 flex flex-col justify-between gap-3 ${
+                      isUnlocked
+                        ? 'border-fuchsia-300 bg-fuchsia-50/50'
+                        : 'border-slate-200 bg-white'
+                    }`}
+                  >
+                    <div className="flex items-start gap-3">
+                      <span className="text-4xl">{ep.emoji}</span>
+                      <div>
+                        <div className="text-xs font-black uppercase text-fuchsia-700">
+                          Episode {ep.number} • Day {ep.unlockDay}
+                        </div>
+                        <h4 className="text-base font-black text-slate-900">
+                          {ep.titleEn}
+                        </h4>
+                        <p className="text-xs font-semibold text-slate-600 mt-0.5">
+                          4 animated scenes starring Deniz!
+                        </p>
+                      </div>
+                    </div>
+
+                    {isUnlocked ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          playTap(isMuted);
+                          onOpenEpisode?.(ep.id);
+                        }}
+                        className="w-full rounded-xl bg-fuchsia-600 hover:bg-fuchsia-500 text-white font-extrabold py-2 text-sm shadow transition cursor-pointer"
+                      >
+                        ▶ Watch Episode
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => handleBuy('episode', ep)}
+                        className="w-full rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold py-2 text-sm shadow transition cursor-pointer"
+                      >
+                        Early Unlock ⭐ {ep.costStars}
+                      </button>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          {activeTab === 'pet' && (
+            <div className="space-y-5">
+              {/* Sparky Status Card */}
+              <div className="rounded-2xl bg-gradient-to-r from-emerald-50 to-teal-50 border-2 border-emerald-300 p-4 flex flex-wrap items-center justify-between gap-4">
+                <div className="flex items-center gap-3">
+                  <span className="text-5xl">{petStage.emoji}</span>
+                  <div>
+                    <div className="text-xs font-black uppercase text-emerald-700">
+                      Stage {petStage.stage} / 5
+                    </div>
+                    <h3 className="text-lg font-black text-slate-900">
+                      {petStage.nameEn}
+                    </h3>
+                    <p className="text-xs font-bold text-slate-600">
+                      {petStage.taglineEn}
+                    </p>
+                  </div>
+                </div>
+                <div className="text-right">
+                  <div className="text-lg font-black text-emerald-700">
+                    {petXp} XP
+                  </div>
+                  <div className="text-xs font-bold text-slate-500">
+                    {nextStage
+                      ? `${nextStage.xpRequired - petXp} XP to ${nextStage.nameEn}`
+                      : 'Max Evolution Reached!'}
+                  </div>
+                </div>
+              </div>
+
+              {/* Pet Treats & Gear */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {V2_PET_ITEMS.map((item) => (
+                  <div
+                    key={item.id}
+                    className="rounded-2xl border-2 border-slate-200 bg-white p-4 flex items-center justify-between gap-3"
+                  >
+                    <div className="flex items-center gap-3">
+                      <span className="text-4xl">{item.emoji}</span>
+                      <div>
+                        <div className="text-sm font-black text-slate-900">
+                          {item.titleEn}
+                        </div>
+                        <div className="text-xs font-bold text-emerald-600">
+                          +{item.xpGain} Sparky XP
+                        </div>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleBuy('petItem', item)}
+                      className="rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold px-3.5 py-2 text-xs shadow transition cursor-pointer"
+                    >
+                      Feed ⭐ {item.costStars}
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {activeTab === 'tickets' && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {V2_FAMILY_COUPONS.map((coupon) => {
+                const isRedeemed = redeemedCoupons.has(coupon.id);
+                return (
+                  <div
+                    key={coupon.id}
+                    className={`rounded-2xl border-2 p-4 flex flex-col justify-between gap-3 ${
+                      isRedeemed
+                        ? 'border-amber-400 bg-amber-50'
+                        : 'border-slate-200 bg-white'
+                    }`}
+                  >
+                    <div className="flex items-start gap-3">
+                      <span className="text-4xl">{coupon.emoji}</span>
+                      <div>
+                        <h4 className="text-base font-black text-slate-900">
+                          {coupon.titleEn}
+                        </h4>
+                        <p className="text-xs font-semibold text-slate-600 mt-0.5">
+                          {coupon.descEn}
+                        </p>
+                      </div>
+                    </div>
+
+                    {isRedeemed ? (
+                      <div className="rounded-xl bg-emerald-100 text-emerald-800 border border-emerald-300 text-center py-2 text-xs font-black">
+                        🎟️ Ticket Claimed! Show Mom or Dad!
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => handleBuy('coupon', coupon)}
+                        className="w-full rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold py-2 text-sm shadow transition cursor-pointer"
+                      >
+                        Claim Ticket ⭐ {coupon.costStars}
+                      </button>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

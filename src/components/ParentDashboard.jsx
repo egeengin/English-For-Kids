@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   ShieldCheck,
   Award,
@@ -35,6 +35,8 @@ import { getWeeklySummary, getAllReviewItems, addWordToReview } from '../utils/r
 import { readDailyLogs } from '../utils/dailyMemory';
 import { loadCompletedSet } from '../utils/seenTracker';
 import { exportStateSnapshot, validateImportedState } from '../utils/storage';
+import { V2_UNITS, V2_DAY_SCHEDULE, getCumulativeVocabularySet } from '../data/v2WordSchedule';
+import { V2_FAMILY_COUPONS } from '../data/v2RewardsData';
 import FamilySyncPanel from './FamilySyncPanel';
 
 export default function ParentDashboard({
@@ -65,6 +67,12 @@ export default function ParentDashboard({
   onCreateProfile,
   onImportBackup,
   onOpenCertificate,
+  v2Journey = null,
+  availableStars = 0,
+  onSetV2PlacementDay,
+  onGrantBonusStars,
+  onFulfillCoupon,
+  onLaunchClassicTab,
 }) {
   // Child Profile & Gemini AI state
   const [profileName, setProfileName] = useState(childName);
@@ -89,6 +97,15 @@ export default function ParentDashboard({
   const [formSuccess, setFormSuccess] = useState(false);
   const [selectedLogDate, setSelectedLogDate] = useState(null);
   const [activeTab, setActiveTab] = useState('overview'); // 'overview' | 'profile' | 'gemini' | 'words' | 'add'
+  const [selectedPlacementDay, setSelectedPlacementDay] = useState(
+    Math.max(1, Math.min(36, Number(v2Journey?.currentDayNumber) || 1))
+  );
+
+  useEffect(() => {
+    if (v2Journey?.currentDayNumber) {
+      setSelectedPlacementDay(Math.max(1, Math.min(36, Number(v2Journey.currentDayNumber))));
+    }
+  }, [v2Journey?.currentDayNumber]);
 
   // Map all curriculum items for lookup
   const allCurriculumItems = [
@@ -341,6 +358,233 @@ export default function ParentDashboard({
       {/* Tab 1: Overview & Metrics */}
       {activeTab === 'overview' && (
         <div className="space-y-6 animate-fadeIn">
+          {/* Version 2 Single-Track Journey Controls */}
+          {(() => {
+            const currentV2Day = Math.max(1, Math.min(36, Number(v2Journey?.currentDayNumber) || 1));
+            const currentDayEntry =
+              V2_DAY_SCHEDULE.find((d) => d.dayNumber === currentV2Day) || V2_DAY_SCHEDULE[0];
+            const currentUnitEntry =
+              V2_UNITS.find((u) => u.number === currentDayEntry?.unitNumber) || V2_UNITS[0];
+            const unlockedWordCount = getCumulativeVocabularySet(currentV2Day).size;
+            const lifetimeStars = appState?.stars || 0;
+            const v1BackupStatus =
+              typeof window !== 'undefined' && window.localStorage.getItem('lego_english_v1_backup')
+                ? 'Saved'
+                : 'Clean Start';
+            const redeemedCouponsList = Array.isArray(v2Journey?.redeemedCoupons)
+              ? v2Journey.redeemedCoupons
+              : [];
+
+            return (
+              <div className="bg-gradient-to-br from-sky-50 via-white to-indigo-50 border-4 border-sky-400 rounded-3xl p-4 sm:p-6 shadow-md space-y-5">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <h3 className="font-display font-black text-lg sm:text-xl text-slate-900">
+                        🚀 Version 2 Single-Track Journey Controls
+                      </h3>
+                      <span className="px-2.5 py-0.5 rounded-full bg-sky-600 text-white font-display font-black text-xs">
+                        v2.0
+                      </span>
+                    </div>
+                    <p className="text-xs sm:text-sm text-slate-600 font-bold mt-0.5">
+                      Unit {currentUnitEntry.number}: {currentUnitEntry.titleEn} · Day {currentV2Day} of 36 ({currentDayEntry.titleEn})
+                    </p>
+                  </div>
+
+                  {onGrantBonusStars && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        playSuccessChime(isMuted);
+                        onGrantBonusStars(10);
+                      }}
+                      className="px-4 py-2 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-display font-black text-xs sm:text-sm border-2 border-amber-500 shadow-xs cursor-pointer transition"
+                    >
+                      +10 ⭐ Bravo Bonus
+                    </button>
+                  )}
+                </div>
+
+                {/* V2 Summary Metrics */}
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+                  <div className="bg-white border-2 border-sky-200 rounded-2xl p-3">
+                    <div className="text-slate-500 font-bold">Current Position</div>
+                    <div className="font-display font-black text-base text-sky-900 mt-0.5">
+                      Day {currentV2Day} / 36
+                    </div>
+                    <div className="text-[11px] font-bold text-sky-700">
+                      {currentUnitEntry.emoji} Unit {currentUnitEntry.number}
+                    </div>
+                  </div>
+
+                  <div className="bg-white border-2 border-emerald-200 rounded-2xl p-3">
+                    <div className="text-slate-500 font-bold">Words Unlocked</div>
+                    <div className="font-display font-black text-base text-emerald-800 mt-0.5">
+                      {unlockedWordCount} words
+                    </div>
+                    <div className="text-[11px] font-bold text-emerald-700">
+                      Cumulative V2 Set
+                    </div>
+                  </div>
+
+                  <div className="bg-white border-2 border-amber-200 rounded-2xl p-3">
+                    <div className="text-slate-500 font-bold">Stars (Lifetime / Shop)</div>
+                    <div className="font-display font-black text-base text-amber-800 mt-0.5">
+                      ⭐ {lifetimeStars} / {availableStars}
+                    </div>
+                    <div className="text-[11px] font-bold text-amber-700">
+                      Total Earned vs Spendable
+                    </div>
+                  </div>
+
+                  <div className="bg-white border-2 border-indigo-200 rounded-2xl p-3">
+                    <div className="text-slate-500 font-bold">V1 Backup Status</div>
+                    <div className="font-display font-black text-base text-indigo-900 mt-0.5">
+                      {v1BackupStatus}
+                    </div>
+                    <div className="text-[11px] font-bold text-indigo-700">
+                      Safe Migration Snapshot
+                    </div>
+                  </div>
+                </div>
+
+                {/* Level / Starting Day Selector */}
+                <div className="bg-white border-2 border-slate-200 rounded-2xl p-3.5 sm:p-4 space-y-2.5">
+                  <label
+                    htmlFor="v2-placement-day-select"
+                    className="block font-display font-black text-xs sm:text-sm text-slate-800"
+                  >
+                    🎯 Level / Starting Day Selector
+                  </label>
+                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                    <select
+                      id="v2-placement-day-select"
+                      value={selectedPlacementDay}
+                      onChange={(e) => setSelectedPlacementDay(Number(e.target.value))}
+                      className="flex-1 px-3 py-2 rounded-xl border-2 border-slate-300 bg-slate-50 text-slate-900 font-bold text-xs sm:text-sm focus:outline-none focus:border-sky-500"
+                    >
+                      {V2_DAY_SCHEDULE.map((day) => (
+                        <option key={day.dayNumber} value={day.dayNumber}>
+                          Unit {day.unitNumber} · Day {day.dayNumber}: {day.titleEn}
+                        </option>
+                      ))}
+                    </select>
+                    <button
+                      type="button"
+                      disabled={!onSetV2PlacementDay}
+                      onClick={() => {
+                        playSuccessChime(isMuted);
+                        onSetV2PlacementDay?.(selectedPlacementDay);
+                      }}
+                      className="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 disabled:opacity-50 text-white font-display font-black text-xs sm:text-sm border-2 border-sky-800 cursor-pointer transition whitespace-nowrap"
+                    >
+                      Apply Level
+                    </button>
+                  </div>
+                </div>
+
+                {/* Redeemed Golden Tickets */}
+                <div className="bg-white border-2 border-amber-200 rounded-2xl p-3.5 sm:p-4 space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <h4 className="font-display font-black text-xs sm:text-sm text-slate-800">
+                      🎟️ Redeemed Golden Tickets ({redeemedCouponsList.length})
+                    </h4>
+                  </div>
+                  {redeemedCouponsList.length === 0 ? (
+                    <p className="text-xs text-slate-500 font-bold">
+                      No Golden Tickets redeemed yet. {childName} can trade stars for family coupons in the Star Shop!
+                    </p>
+                  ) : (
+                    <div className="space-y-2">
+                      {redeemedCouponsList.map((coupon, idx) => {
+                        const couponId = typeof coupon === 'string' ? coupon : coupon?.id;
+                        const couponMeta = V2_FAMILY_COUPONS.find((c) => c.id === couponId);
+                        const couponKey =
+                          typeof coupon === 'string'
+                            ? coupon
+                            : coupon?.key || coupon?.redeemedAt || coupon?.id || `coupon-${idx}`;
+                        const isFulfilled = Boolean(typeof coupon === 'object' && coupon?.fulfilled);
+
+                        return (
+                          <div
+                            key={`${couponKey}-${idx}`}
+                            className={`flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl border text-xs ${
+                              isFulfilled
+                                ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                                : 'bg-amber-50 border-amber-200 text-slate-900'
+                            }`}
+                          >
+                            <div className="flex items-center gap-2 min-w-0">
+                              <span className="text-lg">{couponMeta?.emoji || '🎟️'}</span>
+                              <div>
+                                <div className="font-black">
+                                  {couponMeta?.titleEn || couponId || 'Family Coupon'}
+                                </div>
+                                {typeof coupon === 'object' && coupon?.redeemedAt && (
+                                  <div className="text-[11px] text-slate-500 font-bold">
+                                    Redeemed {new Date(coupon.redeemedAt).toLocaleDateString()}
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+
+                            {isFulfilled ? (
+                              <span className="px-2.5 py-1 rounded-lg bg-emerald-200/70 text-emerald-900 font-black text-[11px]">
+                                Fulfilled ✓
+                              </span>
+                            ) : (
+                              onFulfillCoupon && (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    playSuccessChime(isMuted);
+                                    onFulfillCoupon(couponKey);
+                                  }}
+                                  className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-display font-black text-[11px] cursor-pointer transition"
+                                >
+                                  Mark Fulfilled ✓
+                                </button>
+                              )
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+
+                {/* Classic Extra Activities */}
+                {onLaunchClassicTab && (
+                  <div className="bg-white border-2 border-slate-200 rounded-2xl p-3.5 sm:p-4 space-y-2">
+                    <div className="font-display font-black text-xs sm:text-sm text-slate-800">
+                      🧰 Classic Extra Activities (Optional V1 Tools)
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      {[
+                        { id: 'books', label: '📚 Mini Books' },
+                        { id: 'phonics', label: '🔤 Phonics Lab' },
+                        { id: 'discovery', label: '🧭 Discovery' },
+                        { id: 'collection', label: '🃏 Word Cards' },
+                      ].map((tool) => (
+                        <button
+                          key={tool.id}
+                          type="button"
+                          onClick={() => {
+                            playTap(isMuted);
+                            onLaunchClassicTab(tool.id);
+                          }}
+                          className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 font-display font-bold text-xs cursor-pointer transition"
+                        >
+                          {tool.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            );
+          })()}
           {(() => {
             const logs = readDailyLogs();
             const entries = Object.entries(logs).sort().reverse();

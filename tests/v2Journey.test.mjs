@@ -1,0 +1,283 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+
+import {
+  V2_UNITS,
+  V2_DAY_SCHEDULE,
+  findUnknownTokensForDay,
+  getCumulativeVocabularySet,
+} from '../src/data/v2WordSchedule.js';
+import {
+  V2_CURRICULUM_DAYS,
+  getV2DayByNumber,
+  getWarmupItemsForDay,
+} from '../src/data/v2CurriculumData.js';
+import {
+  V2_STICKERS,
+  V2_BACKDROPS,
+  V2_PET_STAGES,
+  V2_PET_ITEMS,
+  V2_FAMILY_COUPONS,
+  V2_PRAISE_EPISODES,
+  getPetStageForXp,
+  getCapsuleStickerForDay,
+} from '../src/data/v2RewardsData.js';
+import {
+  DEFAULT_DENIZ_START_DAY,
+  ensureV2JourneyState,
+  getAvailableStars,
+  completeV2DaySession,
+  setV2PlacementDay,
+  purchaseV2ShopItem,
+  togglePinV2Sticker,
+  movePinnedV2Sticker,
+  grantParentBonusStars,
+  fulfillV2FamilyCoupon,
+} from '../src/utils/v2Migration.js';
+import { captureProgress, hasProgress, mergeProgress, MAIN_KEY } from '../src/utils/familyProgress.js';
+import { cleanTextForTTS } from '../src/utils/speech.js';
+
+test('V2 Curriculum: 36 linear days, 6 units, Checkpoints, and 36 unique YouTube videoIds', () => {
+  assert.equal(V2_UNITS.length, 6);
+  assert.equal(V2_DAY_SCHEDULE.length, 36);
+  assert.equal(V2_CURRICULUM_DAYS.length, 36);
+
+  const seenVideoIds = new Set();
+  for (let i = 0; i < 36; i++) {
+    const day = V2_CURRICULUM_DAYS[i];
+    assert.equal(day.dayNumber, i + 1);
+    assert.equal(day.newWords.length, 6, `Day ${day.dayNumber} must have 6 newWords`);
+    assert.equal(day.miniChantLines.length, 4, `Day ${day.dayNumber} must have 4 miniChantLines`);
+    assert.equal(day.questions.length, 8, `Day ${day.dayNumber} must have 8 questions`);
+    assert.equal(day.sentenceBuilder.length, 3, `Day ${day.dayNumber} must have 3 sentenceBuilder items`);
+    assert.equal(day.speakTargets.length, 4, `Day ${day.dayNumber} must have 4 speakTargets`);
+
+    const isCheckpoint = (i + 1) % 6 === 0;
+    assert.equal(Boolean(day.isCheckpoint), isCheckpoint, `Day ${day.dayNumber} checkpoint mismatch`);
+    if (isCheckpoint) {
+      assert.ok(day.praiseEpisodeId, `Checkpoint Day ${day.dayNumber} must have praiseEpisodeId`);
+    }
+
+    assert.ok(day.youtubeClip?.videoId, `Day ${day.dayNumber} missing YouTube videoId`);
+    assert.equal(seenVideoIds.has(day.youtubeClip.videoId), false, `Duplicate YouTube videoId on Day ${day.dayNumber}`);
+    seenVideoIds.add(day.youtubeClip.videoId);
+  }
+});
+
+test('V2 Curriculum: 100% cumulative vocabulary enforcement across all 36 days', () => {
+  for (const day of V2_CURRICULUM_DAYS) {
+    const n = day.dayNumber;
+    const assertKnown = (label, text) => {
+      const unk = findUnknownTokensForDay(n, text);
+      assert.deepEqual(unk, [], `Unknown tokens on Day ${n} (${label}): ${unk.join(', ')} in "${text}"`);
+    };
+
+    for (const w of day.newWords) {
+      assertKnown('newWord.en', w.en);
+      assertKnown('newWord.exampleEn', w.exampleEn);
+    }
+    for (const c of day.miniChantLines) {
+      assertKnown('miniChantLines.en', c.en);
+    }
+    for (const q of day.questions) {
+      assertKnown('q.promptEn', q.promptEn);
+      if (q.audioPromptEn) assertKnown('q.audioPromptEn', q.audioPromptEn);
+      assert.equal(q.options.length, 3, `Question ${q.id} must have 3 options`);
+      assert.equal(q.options.filter((o) => o.isCorrect).length, 1, `Question ${q.id} must have 1 correct option`);
+      for (const opt of q.options) {
+        assertKnown('opt.textEn', opt.textEn);
+      }
+    }
+    for (const sb of day.sentenceBuilder) {
+      assertKnown('sentenceBuilder.fullEn', sb.fullEn);
+      assert.equal(sb.targetWords.join(' '), sb.fullEn, `SentenceBuilder mismatch on Day ${n}: ${sb.id}`);
+    }
+    for (const st of day.speakTargets) {
+      assertKnown('speakTargets.en', st.en);
+    }
+  }
+});
+
+test('V2 Curriculum: zero visual giveaways (no emojis or images on quiz options)', () => {
+  const emojiRegex = /[\p{Extended_Pictographic}]/u;
+  for (const day of V2_CURRICULUM_DAYS) {
+    for (const q of day.questions) {
+      for (const opt of q.options) {
+        assert.equal(opt.emoji, undefined, `Option ${opt.id} in ${q.id} must not have emoji property`);
+        assert.equal(opt.image, undefined, `Option ${opt.id} in ${q.id} must not have image property`);
+        assert.equal(emojiRegex.test(opt.textEn || ''), false, `Option textEn in ${q.id} must not contain emojis: ${opt.textEn}`);
+      }
+    }
+  }
+});
+
+test('V2 Curriculum: spiral review questions and warm-up items come strictly from Days 1..N-1', () => {
+  assert.deepEqual(getWarmupItemsForDay(1, []), []);
+  for (let n = 2; n <= 36; n++) {
+    const day = getV2DayByNumber(n);
+    const reviewCount = day.questions.filter((q) => q.isReview).length;
+    assert.ok(reviewCount >= 3, `Day ${n} must have at least 3 spiral review questions, got ${reviewCount}`);
+
+    const priorVocab = getCumulativeVocabularySet(n - 1);
+    const warmup = getWarmupItemsForDay(n, [
+      { word: 'Red', emoji: '🔴', tr: 'Kırmızı', misses: 2 },
+      { word: 'Grandmaster', emoji: '🏆', tr: 'Büyük Usta', misses: 5 }, // future word on early days
+    ]);
+    assert.equal(warmup.length, 3, `Day ${n} warm-up must return 3 items`);
+    for (const item of warmup) {
+      const unk = findUnknownTokensForDay(n - 1, item.en);
+      assert.deepEqual(unk, [], `Warmup item "${item.en}" on Day ${n} must be taught in Days 1..${n - 1} (priorVocab size ${priorVocab.size})`);
+    }
+  }
+});
+
+test('V2 Migration: preserves V1 progress, places Deniz at >= Day 7, saves backup, and keeps empty-device sync working', () => {
+  const store = new Map();
+  const storage = {
+    getItem: (k) => (store.has(k) ? store.get(k) : null),
+    setItem: (k, v) => store.set(k, String(v)),
+    removeItem: (k) => store.delete(k),
+  };
+
+  // 1. Fresh empty Deniz device: stars remain 0 and hasProgress() is false so Google auto-sync works
+  const emptyMigrated = ensureV2JourneyState({ childName: 'Deniz', stars: 0, bricks: 4 }, storage);
+  assert.equal(emptyMigrated.stars, 0);
+  assert.equal(emptyMigrated.v2Journey.currentDayNumber, DEFAULT_DENIZ_START_DAY);
+  assert.equal(emptyMigrated.v2Journey.completedDays['1'].migratedBaseline, true);
+  assert.equal(emptyMigrated.v2Journey.completedDays['6'].migratedBaseline, true);
+  storage.setItem(MAIN_KEY, JSON.stringify(emptyMigrated));
+  assert.equal(hasProgress(captureProgress(storage)), false);
+
+  // 2. Existing V1 Deniz device with stars + questProgress beyond Day 7
+  store.clear();
+  const v1State = {
+    childName: 'Deniz',
+    stars: 42,
+    bricks: 12,
+    streak: 5,
+    masteredWords: ['c1', 'c2'],
+    questProgress: {
+      'day-1': { learn: true, song: true, quiz: true, speak: true },
+      'level-2': { learn: true, song: true, quiz: true, speak: true }, // maps to Day 7
+    },
+  };
+  storage.setItem(MAIN_KEY, JSON.stringify(v1State));
+  const migratedDeniz = ensureV2JourneyState(v1State, storage);
+  assert.equal(migratedDeniz.stars, 42);
+  assert.equal(migratedDeniz.bricks, 12);
+  assert.equal(migratedDeniz.streak, 5);
+  assert.deepEqual(migratedDeniz.masteredWords, ['c1', 'c2']);
+  assert.ok(storage.getItem('lego_english_v1_backup'), 'Must save raw V1 backup');
+  assert.equal(migratedDeniz.v2Journey.completedDays['7'].stars, 3);
+  assert.equal(migratedDeniz.v2Journey.currentDayNumber, 8);
+});
+
+test('V2 Cloud Sync: two devices completing different V2 days merge cleanly', () => {
+  const baseState = ensureV2JourneyState({ childName: 'Deniz', stars: 10 });
+  const devAState = completeV2DaySession(baseState, {
+    dayNumber: 7,
+    accuracy: 100,
+    starsEarned: 10,
+    earnedStickerId: 'gold_star_cup',
+  });
+  const devBState = completeV2DaySession(baseState, {
+    dayNumber: 8,
+    accuracy: 90,
+    starsEarned: 10,
+  });
+
+  const snap = (s) => ({ version: 1, state: { stars: s.stars, v2Journey: s.v2Journey }, activity: {} });
+  const merged = mergeProgress(snap(baseState), snap(devAState), snap(devBState));
+  assert.equal(merged.state.v2Journey.completedDays['7'].accuracy, 100);
+  assert.equal(merged.state.v2Journey.completedDays['8'].accuracy, 90);
+});
+
+test('V2 Rewards, Star Shop, Pet Evolution, and Parent Placement work immutably', () => {
+  let state = ensureV2JourneyState({ childName: 'Deniz', stars: 50 });
+  const initialAvailable = getAvailableStars(state);
+  assert.equal(initialAvailable, 50 + state.v2Journey.bonusStars);
+
+  // Purchase a sticker without reducing lifetime state.stars
+  const sticker = V2_STICKERS.find((s) => s.costStars > 0);
+  state = purchaseV2ShopItem(state, { kind: 'sticker', itemId: sticker.id, costStars: sticker.costStars });
+  assert.equal(state.stars, 50);
+  assert.equal(getAvailableStars(state), initialAvailable - sticker.costStars);
+  assert.ok(state.v2Journey.ownedStickers.includes(sticker.id));
+  assert.ok(state.v2Journey.placedStickers[sticker.id], 'Purchased sticker auto-pins to screen');
+
+  // Toggle pin & move sticker
+  const moved = movePinnedV2Sticker(state.v2Journey, sticker.id, { x: 40, y: 30 });
+  assert.deepEqual(moved.placedStickers[sticker.id], { x: 40, y: 30 });
+  const unpinned = togglePinV2Sticker(moved, sticker.id);
+  assert.equal(unpinned.placedStickers[sticker.id], undefined);
+
+  // Pet evolution & bonus stars & coupons
+  assert.equal(getPetStageForXp(0).stage, 1);
+  assert.equal(getPetStageForXp(280).stage, 5);
+  assert.ok(getCapsuleStickerForDay(6, []));
+
+  const boosted = grantParentBonusStars(state.v2Journey, 15);
+  assert.equal(boosted.bonusStars, state.v2Journey.bonusStars + 15);
+
+  const placed = setV2PlacementDay(boosted, 15);
+  assert.equal(placed.currentDayNumber, 15);
+  assert.ok(placed.completedDays['14']);
+
+  const coupon = V2_FAMILY_COUPONS[0];
+  state = purchaseV2ShopItem(state, { kind: 'coupon', itemId: coupon.id, costStars: coupon.costStars });
+  const key = state.v2Journey.redeemedCoupons[0].key;
+  const fulfilled = fulfillV2FamilyCoupon(state.v2Journey, key);
+  assert.equal(fulfilled.redeemedCoupons[0].fulfilled, true);
+
+  assert.equal(V2_BACKDROPS.length, 4);
+  assert.equal(V2_PET_STAGES.length, 5);
+  assert.equal(V2_PET_ITEMS.length, 4);
+  assert.equal(V2_PRAISE_EPISODES.length, 6);
+});
+
+test('V2 Audio Integrity: 100% of V2 curriculum & Deniz Praise Cinema clips exist in manifest.json on disk', () => {
+  const manifest = JSON.parse(fs.readFileSync('public/audio/manifest.json', 'utf8'));
+  const lowerMap = new Map();
+  const noPunctMap = new Map();
+  for (const [k, asset] of Object.entries(manifest)) {
+    const lk = k.replace(/[’‘]/g, "'").replace(/[“”]/g, '"').toLowerCase();
+    lowerMap.set(lk, asset);
+    const noPunct = lk.replace(/[.,!?:;]+$/g, '');
+    if (!noPunctMap.has(noPunct)) noPunctMap.set(noPunct, asset);
+  }
+
+  const assertAudio = (phrase, ctx) => {
+    const clean = cleanTextForTTS(phrase);
+    if (!clean) return;
+    const lk = `en:${clean}`.replace(/[’‘]/g, "'").replace(/[“”]/g, '"').toLowerCase();
+    const asset = manifest[`en:${clean}`] || lowerMap.get(lk) || noPunctMap.get(lk.replace(/[.,!?:;]+$/g, ''));
+    assert.ok(asset, `Missing V2 audio for [${ctx}]: "${clean}"`);
+    const m4a = path.join('public', `${asset}.m4a`);
+    assert.ok(fs.existsSync(m4a), `Missing V2 .m4a file: ${m4a}`);
+    assert.ok(fs.statSync(m4a).size > 200, `Empty V2 .m4a file: ${m4a}`);
+  };
+
+  for (const day of V2_CURRICULUM_DAYS) {
+    assertAudio(day.titleEn, `Day ${day.dayNumber} title`);
+    for (const w of day.newWords) {
+      assertAudio(w.en, `Day ${day.dayNumber} word`);
+      assertAudio(w.exampleEn, `Day ${day.dayNumber} example`);
+    }
+    for (const c of day.miniChantLines) assertAudio(c.en, `Day ${day.dayNumber} chant`);
+    for (const q of day.questions) {
+      assertAudio(q.promptEn, `Day ${day.dayNumber} prompt`);
+      if (q.audioPromptEn) assertAudio(q.audioPromptEn, `Day ${day.dayNumber} audioPrompt`);
+      for (const opt of q.options) assertAudio(opt.textEn, `Day ${day.dayNumber} opt`);
+    }
+    for (const sb of day.sentenceBuilder) assertAudio(sb.fullEn, `Day ${day.dayNumber} sb`);
+    for (const st of day.speakTargets) assertAudio(st.en, `Day ${day.dayNumber} speak`);
+  }
+
+  for (const ep of V2_PRAISE_EPISODES) {
+    for (const sc of ep.scenes) {
+      assertAudio(sc.narrationEn, `Praise ${ep.id} ${sc.sceneId}`);
+    }
+  }
+});

@@ -10,6 +10,12 @@ import { getStoryWorlds } from '../src/data/storyData.js';
 import { VOCAB_BANK_500 } from '../src/data/vocabularyBank500.js';
 import { DAY_LESSONS } from '../src/data/dailyLessonsData.js';
 import { ISLAND_STOPS_BY_DAY_ID } from '../src/data/islandMapData.js';
+import { V2_CURRICULUM_DAYS } from '../src/data/v2CurriculumData.js';
+import {
+  V2_STICKERS,
+  V2_PET_ITEMS,
+  V2_PRAISE_EPISODES,
+} from '../src/data/v2RewardsData.js';
 import { LEO_MISSIONS, getOfflineLeoResponse } from '../src/utils/gemini.js';
 import { cleanTextForTTS } from '../src/utils/speech.js';
 import { isPureTurkishText, splitBilingualSegments } from '../src/utils/bilingualSpeech.js';
@@ -457,6 +463,51 @@ for (const phrase of [
 for (let streak = 1; streak <= 30; streak++) {
   add(`You are on a ${streak}-day streak!`);
 }
+
+// 27. Version 2.0 Single-Track Curriculum, Stickers, Pet & Deniz Praise Cinema
+for (const day of V2_CURRICULUM_DAYS || []) {
+  add(day.titleEn);
+  add(`Day ${day.dayNumber}: ${day.titleEn}`);
+  for (const w of day.newWords || []) {
+    add(w.en);
+    add(w.exampleEn);
+  }
+  for (const c of day.miniChantLines || []) {
+    add(c.en);
+  }
+  for (const q of day.questions || []) {
+    add(q.promptEn);
+    if (q.audioPromptEn) add(q.audioPromptEn);
+    for (const opt of q.options || []) {
+      add(opt.textEn);
+    }
+  }
+  for (const sb of day.sentenceBuilder || []) {
+    add(sb.fullEn);
+    for (const word of sb.targetWords || []) {
+      add(word.replace(/[.,!?:;]+$/g, ''));
+    }
+  }
+  for (const st of day.speakTargets || []) {
+    add(st.en);
+  }
+}
+
+for (const sticker of V2_STICKERS || []) {
+  add(sticker.voiceLineEn);
+}
+for (const petItem of V2_PET_ITEMS || []) {
+  add(petItem.voiceLineEn);
+}
+for (const ep of V2_PRAISE_EPISODES || []) {
+  add(ep.titleEn);
+  for (const scene of ep.scenes || []) {
+    add(scene.headlineEn);
+    add(scene.narrationEn);
+  }
+}
+add('Great! Tap the green button to finish!');
+add('Try again! Tap Listen or Speak again!');
 
 const all = [...en].map((t) => {
   const entry = {

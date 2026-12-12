@@ -6,7 +6,6 @@ const GameArena = lazy(() => import('./components/GameArena'));
 const ParentDashboard = lazy(() => import('./components/ParentDashboard'));
 const MathGateModal = lazy(() => import('./components/MathGateModal'));
 const BreakModal = lazy(() => import('./components/BreakModal'));
-const AdventureIsland = lazy(() => import('./components/AdventureIsland'));
 const ArcadeHub = lazy(() => import('./components/ArcadeHub'));
 const SceneExplorer = lazy(() => import('./components/SceneExplorer'));
 const StoryAdventure = lazy(() => import('./components/StoryAdventure'));
@@ -29,17 +28,38 @@ const LevelDiscoveryGame = lazy(() => import('./components/LevelDiscoveryGame'))
 const SillySentenceGame = lazy(() => import('./components/SillySentenceGame'));
 const PrintableMissionSheetModal = lazy(() => import('./components/PrintableMissionSheetModal'));
 const DailyRecallModal = lazy(() => import('./components/DailyRecallModal'));
+const V2JourneyHub = lazy(() => import('./components/V2JourneyHub'));
+const V2DailySession = lazy(() => import('./components/V2DailySession'));
+const V2SessionSummaryModal = lazy(() => import('./components/V2SessionSummaryModal'));
+const StarShopModal = lazy(() => import('./components/StarShopModal'));
+const DenizPraiseVideoModal = lazy(() => import('./components/DenizPraiseVideoModal'));
 import { CURRICULUM_LEVELS } from './data/curriculum';
+import { getV2DayByNumber } from './data/v2CurriculumData';
+import {
+  V2_PRAISE_EPISODES,
+  getCapsuleStickerForDay,
+} from './data/v2RewardsData';
+import {
+  ensureV2JourneyState,
+  getAvailableStars,
+  markV2DayStep,
+  completeV2DaySession,
+  setV2PlacementDay,
+  purchaseV2ShopItem,
+  togglePinV2Sticker,
+  movePinnedV2Sticker,
+  grantParentBonusStars,
+  fulfillV2FamilyCoupon,
+} from './utils/v2Migration';
 import {
   markQuestStepInProgress,
   markSpokenPhraseInProgress,
-  claimQuestChestInProgress,
 } from './data/islandMapData';
 import { loadSavedState, saveState, VALID_KID_TABS, INITIAL_STATE } from './utils/storage';
 import { saveGeminiApiKey } from './utils/gemini';
 import { stopSpeech, cancelHoverSpeech, preloadSpeechManifest } from './utils/speech';
 import { pickSillySurpriseGuest } from './data/funnyData';
-import { getDueReviewCount, clearReviewTracker } from './utils/reviewTracker';
+import { getDueReviewCount, getAllReviewItems, clearReviewTracker } from './utils/reviewTracker';
 import { clearCompletedKeys } from './utils/seenTracker';
 import {
   logDailyActivity,
@@ -49,11 +69,11 @@ import {
   clearDailyLogs,
 } from './utils/dailyMemory';
 import {
-  Sparkles,
   ShieldCheck,
-  BookOpen,
-  Compass,
   Map,
+  Star,
+  Film,
+  Radio,
   ArrowLeft,
 } from 'lucide-react';
 
@@ -98,6 +118,10 @@ export default function App() {
     dayId: 'day-1',
   });
   const [sillyPopup, setSillyPopup] = useState(null);
+  const [activeV2DayNumber, setActiveV2DayNumber] = useState(null);
+  const [v2SessionSummary, setV2SessionSummary] = useState(null);
+  const [isStarShopOpen, setIsStarShopOpen] = useState(false);
+  const [praiseCinemaState, setPraiseCinemaState] = useState({ isOpen: false, episodeId: 'ep-1' });
   const surpriseCounterRef = useRef(0);
 
   const applyFamilyProgress = useCallback(() => {
@@ -148,6 +172,9 @@ export default function App() {
     stopSpeech();
     cancelHoverSpeech();
     setSillyPopup(null);
+    if (tabId === 'island') {
+      setActiveV2DayNumber(null);
+    }
     if (tabId === 'parent') {
       if (!isParentUnlocked) {
         setIsMathGateOpen(true);
@@ -163,21 +190,6 @@ export default function App() {
   const handleSelectDayId = (dayId) => {
     setSelectedDayId(dayId);
     setState(prev => ({ ...prev, selectedDayId: dayId }));
-  };
-
-  const handleLaunchQuest = (dayId, step = 'learn') => {
-    stopSpeech();
-    cancelHoverSpeech();
-    setSillyPopup(null);
-    const targetDayId = dayId || selectedDayId || 'day-1';
-    handleSelectDayId(targetDayId);
-    setRequestedQuestStep((prev) => ({
-      dayId: targetDayId,
-      step,
-      seq: prev.seq + 1,
-    }));
-    setCurrentTab('daily');
-    setState((prev) => ({ ...prev, lastTab: 'daily' }));
   };
 
   const handleMarkQuestStep = useCallback((dayId, stepKey) => {
@@ -201,24 +213,6 @@ export default function App() {
       if (nextProgress === prev.questProgress) return prev;
       return {
         ...prev,
-        questProgress: nextProgress,
-      };
-    });
-  }, []);
-
-  const handleClaimQuestChest = useCallback((dayId) => {
-    if (!dayId) return;
-    setState((prev) => {
-      const { questProgress: nextProgress, newlyClaimed } = claimQuestChestInProgress(
-        prev.questProgress,
-        dayId
-      );
-      if (!newlyClaimed) return prev;
-      logDailyActivity({ stars: 5, bricks: 2, missionTitle: `Island Chest: ${dayId}` });
-      return {
-        ...prev,
-        stars: (prev.stars || 0) + 5,
-        bricks: (prev.bricks || 0) + 2,
         questProgress: nextProgress,
       };
     });
@@ -509,14 +503,6 @@ export default function App() {
     }));
   };
 
-  // Change Leo's silly hat / costume
-  const handleChangeLeoCostume = useCallback((costumeId) => {
-    setState((prev) => ({
-      ...prev,
-      equippedAccessory: costumeId || 'cap',
-    }));
-  }, []);
-
   // Daily Mission checklist toggle
   const handleToggleChecklistItem = (itemId) => {
     setState(prev => {
@@ -636,9 +622,133 @@ export default function App() {
   const childAge = state.childAge || 7;
   const geminiApiKey = state.geminiApiKey || '';
   const dueReviewCount = getDueReviewCount();
+  const reviewItems = getAllReviewItems();
+  const v2Journey = state.v2Journey || ensureV2JourneyState(state).v2Journey;
+  const availableStars = getAvailableStars(state);
+  const isClassicSubpage =
+    currentTab !== 'island' &&
+    currentTab !== 'parent' &&
+    VALID_KID_TABS.has(currentTab);
+
+  // V2 Handlers
+  const handleStartV2Day = useCallback((dayNum) => {
+    stopSpeech();
+    cancelHoverSpeech();
+    setSillyPopup(null);
+    setV2SessionSummary(null);
+    setActiveV2DayNumber(dayNum);
+    setCurrentTab('island');
+  }, []);
+
+  const handleMarkV2Step = useCallback((dayNum, stepKey) => {
+    if (!dayNum || !stepKey) return;
+    logDailyActivity({ missionTitle: `Day ${dayNum} (${stepKey})` });
+    setState((prev) => ({
+      ...prev,
+      v2Journey: markV2DayStep(prev.v2Journey, dayNum, stepKey),
+    }));
+  }, []);
+
+  const handleCompleteV2Session = useCallback(
+    ({ dayNumber, accuracy = 100, starsEarned = 10 }) => {
+      const dayData = getV2DayByNumber(dayNumber);
+      const currentOwned = state.v2Journey?.ownedStickers || [];
+      const currentEpisodes = state.v2Journey?.unlockedEpisodes || ['ep-1'];
+      const earnedSticker = getCapsuleStickerForDay(dayNumber, currentOwned);
+      const episodeId = dayData?.praiseEpisodeId || null;
+      const isNewEpisode = episodeId && !currentEpisodes.includes(episodeId);
+      const unlockedEpisode = isNewEpisode
+        ? V2_PRAISE_EPISODES.find((e) => e.id === episodeId) || null
+        : null;
+
+      logDailyActivity({
+        stars: starsEarned,
+        missionTitle: `Completed Day ${dayNumber}: ${dayData?.titleEn || ''}`,
+      });
+
+      setState((prev) =>
+        completeV2DaySession(prev, {
+          dayNumber,
+          accuracy,
+          starsEarned,
+          earnedStickerId: earnedSticker?.id || null,
+          unlockedEpisodeId: episodeId,
+        })
+      );
+
+      setV2SessionSummary({
+        dayNumber,
+        accuracy,
+        starsEarned,
+        petXpGained: 15,
+        earnedSticker,
+        unlockedEpisode,
+      });
+    },
+    [state.v2Journey?.ownedStickers, state.v2Journey?.unlockedEpisodes]
+  );
+
+  const handleDismissV2Welcome = useCallback(() => {
+    setState((prev) => ({
+      ...prev,
+      v2Journey: {
+        ...(prev.v2Journey || {}),
+        welcomeSeen: true,
+      },
+    }));
+  }, []);
+
+  const handlePurchaseV2Item = useCallback((payload) => {
+    setState((prev) => purchaseV2ShopItem(prev, payload));
+  }, []);
+
+  const handleTogglePinV2Sticker = useCallback((stickerId) => {
+    setState((prev) => ({
+      ...prev,
+      v2Journey: togglePinV2Sticker(prev.v2Journey, stickerId),
+    }));
+  }, []);
+
+  const handleMoveV2Sticker = useCallback((stickerId, position) => {
+    setState((prev) => ({
+      ...prev,
+      v2Journey: movePinnedV2Sticker(prev.v2Journey, stickerId, position),
+    }));
+  }, []);
+
+  const handleSelectV2Backdrop = useCallback((backdropId) => {
+    setState((prev) => ({
+      ...prev,
+      v2Journey: {
+        ...(prev.v2Journey || {}),
+        activeBackdrop: backdropId,
+      },
+    }));
+  }, []);
+
+  const handleSetV2PlacementDay = useCallback((targetDay) => {
+    setState((prev) => ({
+      ...prev,
+      v2Journey: setV2PlacementDay(prev.v2Journey, targetDay),
+    }));
+  }, []);
+
+  const handleGrantBonusStars = useCallback((amount) => {
+    setState((prev) => ({
+      ...prev,
+      v2Journey: grantParentBonusStars(prev.v2Journey, amount),
+    }));
+  }, []);
+
+  const handleFulfillCoupon = useCallback((redemptionKey) => {
+    setState((prev) => ({
+      ...prev,
+      v2Journey: fulfillV2FamilyCoupon(prev.v2Journey, redemptionKey),
+    }));
+  }, []);
 
   return (
-    <Suspense fallback={<div className="min-h-screen flex items-center justify-center bg-[#FFFDF5] font-display font-black text-slate-700">Loading {childName}’s Adventure Island…</div>}>
+    <Suspense fallback={<div className="min-h-screen flex items-center justify-center bg-[#FFFDF5] font-display font-black text-slate-700">Loading {childName}’s English Journey…</div>}>
     <div className="min-h-screen flex flex-col island-sky-bg text-slate-900 pb-32 sm:pb-8 print:bg-white print:pb-0">
       
       {/* Break & Screen-Time Awareness Modal */}
@@ -676,6 +786,17 @@ export default function App() {
         currentTab={currentTab}
         onTabChange={handleTabChange}
         stars={state.stars}
+        availableStars={availableStars}
+        currentDayNumber={v2Journey.currentDayNumber || 1}
+        isClassicSubpage={isClassicSubpage}
+        onOpenStarShop={() => {
+          stopSpeech();
+          setIsStarShopOpen(true);
+        }}
+        onOpenPraiseCinema={() => {
+          stopSpeech();
+          setPraiseCinemaState((prev) => ({ ...prev, isOpen: true }));
+        }}
         streak={state.streak || 1}
         isMuted={state.soundMuted}
         onToggleMute={handleToggleMute}
@@ -687,23 +808,52 @@ export default function App() {
 
       {/* Main Content Arena */}
       <main className={`flex-1 w-full flex flex-col items-center ${isPrintableOpen || isCertificateOpen ? 'print:hidden' : ''}`}>
-        {/* Cozy Adventure Island Home (also safe fallback for any unknown/legacy tab) */}
+        {/* Unified Version 2 Single-Track Journey Home OR Focused Daily Session */}
         {(currentTab === 'island' || (currentTab !== 'parent' && !VALID_KID_TABS.has(currentTab))) && (
-          <AdventureIsland
-            childName={childName}
-            selectedDayId={selectedDayId}
-            questProgress={state.questProgress || {}}
-            dailyQuizAnswers={state.dailyQuizAnswers || {}}
-            dueReviewCount={dueReviewCount}
-            leoCostume={state.equippedAccessory || 'cap'}
-            onChangeCostume={handleChangeLeoCostume}
-            onLaunchQuest={handleLaunchQuest}
-            onClaimChest={handleClaimQuestChest}
-            onNavigateTab={handleTabChange}
-            onOpenWalkieTalkie={() => setIsWalkieTalkieOpen(true)}
-            onTriggerSillyGuest={handleTriggerSillyGuest}
-            isMuted={state.soundMuted}
-          />
+          activeV2DayNumber !== null ? (
+            <V2DailySession
+              key={`v2-day-${activeV2DayNumber}`}
+              dayNumber={activeV2DayNumber}
+              v2Journey={v2Journey}
+              childName={childName}
+              leoCostume={state.equippedAccessory || 'cap'}
+              isMuted={state.soundMuted}
+              reviewItems={reviewItems}
+              onBackToPath={() => {
+                stopSpeech();
+                setActiveV2DayNumber(null);
+              }}
+              onMarkStep={handleMarkV2Step}
+              onRewardEarned={handleRewardEarned}
+              onWordResult={handleWordResult}
+              onCompleteSession={handleCompleteV2Session}
+            />
+          ) : (
+            <V2JourneyHub
+              childName={childName}
+              v2Journey={v2Journey}
+              availableStars={availableStars}
+              streak={state.streak || 1}
+              dueReviewCount={dueReviewCount}
+              leoCostume={state.equippedAccessory || 'cap'}
+              isMuted={state.soundMuted}
+              onStartDay={handleStartV2Day}
+              onDismissWelcome={handleDismissV2Welcome}
+              onMoveSticker={handleMoveV2Sticker}
+              onOpenStarShop={() => {
+                stopSpeech();
+                setIsStarShopOpen(true);
+              }}
+              onOpenPraiseCinema={(episodeId) => {
+                stopSpeech();
+                setPraiseCinemaState({
+                  isOpen: true,
+                  episodeId: episodeId || (v2Journey.unlockedEpisodes?.[0] || 'ep-1'),
+                });
+              }}
+              onOpenWalkieTalkie={() => setIsWalkieTalkieOpen(true)}
+            />
+          )
         )}
 
         {/* Daily Mission Hub */}
@@ -972,6 +1122,12 @@ export default function App() {
             activeProfileId={state.activeProfileId || 'p-1'}
             appState={state}
             familySync={familySync}
+            v2Journey={v2Journey}
+            availableStars={availableStars}
+            onSetV2PlacementDay={handleSetV2PlacementDay}
+            onGrantBonusStars={handleGrantBonusStars}
+            onFulfillCoupon={handleFulfillCoupon}
+            onLaunchClassicTab={(tabId) => handleTabChange(tabId)}
             onAddCustomWord={handleAddCustomWord}
             onDeleteCustomWord={handleDeleteCustomWord}
             onResetProgress={handleResetProgress}
@@ -989,7 +1145,7 @@ export default function App() {
         )}
       </main>
 
-      {/* Mobile Sticky Thumb Bar (Large Touch Targets >= 50px height + iPhone Safe Area) */}
+      {/* Mobile Sticky Thumb Bar (Clean Single-Track Controls + iPhone Safe Area) */}
       <div
         style={{ paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 8px)' }}
         className="sm:hidden fixed bottom-0 left-0 right-0 z-40 bg-slate-900/95 backdrop-blur-md border-t-2 border-slate-800 px-2 pt-2 flex items-center justify-around print:hidden"
@@ -1001,39 +1157,37 @@ export default function App() {
           }`}
         >
           <Map className="w-5 h-5" />
-          <span>Island</span>
+          <span>Path</span>
         </button>
 
         <button
-          onClick={() => handleTabChange('daily')}
-          className={`min-h-[50px] flex-1 flex flex-col items-center justify-center gap-1 text-[11px] font-bold cursor-pointer ${
-            currentTab === 'daily' ? 'text-emerald-400 font-black' : 'text-slate-400'
-          }`}
+          onClick={() => {
+            stopSpeech();
+            setIsStarShopOpen(true);
+          }}
+          className="min-h-[50px] flex-1 flex flex-col items-center justify-center gap-1 text-[11px] font-bold text-amber-300 cursor-pointer"
         >
-          <Compass className="w-5 h-5" />
-          <span>Quest</span>
+          <Star className="w-5 h-5" />
+          <span>Shop</span>
         </button>
 
         <button
-          onClick={() => handleTabChange('story')}
-          className={`min-h-[50px] flex-1 flex flex-col items-center justify-center gap-1 text-[11px] font-bold cursor-pointer ${
-            currentTab === 'story' || currentTab === 'books' ? 'text-purple-400 font-black' : 'text-slate-400'
-          }`}
+          onClick={() => {
+            stopSpeech();
+            setPraiseCinemaState((prev) => ({ ...prev, isOpen: true }));
+          }}
+          className="min-h-[50px] flex-1 flex flex-col items-center justify-center gap-1 text-[11px] font-bold text-purple-300 cursor-pointer"
         >
-          <BookOpen className="w-5 h-5" />
-          <span>Stories</span>
+          <Film className="w-5 h-5" />
+          <span>Cinema</span>
         </button>
 
         <button
-          onClick={() => handleTabChange('games')}
-          className={`min-h-[50px] flex-1 flex flex-col items-center justify-center gap-1 text-[11px] font-bold cursor-pointer ${
-            ['games', 'silly_sentences', 'balloons', 'phonics', 'differences', 'memory', 'sound_pairs', 'rhymes', 'questions', 'quick_speak', 'smart_review', 'listen_color', 'put_it', 'collection', 'discovery', 'arena'].includes(currentTab)
-              ? 'text-rose-400 font-black'
-              : 'text-slate-400'
-          }`}
+          onClick={() => setIsWalkieTalkieOpen(true)}
+          className="min-h-[50px] flex-1 flex flex-col items-center justify-center gap-1 text-[11px] font-bold text-emerald-300 cursor-pointer"
         >
-          <Sparkles className="w-5 h-5" />
-          <span>Arcade</span>
+          <Radio className="w-5 h-5" />
+          <span>Leo</span>
         </button>
 
         <button
@@ -1046,6 +1200,61 @@ export default function App() {
           <span>Parent</span>
         </button>
       </div>
+
+      {/* V2 Session Summary Modal (Stars, Pet XP, Mystery Sticker Capsule) */}
+      <V2SessionSummaryModal
+        isOpen={Boolean(v2SessionSummary)}
+        summary={v2SessionSummary}
+        childName={childName}
+        isMuted={state.soundMuted}
+        onContinueToPath={() => {
+          setV2SessionSummary(null);
+          setActiveV2DayNumber(null);
+        }}
+        onReplayDay={() => {
+          const dayNum = v2SessionSummary?.dayNumber || activeV2DayNumber || 1;
+          setV2SessionSummary(null);
+          setActiveV2DayNumber(dayNum);
+        }}
+        onOpenPraiseEpisode={(epId) => {
+          setV2SessionSummary(null);
+          setActiveV2DayNumber(null);
+          setPraiseCinemaState({ isOpen: true, episodeId: epId || 'ep-1' });
+        }}
+      />
+
+      {/* V2 Star Shop & Sticker Studio Modal */}
+      <StarShopModal
+        isOpen={isStarShopOpen}
+        onClose={() => {
+          stopSpeech();
+          setIsStarShopOpen(false);
+        }}
+        v2Journey={v2Journey}
+        availableStars={availableStars}
+        isMuted={state.soundMuted}
+        onPurchaseItem={handlePurchaseV2Item}
+        onTogglePinSticker={handleTogglePinV2Sticker}
+        onSelectBackdrop={handleSelectV2Backdrop}
+        onOpenEpisode={(epId) => {
+          setIsStarShopOpen(false);
+          setPraiseCinemaState({ isOpen: true, episodeId: epId || 'ep-1' });
+        }}
+      />
+
+      {/* Custom Deniz Praise Cinema Modal */}
+      <DenizPraiseVideoModal
+        isOpen={praiseCinemaState.isOpen}
+        onClose={() => {
+          stopSpeech();
+          setPraiseCinemaState((prev) => ({ ...prev, isOpen: false }));
+        }}
+        episodes={V2_PRAISE_EPISODES}
+        unlockedEpisodes={v2Journey.unlockedEpisodes || ['ep-1']}
+        initialEpisodeId={praiseCinemaState.episodeId}
+        childName={childName}
+        isMuted={state.soundMuted}
+      />
 
       {/* Black & White Printable 10-Question Test Worksheet Modal */}
       <PrintableMissionSheetModal

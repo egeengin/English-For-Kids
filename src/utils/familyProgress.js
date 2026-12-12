@@ -8,7 +8,7 @@ const numericFields = ['stars', 'bricks', 'streak', 'totalQuestionsAnswered'];
 const textFields = ['lastActiveDate', 'selectedDayId', 'equippedAccessory'];
 const setFields = ['masteredWords', 'practicingWords', 'unlockedAccessories'];
 const mapFields = ['unlockedStages', 'roadProgress', 'dailyChecklist', 'dailyQuizAnswers',
-  'questProgress', 'discoveryResults', 'cardLevels'];
+  'questProgress', 'discoveryResults', 'cardLevels', 'v2Journey'];
 const sideLists = ['lego_played_arcade_v1', 'lego_balloon_mastered_v1', 'lego_balloon_review_v1',
   'lego_completed_coloring_v1', 'lego_completed_minibooks_v1', 'lego_phonics_completed_v1',
   'lego_completed_scenes_v1', 'lego_completed_rhyme_sets_v1', 'lego_story_solved_chapters_v1'];
@@ -68,9 +68,17 @@ export function validateSnapshot(snapshot) {
   return clean(snapshot);
 }
 
+function hasV2Progress(v2Journey) {
+  if (!isMap(v2Journey)) return false;
+  if ((v2Journey.starsSpent || 0) > 0) return true;
+  if (keys(v2Journey.daySteps).length > 0) return true;
+  return Object.values(v2Journey.completedDays || {}).some((entry) => entry && !entry.migratedBaseline);
+}
+
 export function hasProgress({ state, activity }) {
   return (state.stars || 0) > 0 || ['questProgress', 'dailyQuizAnswers', 'discoveryResults']
     .some((key) => keys(state[key]).length > 0) ||
+    hasV2Progress(state.v2Journey) ||
     Object.values(activity).some((value) => typeof value === 'string' || keys(value).length > 0);
 }
 
@@ -97,6 +105,20 @@ function completionMarkers(base, next) {
       }
     }
   }
+  for (const day of keys(next.state.v2Journey?.completedDays)) {
+    const nextEntry = next.state.v2Journey.completedDays[day];
+    const baseEntry = base.state.v2Journey?.completedDays?.[day];
+    if (nextEntry && !nextEntry.migratedBaseline && (!baseEntry || baseEntry.migratedBaseline)) {
+      result.add(`v2/day/${day}`);
+    }
+  }
+  for (const day of keys(next.state.v2Journey?.daySteps)) {
+    for (const step of keys(next.state.v2Journey.daySteps[day])) {
+      if (next.state.v2Journey.daySteps[day]?.[step] && !base.state.v2Journey?.daySteps?.[day]?.[step]) {
+        result.add(`v2/step/${day}/${step}`);
+      }
+    }
+  }
   return result;
 }
 
@@ -106,10 +128,18 @@ function combine(base, local, remote, path, distinctCompletions) {
   const field = path.at(-1);
   const isDaily = path[1] === 'lego_english_daily_activity_logs_v1';
   const isBalance = (path[0] === 'state' && ['stars', 'bricks', 'totalQuestionsAnswered'].includes(field)) ||
+    (path[0] === 'state' && path[1] === 'v2Journey' && ['petXp', 'starsSpent', 'bonusStars'].includes(field)) ||
     (isDaily && ['stars', 'bricks', 'questionsCount'].includes(field));
   if (isBalance && distinctCompletions && Number.isSafeInteger(local) && Number.isSafeInteger(remote)) {
     const adjusted = local + remote - (base ?? 0);
     if (adjusted >= 0) return adjusted;
+  }
+  if (path[0] === 'state' && path[1] === 'v2Journey') {
+    if (field === 'currentDayNumber' && Number.isSafeInteger(local) && Number.isSafeInteger(remote)) {
+      return Math.max(local, remote);
+    }
+    if (field === 'welcomeSeen') return Boolean(local || remote);
+    if (field === 'activeBackdrop') return local;
   }
   if (isDaily && field === 'lastTimestamp') return Math.max(local, remote);
   if ((local === undefined || isMap(local)) && (remote === undefined || isMap(remote)) &&

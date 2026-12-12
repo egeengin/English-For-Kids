@@ -2,15 +2,13 @@ import React, { useState, useRef, useEffect } from 'react';
 import {
   Volume2,
   VolumeX,
-  Gamepad2,
   ShieldCheck,
-  BookOpen,
-  Compass,
-  Map,
   Star,
   Radio,
   Flame,
   Cloud,
+  Film,
+  ArrowLeft,
 } from 'lucide-react';
 import { playTap, playComicPop } from '../utils/soundEffects';
 
@@ -27,6 +25,11 @@ export default function Navbar({
   onOpenDailyRecall,
   childName = 'Deniz',
   familySync,
+  currentDayNumber = 1,
+  availableStars = stars,
+  onOpenStarShop,
+  onOpenPraiseCinema,
+  isClassicSubpage = false,
 }) {
   const [sillyStarPop, setSillyStarPop] = useState('');
   const starPopIdxRef = useRef(0);
@@ -38,17 +41,12 @@ export default function Navbar({
     };
   }, []);
 
-  const tabs = [
-    { id: 'island', label: '🏝️ Island', icon: Map, activeClass: 'bg-sky-600 text-white border-sky-800' },
-    { id: 'daily', label: '🗺️ Quest', icon: Compass, activeClass: 'bg-emerald-600 text-white border-emerald-800' },
-    { id: 'story', label: '📖 Stories', icon: BookOpen, activeClass: 'bg-purple-600 text-white border-purple-800' },
-    { id: 'games', label: '🕹️ Arcade', icon: Gamepad2, activeClass: 'bg-rose-500 text-white border-rose-700' },
-  ];
-
   const handleTabClick = (tabId) => {
     playTap(isMuted);
-    onTabChange(tabId);
+    onTabChange?.(tabId);
   };
+
+  const clampedDay = Math.max(1, Math.min(36, Number(currentDayNumber) || 1));
 
   return (
     <header
@@ -56,51 +54,45 @@ export default function Navbar({
       className="sticky top-0 z-40 w-full bg-white/95 backdrop-blur-sm text-slate-900 shadow-xs border-b border-amber-200/80 print:hidden"
     >
       <div className="w-full max-w-none px-3 sm:px-6 lg:px-10 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
-        {/* Left: Minimal Brand */}
+        {/* Left: V2 Unified Brand + Day Pill */}
         <button
           type="button"
           onClick={() => handleTabClick('island')}
-          className="flex items-center gap-1.5 cursor-pointer text-left flex-shrink-0"
+          className="flex items-center gap-2 cursor-pointer text-left flex-shrink-0 group"
         >
-          <span className="text-xl sm:text-2xl">🏝️</span>
-          <span className="font-display font-black text-base sm:text-lg text-slate-900">
-            {childName}’s Island
+          <span className="text-xl sm:text-2xl">🚀</span>
+          <span className="font-display font-black text-base sm:text-lg text-slate-900 group-hover:text-sky-700 transition-colors">
+            {childName}’s English
+          </span>
+          <span className="px-2 py-0.5 rounded-full bg-sky-100 border border-sky-300 text-sky-800 font-display font-black text-[11px] sm:text-xs whitespace-nowrap">
+            Day {clampedDay}/36
           </span>
         </button>
 
-        {/* Center: 4 Clean English Navigation Pills */}
-        <nav className="order-3 md:order-2 w-full md:w-auto flex items-center justify-start md:justify-center gap-1.5 overflow-x-auto pb-0.5 md:pb-0">
-          {tabs.map((tab) => {
-            const Icon = tab.icon;
-            const isActive =
-              tab.id === 'games'
-                ? ['games', 'silly_sentences', 'balloons', 'phonics', 'differences', 'memory', 'sound_pairs', 'rhymes', 'questions', 'quick_speak', 'smart_review', 'listen_color', 'put_it', 'collection', 'discovery', 'arena'].includes(currentTab)
-                : tab.id === 'story'
-                ? currentTab === 'story' || currentTab === 'books'
-                : currentTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => handleTabClick(tab.id)}
-                className={`flex items-center gap-1.5 px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-display font-black whitespace-nowrap border-2 transition cursor-pointer ${
-                  isActive
-                    ? tab.activeClass
-                    : 'bg-slate-100 text-slate-700 border-transparent hover:bg-slate-200'
-                }`}
-              >
-                <Icon className="w-4 h-4" />
-                <span>{tab.label}</span>
-              </button>
-            );
-          })}
-        </nav>
+        {/* Center: Only show Back to Path when in a Classic V1 subpage */}
+        {isClassicSubpage && (
+          <nav className="order-3 md:order-2 flex items-center justify-center">
+            <button
+              type="button"
+              onClick={() => handleTabClick('island')}
+              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-2xl text-xs sm:text-sm font-display font-black whitespace-nowrap border-2 bg-sky-600 text-white border-sky-800 hover:bg-sky-700 transition cursor-pointer shadow-xs"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              <span>Back to Path</span>
+            </button>
+          </nav>
+        )}
 
-        {/* Right: Stars, Streak Memory, Leo, Mute, Parent */}
+        {/* Right: Star Shop, Praise Cinema, Daily Recall, Leo, Mute, Cloud Sync, Parent Hub */}
         <div className="order-2 md:order-3 flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
           <button
             type="button"
             onClick={() => {
+              if (onOpenStarShop) {
+                playTap(isMuted);
+                onOpenStarShop();
+                return;
+              }
               playComicPop(isMuted);
               const nextEmoji = SILLY_STAR_POPS[starPopIdxRef.current % SILLY_STAR_POPS.length];
               starPopIdxRef.current += 1;
@@ -108,13 +100,29 @@ export default function Navbar({
               if (starTimerRef.current) clearTimeout(starTimerRef.current);
               starTimerRef.current = setTimeout(() => setSillyStarPop(''), 900);
             }}
-            className="flex items-center gap-1 bg-amber-50 hover:bg-amber-100 border border-amber-300 rounded-xl px-2.5 py-1.5 text-amber-800 font-black text-xs cursor-pointer transition"
-            title="Stars"
+            className="flex items-center gap-1 bg-amber-50 hover:bg-amber-100 border border-amber-300 rounded-xl px-2.5 py-1.5 text-amber-800 font-black text-xs cursor-pointer transition shadow-xs"
+            title={onOpenStarShop ? 'Open Star Shop' : 'Stars'}
           >
             <Star className="w-3.5 h-3.5 text-amber-500 fill-amber-400" />
-            <span>{stars}</span>
+            <span>{availableStars}</span>
             {sillyStarPop && <span className="animate-bounce">{sillyStarPop}</span>}
           </button>
+
+          {onOpenPraiseCinema && (
+            <button
+              type="button"
+              onClick={() => {
+                playTap(isMuted);
+                onOpenPraiseCinema();
+              }}
+              className="flex items-center gap-1 bg-purple-50 hover:bg-purple-100 border border-purple-300 rounded-xl px-2 sm:px-2.5 py-1.5 text-purple-800 font-black text-xs cursor-pointer transition shadow-xs"
+              title="Praise Cinema"
+              aria-label="Praise Cinema"
+            >
+              <Film className="w-3.5 h-3.5 text-purple-600" />
+              <span className="hidden sm:inline">🎬</span>
+            </button>
+          )}
 
           {onOpenDailyRecall && (
             <button
@@ -149,7 +157,7 @@ export default function Navbar({
             type="button"
             onClick={() => {
               playTap(isMuted);
-              onToggleMute();
+              onToggleMute?.();
             }}
             className={`p-1.5 rounded-xl border transition cursor-pointer ${
               isMuted
@@ -171,19 +179,19 @@ export default function Navbar({
                 familySync.signInWithGoogle?.();
               }}
               className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 font-display font-bold text-xs shadow-xs cursor-pointer transition disabled:opacity-50"
-              title="Google ile giriş yap ve senkronize et"
-              aria-label="Google ile giriş yap"
+              title="Cloud Sign In & Sync"
+              aria-label="Cloud Sign In"
             >
               <Cloud className="w-3.5 h-3.5 text-sky-600" />
-              <span className="hidden sm:inline">Google ile Giriş</span>
+              <span className="hidden sm:inline">Cloud Sign In</span>
             </button>
           )}
 
           {familySync?.configured && familySync?.session && (
             <span
               className="inline-flex items-center gap-1 px-2 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold"
-              title={familySync.status || 'Bulut senkronizasyonu aktif'}
-              aria-label="Bulut senkronizasyonu aktif"
+              title={familySync.status || 'Cloud sync active'}
+              aria-label="Cloud sync active"
             >
               <Cloud className="w-3.5 h-3.5 text-emerald-600" />
             </span>

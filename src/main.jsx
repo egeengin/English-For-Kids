@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.jsx'
 import ErrorBoundary from './components/ErrorBoundary.jsx'
+import { recoverSyncWrite } from './utils/familyProgress.js'
 
 if (typeof window !== 'undefined') {
   window.addEventListener('vite:preloadError', () => {
@@ -17,10 +18,30 @@ if (typeof window !== 'undefined') {
   })
 }
 
-createRoot(document.getElementById('root')).render(
+const root = createRoot(document.getElementById('root'))
+const mount = () => {
+  try {
+    recoverSyncWrite(window.localStorage)
+  } catch {
+    root.render(<main role="alert" className="p-6">The interrupted progress write could not be recovered. Reload to try again.</main>)
+    return
+  }
+  root.render(
   <StrictMode>
     <ErrorBoundary>
       <App />
     </ErrorBoundary>
   </StrictMode>,
-)
+  )
+}
+
+if (import.meta.env.VITE_FAMILY_SUPABASE_URL && navigator.locks?.request) {
+  root.render(<main role="status" className="p-6">Close the other English Island tab to continue here.</main>)
+  navigator.locks.request('english-island-active-progress-tab', () => {
+    mount()
+    // Keep the lock until this page is closed or navigated away.
+    return new Promise(() => {})
+  })
+} else {
+  mount()
+}

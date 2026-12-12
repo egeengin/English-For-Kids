@@ -35,6 +35,7 @@ import { getWeeklySummary, getAllReviewItems, addWordToReview } from '../utils/r
 import { readDailyLogs } from '../utils/dailyMemory';
 import { loadCompletedSet } from '../utils/seenTracker';
 import { exportStateSnapshot, validateImportedState } from '../utils/storage';
+import FamilySyncPanel from './FamilySyncPanel';
 
 export default function ParentDashboard({
   streak,
@@ -58,6 +59,7 @@ export default function ParentDashboard({
   profiles = [],
   activeProfileId = 'p-1',
   appState = null,
+  familySync,
   onUpdateProfile,
   onSwitchProfile,
   onCreateProfile,
@@ -756,6 +758,7 @@ export default function ParentDashboard({
             </div>
           )}
 
+          <FamilySyncPanel sync={familySync} />
           {/* Backup & Restore Progress */}
           {appState && (
             <div className="bg-white border-2 border-slate-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">

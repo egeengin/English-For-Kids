@@ -1,4 +1,5 @@
 import React, { lazy, Suspense, useState, useEffect, useCallback, useRef } from 'react';
+import { useFamilySync } from './utils/useFamilySync';
 import Navbar from './components/Navbar';
 import SillyPopInOverlay from './components/SillyPopInOverlay';
 const GameArena = lazy(() => import('./components/GameArena'));
@@ -98,6 +99,14 @@ export default function App() {
   });
   const [sillyPopup, setSillyPopup] = useState(null);
   const surpriseCounterRef = useRef(0);
+
+  const applyFamilyProgress = useCallback(() => {
+    const saved = loadSavedState();
+    setState(saved);
+    setSelectedDayId(saved.selectedDayId || 'day-1');
+    setRequestedQuestStep({ dayId: null, step: null, seq: 0 });
+  }, []);
+  const familySync = useFamilySync(currentTab === 'island' || currentTab === 'parent', applyFamilyProgress);
 
   const handleCloseSillyPopup = useCallback(() => {
     setSillyPopup(null);
@@ -961,6 +970,7 @@ export default function App() {
             profiles={state.profiles || []}
             activeProfileId={state.activeProfileId || 'p-1'}
             appState={state}
+            familySync={familySync}
             onAddCustomWord={handleAddCustomWord}
             onDeleteCustomWord={handleDeleteCustomWord}
             onResetProgress={handleResetProgress}

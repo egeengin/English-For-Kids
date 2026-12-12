@@ -21,6 +21,7 @@
     "audio:elevenlabs:de": "node scripts/generate_elevenlabs_audio.mjs de"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.120.0",
     "autoprefixer": "^10.5.5",
     "canvas-confetti": "^1.9.4",
     "lucide-react": "^1.41.0",

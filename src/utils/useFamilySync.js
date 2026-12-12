@@ -1,0 +1,127 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { createClient } from '@supabase/supabase-js';
+import {
+  captureProgress, hasProgress, LINK_KEY, readLink, validateSnapshot,
+} from './familyProgress.js';
+import { connectDevice, createProgressApi, syncDevice } from './familySync.js';
+
+const url = import.meta.env.VITE_FAMILY_SUPABASE_URL;
+const key = import.meta.env.VITE_FAMILY_SUPABASE_PUBLISHABLE_KEY;
+const client = url && key ? createClient(url, key, {
+  auth: { storageKey: 'english_island_parent_auth_v1', detectSessionInUrl: false },
+}) : null;
+const api = client && createProgressApi(client);
+
+function downloadSnapshot(snapshot, fileName) {
+  const link = document.createElement('a');
+  const href = URL.createObjectURL(new Blob([JSON.stringify(snapshot, null, 2)], { type: 'application/json' }));
+  link.href = href;
+  link.download = fileName;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(href), 1000);
+}
+
+export function useFamilySync(mayApply, onApply) {
+  const [session, setSession] = useState(null);
+  const [status, setStatus] = useState('');
+  const [busy, setBusy] = useState(false);
+  const running = useRef(false);
+  const scope = useRef({ mayApply, onApply });
+  useEffect(() => { scope.current = { mayApply, onApply }; }, [mayApply, onApply]);
+  useEffect(() => {
+    if (!client) return undefined;
+    const { data: { subscription } } = client.auth.onAuthStateChange((_event, next) => setSession(next));
+    return () => subscription.unsubscribe();
+  }, []);
+
+  const run = useCallback(async (action) => {
+    if (running.current) return;
+    const perform = async () => {
+      running.current = true;
+      setBusy(true);
+      try {
+        await action();
+      } catch (error) {
+        setStatus(error.message || 'Sync is unavailable. Progress is kept on this device.');
+      } finally {
+        running.current = false;
+        setBusy(false);
+      }
+    };
+    if (navigator.locks?.request) {
+      await navigator.locks.request('english-island-family-sync', { ifAvailable: true }, (lock) => lock && perform());
+    } else {
+      await perform();
+    }
+  }, []);
+
+  const owner = session?.user?.id;
+  const pullAllowed = useCallback(() => scope.current.mayApply, []);
+  const runSync = useCallback(() => {
+    if (!owner || readLink(localStorage)?.owner !== owner) return;
+    return run(async () => {
+      if (!navigator.onLine) { setStatus('Offline · saved on this device'); return; }
+      const result = await syncDevice({ api, storage: localStorage, owner, mayApply: pullAllowed });
+      if (result === 'applied') {
+        scope.current.onApply();
+        setStatus('Downloaded shared progress.');
+      } else {
+        setStatus(result === 'synced' ? 'Progress synced' : 'Sync will resume automatically.');
+      }
+    });
+  }, [owner, pullAllowed, run]);
+
+  useEffect(() => {
+    if (!owner) return undefined;
+    const initial = window.setTimeout(runSync, 1000);
+    const interval = window.setInterval(runSync, 10000);
+    window.addEventListener('online', runSync);
+    window.addEventListener('focus', runSync);
+    return () => {
+      window.clearInterval(interval);
+      window.clearTimeout(initial);
+      window.removeEventListener('online', runSync);
+      window.removeEventListener('focus', runSync);
+    };
+  }, [owner, runSync]);
+
+  return {
+    configured: Boolean(client),
+    session,
+    linked: Boolean(owner && readLink(localStorage)?.owner === owner),
+    busy,
+    status,
+    signIn: (email, password) => run(async () => {
+      const { error } = await client.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+      setStatus('Signed in. Connect this device to start syncing.');
+    }),
+    signOut: () => run(async () => {
+      const { error } = await client.auth.signOut({ scope: 'local' });
+      if (error) throw error;
+      setStatus('');
+    }),
+    connect: (seed) => run(async () => {
+      if (!owner || !scope.current.mayApply) return;
+      const local = captureProgress(localStorage);
+      if (!seed && hasProgress(local) && !window.confirm('Download the shared copy? This device’s current progress will be backed up first.')) return;
+      await connectDevice({ api, storage: localStorage, owner, seed });
+      if (!seed) scope.current.onApply();
+      setStatus(seed ? 'First cloud copy saved.' : 'Shared progress downloaded.');
+    }),
+    downloadCloud: () => run(async () => {
+      if (!owner) return;
+      const cloud = await api.read(owner);
+      if (!cloud) throw new Error('There is no shared progress to download.');
+      downloadSnapshot(validateSnapshot(cloud.snapshot), 'english-island-shared-progress.json');
+    }),
+    downloadLocal: () => run(async () => {
+      downloadSnapshot(captureProgress(localStorage), 'english-island-device-progress.json');
+    }),
+    syncNow: runSync,
+    disconnect: () => run(async () => {
+      localStorage.removeItem(LINK_KEY);
+      setStatus('Automatic sync paused on this device.');
+    }),
+  };
+}

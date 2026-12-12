@@ -682,6 +682,7 @@ export default function App() {
         onOpenWalkieTalkie={() => setIsWalkieTalkieOpen(true)}
         onOpenDailyRecall={() => setIsDailyRecallOpen(true)}
         childName={childName}
+        familySync={familySync}
       />
 
       {/* Main Content Arena */}

@@ -10,6 +10,7 @@ import {
   Star,
   Radio,
   Flame,
+  Cloud,
 } from 'lucide-react';
 import { playTap, playComicPop } from '../utils/soundEffects';
 
@@ -25,6 +26,7 @@ export default function Navbar({
   onOpenWalkieTalkie,
   onOpenDailyRecall,
   childName = 'Deniz',
+  familySync,
 }) {
   const [sillyStarPop, setSillyStarPop] = useState('');
   const starPopIdxRef = useRef(0);
@@ -159,6 +161,33 @@ export default function Navbar({
           >
             {isMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
           </button>
+
+          {familySync?.configured && !familySync?.session && (
+            <button
+              type="button"
+              disabled={familySync.busy}
+              onClick={() => {
+                playTap(isMuted);
+                familySync.signInWithGoogle?.();
+              }}
+              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 font-display font-bold text-xs shadow-xs cursor-pointer transition disabled:opacity-50"
+              title="Google ile giriş yap ve senkronize et"
+              aria-label="Google ile giriş yap"
+            >
+              <Cloud className="w-3.5 h-3.5 text-sky-600" />
+              <span className="hidden sm:inline">Google ile Giriş</span>
+            </button>
+          )}
+
+          {familySync?.configured && familySync?.session && (
+            <span
+              className="inline-flex items-center gap-1 px-2 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold"
+              title={familySync.status || 'Bulut senkronizasyonu aktif'}
+              aria-label="Bulut senkronizasyonu aktif"
+            >
+              <Cloud className="w-3.5 h-3.5 text-emerald-600" />
+            </span>
+          )}
 
           <button
             type="button"

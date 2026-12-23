@@ -1,4 +1,5 @@
 import { V2_DAY_SCHEDULE } from '../data/v2WordSchedule.js';
+import { V2_PET_ITEMS } from '../data/v2RewardsData.js';
 
 export const DEFAULT_DENIZ_START_DAY = 7;
 const V1_BACKUP_KEY = 'lego_english_v1_backup';
@@ -225,23 +226,39 @@ export function setV2PlacementDay(v2Journey, targetDayNumber) {
   };
 }
 
-export function purchaseV2ShopItem(state, { kind, itemId, costStars = 0 }) {
+export function purchaseV2ShopItem(state, { kind, itemId, costStars = 0, xpGain = null }) {
   const ensured = ensureV2JourneyState(state);
+  const normalizedKind = kind === 'petItem' ? 'pet_item' : kind;
   const cost = Math.max(0, Number(costStars) || 0);
-  if (getAvailableStars(ensured) < cost) {
+  if (!itemId || getAvailableStars(ensured) < cost) {
     return ensured;
   }
 
   const v2 = ensured.v2Journey;
+
+  if (normalizedKind === 'sticker' && v2.ownedStickers.includes(itemId)) {
+    return ensured;
+  }
+  if (normalizedKind === 'backdrop' && v2.ownedBackdrops.includes(itemId)) {
+    return ensured;
+  }
+  if (normalizedKind === 'episode' && v2.unlockedEpisodes.includes(itemId)) {
+    return ensured;
+  }
+  if (
+    normalizedKind === 'coupon' &&
+    (v2.redeemedCoupons || []).some((c) => (typeof c === 'string' ? c === itemId : c?.id === itemId && !c?.fulfilled))
+  ) {
+    return ensured;
+  }
+
   let nextV2 = {
     ...v2,
     starsSpent: (v2.starsSpent || 0) + cost,
   };
 
-  if (kind === 'sticker') {
-    if (!v2.ownedStickers.includes(itemId)) {
-      nextV2.ownedStickers = [...v2.ownedStickers, itemId];
-    }
+  if (normalizedKind === 'sticker') {
+    nextV2.ownedStickers = [...v2.ownedStickers, itemId];
     const placed = { ...(v2.placedStickers || {}) };
     if (!placed[itemId]) {
       const idx = Object.keys(placed).length;
@@ -251,20 +268,21 @@ export function purchaseV2ShopItem(state, { kind, itemId, costStars = 0 }) {
       };
       nextV2.placedStickers = placed;
     }
-  } else if (kind === 'backdrop') {
-    if (!v2.ownedBackdrops.includes(itemId)) {
-      nextV2.ownedBackdrops = [...v2.ownedBackdrops, itemId];
-    }
+  } else if (normalizedKind === 'backdrop') {
+    nextV2.ownedBackdrops = [...v2.ownedBackdrops, itemId];
     nextV2.activeBackdrop = itemId;
-  } else if (kind === 'episode') {
-    if (!v2.unlockedEpisodes.includes(itemId)) {
-      nextV2.unlockedEpisodes = [...v2.unlockedEpisodes, itemId];
-    }
-  } else if (kind === 'pet_item') {
+  } else if (normalizedKind === 'episode') {
+    nextV2.unlockedEpisodes = [...v2.unlockedEpisodes, itemId];
+  } else if (normalizedKind === 'pet_item') {
     if (!v2.ownedPetItems.includes(itemId)) {
       nextV2.ownedPetItems = [...v2.ownedPetItems, itemId];
     }
-  } else if (kind === 'coupon') {
+    const resolvedXp =
+      xpGain != null
+        ? Math.max(0, Number(xpGain) || 0)
+        : (V2_PET_ITEMS.find((p) => p.id === itemId)?.xpGain || 0);
+    nextV2.petXp = (v2.petXp || 0) + resolvedXp;
+  } else if (normalizedKind === 'coupon') {
     const redeemedAt = new Date().toISOString();
     nextV2.redeemedCoupons = [
       ...v2.redeemedCoupons,

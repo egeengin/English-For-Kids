@@ -26,10 +26,12 @@ export default function StickerSceneBanner({
   onMoveSticker,
   onOpenStarShop,
   onOpenPraiseCinema,
+  onOpenStickerBook,
 }) {
   const [bouncingStickerId, setBouncingStickerId] = useState(null);
   const [petBouncing, setPetBouncing] = useState(false);
   const [draggingId, setDraggingId] = useState(null);
+  const dragStartRef = useRef({ id: null, x: 0, y: 0, moved: false });
   const stageRef = useRef(null);
 
   const activeBackdropId = v2Journey.activeBackdrop || 'treehouse';
@@ -45,9 +47,15 @@ export default function StickerSceneBanner({
     ? Math.min(100, Math.round(((petXp - prevXp) / (nextXp - prevXp)) * 100))
     : 100;
 
-  const pinnedStickers = Array.isArray(v2Journey.pinnedStickers)
-    ? v2Journey.pinnedStickers
-    : [];
+  const placedStickersMap =
+    v2Journey.placedStickers && typeof v2Journey.placedStickers === 'object'
+      ? v2Journey.placedStickers
+      : {};
+  const placedStickers = Object.entries(placedStickersMap).map(([id, pos]) => ({
+    id,
+    x: Number(pos?.x ?? 50),
+    y: Number(pos?.y ?? 50),
+  }));
 
   const isDarkBackdrop = backdrop.id === 'space_station';
 
@@ -84,7 +92,22 @@ export default function StickerSceneBanner({
 
   const handlePointerDown = (e, stickerId) => {
     e.stopPropagation();
+    dragStartRef.current = {
+      id: stickerId,
+      x: e.clientX,
+      y: e.clientY,
+      moved: false,
+    };
     setDraggingId(stickerId);
+  };
+
+  const handlePointerMove = (e) => {
+    if (!draggingId) return;
+    const dx = Math.abs(e.clientX - dragStartRef.current.x);
+    const dy = Math.abs(e.clientY - dragStartRef.current.y);
+    if (dx > 6 || dy > 6) {
+      dragStartRef.current.moved = true;
+    }
   };
 
   const handlePointerUp = (e) => {
@@ -92,12 +115,14 @@ export default function StickerSceneBanner({
       setDraggingId(null);
       return;
     }
-    const rect = stageRef.current.getBoundingClientRect();
-    const relX = ((e.clientX - rect.left) / rect.width) * 100;
-    const relY = ((e.clientY - rect.top) / rect.height) * 100;
-    const clampedX = Math.max(8, Math.min(92, Math.round(relX)));
-    const clampedY = Math.max(18, Math.min(84, Math.round(relY)));
-    onMoveSticker(draggingId, clampedX, clampedY);
+    if (dragStartRef.current.moved) {
+      const rect = stageRef.current.getBoundingClientRect();
+      const relX = ((e.clientX - rect.left) / rect.width) * 100;
+      const relY = ((e.clientY - rect.top) / rect.height) * 100;
+      const clampedX = Math.max(8, Math.min(92, Math.round(relX)));
+      const clampedY = Math.max(18, Math.min(84, Math.round(relY)));
+      onMoveSticker(draggingId, { x: clampedX, y: clampedY });
+    }
     setDraggingId(null);
   };
 
@@ -125,6 +150,18 @@ export default function StickerSceneBanner({
         </div>
 
         <div className="flex items-center gap-2">
+          {onOpenStickerBook && (
+            <button
+              type="button"
+              onClick={() => {
+                playTap(isMuted);
+                onOpenStickerBook();
+              }}
+              className="rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-extrabold px-3 py-1.5 text-xs sm:text-sm shadow transition cursor-pointer"
+            >
+              🎨 Sticker Book
+            </button>
+          )}
           <button
             type="button"
             onClick={() => {
@@ -151,8 +188,9 @@ export default function StickerSceneBanner({
       {/* Interactive Panorama Stage */}
       <div
         ref={stageRef}
+        onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
-        className="relative w-full h-44 sm:h-52 select-none overflow-hidden"
+        className="relative w-full h-44 sm:h-52 select-none overflow-hidden touch-none"
       >
         {/* Sparky the Pet Widget (Bottom-Left) */}
         <button
@@ -182,18 +220,18 @@ export default function StickerSceneBanner({
         </button>
 
         {/* Pinned Stickers */}
-        {pinnedStickers.length === 0 ? (
+        {placedStickers.length === 0 ? (
           <div
             className={`absolute inset-0 flex items-center justify-center pointer-events-none px-4 text-center ${
               isDarkBackdrop ? 'text-indigo-200' : 'text-slate-600'
             }`}
           >
             <p className="text-xs sm:text-sm font-bold bg-black/10 backdrop-blur-xs rounded-xl px-3 py-1.5">
-              Open Star Shop to pin your favorite stickers here!
+              Open Sticker Book or Star Shop to pin your favorite stickers here!
             </p>
           </div>
         ) : (
-          pinnedStickers.map((pin) => {
+          placedStickers.map((pin) => {
             const sticker = V2_STICKERS.find((s) => s.id === pin.id);
             if (!sticker) return null;
             const isBouncing = bouncingStickerId === sticker.id;
@@ -202,7 +240,13 @@ export default function StickerSceneBanner({
                 key={sticker.id}
                 type="button"
                 onPointerDown={(e) => handlePointerDown(e, sticker.id)}
-                onClick={() => handleStickerTap(sticker, pin)}
+                onClick={() => {
+                  if (dragStartRef.current.moved) {
+                    dragStartRef.current.moved = false;
+                    return;
+                  }
+                  handleStickerTap(sticker, pin);
+                }}
                 title={`${sticker.titleEn} — Tap to play sound!`}
                 style={{
                   left: `${pin.x}%`,

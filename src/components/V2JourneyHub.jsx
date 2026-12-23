@@ -52,6 +52,7 @@ export default function V2JourneyHub({
   onDismissWelcome,
   onMoveSticker,
   onOpenStarShop,
+  onOpenStickerBook,
   onOpenPraiseCinema,
   onOpenWalkieTalkie,
 }) {
@@ -142,6 +143,7 @@ export default function V2JourneyHub({
         isMuted={isMuted}
         onMoveSticker={onMoveSticker}
         onOpenStarShop={onOpenStarShop}
+        onOpenStickerBook={onOpenStickerBook}
         onOpenPraiseCinema={onOpenPraiseCinema}
       />
 

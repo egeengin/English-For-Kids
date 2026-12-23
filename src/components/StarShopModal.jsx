@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import confetti from 'canvas-confetti';
 import {
   V2_STICKERS,
   V2_BACKDROPS,
@@ -41,26 +42,38 @@ export default function StarShopModal({
   onTogglePinSticker,
   onSelectBackdrop,
   onOpenEpisode,
+  onOpenStickerBook,
 }) {
   const [activeTab, setActiveTab] = useState('stickers');
+  const [purchaseNotice, setPurchaseNotice] = useState('');
+  const noticeTimerRef = useRef(null);
 
   useEffect(() => {
     if (!isOpen) {
       stopSpeech();
+      setPurchaseNotice('');
     }
     return () => {
       stopSpeech();
+      if (noticeTimerRef.current) clearTimeout(noticeTimerRef.current);
     };
   }, [isOpen]);
 
   if (!isOpen) return null;
 
   const ownedStickers = new Set(v2Journey.ownedStickers || []);
-  const pinnedIds = new Set((v2Journey.pinnedStickers || []).map((p) => p.id));
+  const pinnedIds = new Set(Object.keys(v2Journey.placedStickers || {}));
   const ownedBackdrops = new Set(v2Journey.ownedBackdrops || ['treehouse']);
   const activeBackdrop = v2Journey.activeBackdrop || 'treehouse';
   const unlockedEpisodes = new Set(v2Journey.unlockedEpisodes || ['ep-1']);
-  const redeemedCoupons = new Set(v2Journey.redeemedCoupons || []);
+  const rawCoupons = Array.isArray(v2Journey.redeemedCoupons)
+    ? v2Journey.redeemedCoupons
+    : [];
+  const activeCouponIds = new Set(
+    rawCoupons
+      .filter((c) => typeof c === 'string' || !c?.fulfilled)
+      .map((c) => (typeof c === 'string' ? c : c.id))
+  );
   const petXp = Number(v2Journey.petXp) || 0;
   const petStage = getPetStageForXp(petXp);
   const nextStage = V2_PET_STAGES.find((s) => s.stage === petStage.stage + 1);
@@ -72,11 +85,15 @@ export default function StarShopModal({
   };
 
   const handleBuy = (itemType, item) => {
-    if (availableStars < (item.costStars || 0)) {
+    const cost = item.costStars || 0;
+    if (availableStars < cost) {
       playGentleWobble(isMuted);
       if (!isMuted) {
         speakEnglish('Not enough stars yet! Keep learning to earn more!');
       }
+      setPurchaseNotice(`Need ${cost - availableStars} more ⭐ for ${item.titleEn}!`);
+      if (noticeTimerRef.current) clearTimeout(noticeTimerRef.current);
+      noticeTimerRef.current = setTimeout(() => setPurchaseNotice(''), 2600);
       return;
     }
 
@@ -86,11 +103,32 @@ export default function StarShopModal({
       playSuccess(isMuted);
     }
 
+    try {
+      confetti({ particleCount: 45, spread: 60, origin: { y: 0.65 } });
+    } catch {
+      // ignore
+    }
+
     if (!isMuted && item.voiceLineEn) {
       speakEnglish(item.voiceLineEn);
     }
 
-    onPurchaseItem?.(itemType, item);
+    const normalizedKind = itemType === 'petItem' ? 'pet_item' : itemType;
+    onPurchaseItem?.({
+      kind: normalizedKind,
+      itemId: item.id,
+      costStars: cost,
+      xpGain: item.xpGain || 0,
+    });
+
+    const remaining = Math.max(0, availableStars - cost);
+    setPurchaseNotice(
+      normalizedKind === 'pet_item'
+        ? `🎉 Fed Sparky ${item.titleEn} (+${item.xpGain || 0} XP)! ⭐ ${remaining} left.`
+        : `🎉 Unlocked ${item.titleEn}! ⭐ ${remaining} left.`
+    );
+    if (noticeTimerRef.current) clearTimeout(noticeTimerRef.current);
+    noticeTimerRef.current = setTimeout(() => setPurchaseNotice(''), 2600);
   };
 
   return (
@@ -155,6 +193,12 @@ export default function StarShopModal({
 
         {/* Tab Content */}
         <div className="flex-1 overflow-y-auto p-5 space-y-6">
+          {purchaseNotice && (
+            <div className="rounded-2xl bg-emerald-50 border-2 border-emerald-300 text-emerald-900 px-4 py-2.5 text-xs sm:text-sm font-black text-center shadow-xs">
+              {purchaseNotice}
+            </div>
+          )}
+
           {activeTab === 'stickers' && (
             <>
               {/* Backdrop Switcher */}
@@ -213,9 +257,24 @@ export default function StarShopModal({
 
               {/* Stickers Grid */}
               <div>
-                <h3 className="text-sm font-black text-slate-800 mb-3">
-                  🌟 Collectible Stickers ({ownedStickers.size} / {V2_STICKERS.length})
-                </h3>
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                  <h3 className="text-sm font-black text-slate-800">
+                    🌟 Collectible Stickers ({ownedStickers.size} / {V2_STICKERS.length})
+                  </h3>
+                  {onOpenStickerBook && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        playTap(isMuted);
+                        onClose?.();
+                        onOpenStickerBook();
+                      }}
+                      className="rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-extrabold px-3 py-1.5 text-xs shadow-xs transition cursor-pointer"
+                    >
+                      🎨 Open Full Sticker Book →
+                    </button>
+                  )}
+                </div>
                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
                   {V2_STICKERS.map((sticker) => {
                     const isOwned = ownedStickers.has(sticker.id);
@@ -286,9 +345,15 @@ export default function StarShopModal({
                           <button
                             type="button"
                             onClick={() => handleBuy('sticker', sticker)}
-                            className="w-full rounded-xl py-1.5 text-xs font-extrabold bg-amber-400 hover:bg-amber-300 text-slate-950 transition cursor-pointer"
+                            className={`w-full rounded-xl py-1.5 text-xs font-extrabold transition cursor-pointer ${
+                              availableStars >= sticker.costStars
+                                ? 'bg-amber-400 hover:bg-amber-300 text-slate-950'
+                                : 'bg-slate-200 hover:bg-slate-300 text-slate-600'
+                            }`}
                           >
-                            Buy ⭐ {sticker.costStars}
+                            {availableStars >= sticker.costStars
+                              ? `Buy ⭐ ${sticker.costStars}`
+                              : `Need ${sticker.costStars - availableStars} more ⭐`}
                           </button>
                         ) : (
                           <div className="rounded-xl bg-slate-100 text-slate-500 text-center py-1.5 text-xs font-bold">
@@ -421,7 +486,7 @@ export default function StarShopModal({
           {activeTab === 'tickets' && (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {V2_FAMILY_COUPONS.map((coupon) => {
-                const isRedeemed = redeemedCoupons.has(coupon.id);
+                const isRedeemed = activeCouponIds.has(coupon.id);
                 return (
                   <div
                     key={coupon.id}

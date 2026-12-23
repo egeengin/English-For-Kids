@@ -28,6 +28,8 @@ export default function Navbar({
   currentDayNumber = 1,
   availableStars = stars,
   onOpenStarShop,
+  onOpenStickerBook,
+  ownedStickersCount = 0,
   onOpenPraiseCinema,
   isClassicSubpage = false,
 }) {
@@ -107,6 +109,29 @@ export default function Navbar({
             <span>{availableStars}</span>
             {sillyStarPop && <span className="animate-bounce">{sillyStarPop}</span>}
           </button>
+
+          {onOpenStickerBook && (
+            <button
+              type="button"
+              onClick={() => {
+                playTap(isMuted);
+                onOpenStickerBook();
+              }}
+              className={`flex items-center gap-1 rounded-xl px-2.5 py-1.5 font-black text-xs cursor-pointer transition shadow-xs border ${
+                currentTab === 'stickers'
+                  ? 'bg-sky-600 text-white border-sky-700'
+                  : 'bg-sky-50 hover:bg-sky-100 border-sky-300 text-sky-800'
+              }`}
+              title="Sticker Book"
+              aria-label="Sticker Book"
+            >
+              <span>🎨</span>
+              <span className="hidden sm:inline">Stickers</span>
+              {ownedStickersCount > 0 && (
+                <span className="opacity-80">({ownedStickersCount})</span>
+              )}
+            </button>
+          )}
 
           {onOpenPraiseCinema && (
             <button

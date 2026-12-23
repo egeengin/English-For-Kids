@@ -37,6 +37,7 @@ import {
   fulfillV2FamilyCoupon,
 } from '../src/utils/v2Migration.js';
 import { captureProgress, hasProgress, mergeProgress, MAIN_KEY } from '../src/utils/familyProgress.js';
+import { VALID_KID_TABS } from '../src/utils/storage.js';
 import { cleanTextForTTS } from '../src/utils/speech.js';
 import { buildLeoLearningContext, buildDynamicLeoGreeting } from '../src/utils/leoProgressContext.js';
 import { getOfflineLeoResponse } from '../src/utils/gemini.js';
@@ -245,6 +246,56 @@ test('V2 Rewards, Star Shop, Pet Evolution, and Parent Placement work immutably'
   }
   for (const c of V2_FAMILY_COUPONS) {
     assert.ok(c.costStars >= 300 && c.costStars <= 600, `Coupon ${c.id} costStars=${c.costStars} out of 300..600 range`);
+  }
+});
+
+test('V2 Star Spending & Sticker Book: duplicate guards, pet XP, coupon re-claim, and UI state alignment', () => {
+  assert.equal(VALID_KID_TABS.has('stickers'), true);
+
+  let state = ensureV2JourneyState({ childName: 'Deniz', stars: 200 });
+  const startStars = getAvailableStars(state);
+
+  // 1. Insufficient stars leaves state unchanged
+  const tooExpensive = purchaseV2ShopItem(state, { kind: 'coupon', itemId: V2_FAMILY_COUPONS[0].id, costStars: 9999 });
+  assert.equal(getAvailableStars(tooExpensive), startStars);
+  assert.equal(tooExpensive.v2Journey.starsSpent, 0);
+
+  // 2. Sticker purchase deducts once and prevents double-charge
+  const shopSticker = V2_STICKERS.find((s) => s.costStars > 0);
+  state = purchaseV2ShopItem(state, { kind: 'sticker', itemId: shopSticker.id, costStars: shopSticker.costStars });
+  const afterSticker = getAvailableStars(state);
+  assert.equal(afterSticker, startStars - shopSticker.costStars);
+  const dupSticker = purchaseV2ShopItem(state, { kind: 'sticker', itemId: shopSticker.id, costStars: shopSticker.costStars });
+  assert.equal(getAvailableStars(dupSticker), afterSticker);
+
+  // 3. Pet treat ('petItem' and 'pet_item') deducts stars, adds XP, and allows repeated feeding
+  const treat = V2_PET_ITEMS[0];
+  const xpBefore = state.v2Journey.petXp;
+  state = purchaseV2ShopItem(state, { kind: 'petItem', itemId: treat.id, costStars: treat.costStars, xpGain: treat.xpGain });
+  assert.equal(state.v2Journey.petXp, xpBefore + treat.xpGain);
+  state = purchaseV2ShopItem(state, { kind: 'pet_item', itemId: treat.id, costStars: treat.costStars });
+  assert.equal(state.v2Journey.petXp, xpBefore + treat.xpGain * 2);
+
+  // 4. Coupon prevents duplicate while unfulfilled, allows re-claim after fulfilled
+  state = { ...state, stars: 1000 };
+  const coupon = V2_FAMILY_COUPONS[0];
+  state = purchaseV2ShopItem(state, { kind: 'coupon', itemId: coupon.id, costStars: coupon.costStars });
+  const countAfterFirst = state.v2Journey.redeemedCoupons.length;
+  state = purchaseV2ShopItem(state, { kind: 'coupon', itemId: coupon.id, costStars: coupon.costStars });
+  assert.equal(state.v2Journey.redeemedCoupons.length, countAfterFirst);
+  const key = state.v2Journey.redeemedCoupons.at(-1).key;
+  state = { ...state, v2Journey: fulfillV2FamilyCoupon(state.v2Journey, key) };
+  state = purchaseV2ShopItem(state, { kind: 'coupon', itemId: coupon.id, costStars: coupon.costStars });
+  assert.equal(state.v2Journey.redeemedCoupons.length, countAfterFirst + 1);
+
+  // 5. UI components must use placedStickers, never nonexistent pinnedStickers
+  for (const file of [
+    'src/components/StarShopModal.jsx',
+    'src/components/StickerSceneBanner.jsx',
+    'src/components/StickerBookPage.jsx',
+  ]) {
+    const src = fs.readFileSync(file, 'utf8');
+    assert.equal(src.includes('pinnedStickers'), false, `${file} must not reference nonexistent pinnedStickers`);
   }
 });
 

@@ -32,6 +32,7 @@ const V2JourneyHub = lazy(() => import('./components/V2JourneyHub'));
 const V2DailySession = lazy(() => import('./components/V2DailySession'));
 const V2SessionSummaryModal = lazy(() => import('./components/V2SessionSummaryModal'));
 const StarShopModal = lazy(() => import('./components/StarShopModal'));
+const StickerBookPage = lazy(() => import('./components/StickerBookPage'));
 const DenizPraiseVideoModal = lazy(() => import('./components/DenizPraiseVideoModal'));
 import { CURRICULUM_LEVELS } from './data/curriculum';
 import { getV2DayByNumber } from './data/v2CurriculumData';
@@ -705,8 +706,18 @@ export default function App() {
     }));
   }, []);
 
-  const handlePurchaseV2Item = useCallback((payload) => {
-    setState((prev) => purchaseV2ShopItem(prev, payload));
+  const handlePurchaseV2Item = useCallback((payloadOrType, maybeItem) => {
+    const normalized =
+      typeof payloadOrType === 'string' && maybeItem
+        ? {
+            kind: payloadOrType === 'petItem' ? 'pet_item' : payloadOrType,
+            itemId: maybeItem.id,
+            costStars: maybeItem.costStars || 0,
+            xpGain: maybeItem.xpGain || 0,
+          }
+        : payloadOrType;
+    if (!normalized) return;
+    setState((prev) => purchaseV2ShopItem(prev, normalized));
   }, []);
 
   const handleTogglePinV2Sticker = useCallback((stickerId) => {
@@ -716,7 +727,11 @@ export default function App() {
     }));
   }, []);
 
-  const handleMoveV2Sticker = useCallback((stickerId, position) => {
+  const handleMoveV2Sticker = useCallback((stickerId, posOrX, maybeY) => {
+    const position =
+      typeof posOrX === 'object' && posOrX !== null
+        ? posOrX
+        : { x: posOrX, y: maybeY };
     setState((prev) => ({
       ...prev,
       v2Journey: movePinnedV2Sticker(prev.v2Journey, stickerId, position),
@@ -800,6 +815,8 @@ export default function App() {
           stopSpeech();
           setIsStarShopOpen(true);
         }}
+        onOpenStickerBook={() => handleTabChange('stickers')}
+        ownedStickersCount={(v2Journey.ownedStickers || []).length}
         onOpenPraiseCinema={() => {
           stopSpeech();
           setPraiseCinemaState((prev) => ({ ...prev, isOpen: true }));
@@ -851,6 +868,7 @@ export default function App() {
                 stopSpeech();
                 setIsStarShopOpen(true);
               }}
+              onOpenStickerBook={() => handleTabChange('stickers')}
               onOpenPraiseCinema={(episodeId) => {
                 stopSpeech();
                 setPraiseCinemaState({
@@ -1075,6 +1093,23 @@ export default function App() {
           <PutItThereGame onRewardEarned={handleRewardEarned} isMuted={state.soundMuted} />
         )}
 
+        {currentTab === 'stickers' && (
+          <StickerBookPage
+            childName={childName}
+            v2Journey={v2Journey}
+            availableStars={availableStars}
+            isMuted={state.soundMuted}
+            onPurchaseItem={handlePurchaseV2Item}
+            onTogglePinSticker={handleTogglePinV2Sticker}
+            onMoveSticker={handleMoveV2Sticker}
+            onSelectBackdrop={handleSelectV2Backdrop}
+            onOpenStarShop={() => {
+              stopSpeech();
+              setIsStarShopOpen(true);
+            }}
+          />
+        )}
+
         {currentTab === 'collection' && (
           <StickerCollection
             bricks={state.bricks}
@@ -1168,6 +1203,16 @@ export default function App() {
         </button>
 
         <button
+          onClick={() => handleTabChange('stickers')}
+          className={`min-h-[50px] flex-1 flex flex-col items-center justify-center gap-1 text-[11px] font-bold cursor-pointer ${
+            currentTab === 'stickers' ? 'text-amber-300 font-black' : 'text-slate-400'
+          }`}
+        >
+          <span className="text-lg leading-none">🎨</span>
+          <span>Stickers</span>
+        </button>
+
+        <button
           onClick={() => {
             stopSpeech();
             setIsStarShopOpen(true);
@@ -1176,17 +1221,6 @@ export default function App() {
         >
           <Star className="w-5 h-5" />
           <span>Shop</span>
-        </button>
-
-        <button
-          onClick={() => {
-            stopSpeech();
-            setPraiseCinemaState((prev) => ({ ...prev, isOpen: true }));
-          }}
-          className="min-h-[50px] flex-1 flex flex-col items-center justify-center gap-1 text-[11px] font-bold text-purple-300 cursor-pointer"
-        >
-          <Film className="w-5 h-5" />
-          <span>Cinema</span>
         </button>
 
         <button
@@ -1243,6 +1277,7 @@ export default function App() {
         onPurchaseItem={handlePurchaseV2Item}
         onTogglePinSticker={handleTogglePinV2Sticker}
         onSelectBackdrop={handleSelectV2Backdrop}
+        onOpenStickerBook={() => handleTabChange('stickers')}
         onOpenEpisode={(epId) => {
           setIsStarShopOpen(false);
           setPraiseCinemaState({ isOpen: true, episodeId: epId || 'ep-1' });

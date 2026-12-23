@@ -24,6 +24,8 @@ import {
 } from '../utils/soundEffects';
 import LeoBuddy from './LeoBuddy';
 import WordVisual from './WordVisual';
+import ActionMicChallenge from './ActionMicChallenge';
+import { getActionChallengeForDay } from '../data/v2ActionChallenges';
 
 const STEPS = [
   { key: 'warmup', num: 1, label: '1. Warm-Up' },
@@ -175,6 +177,10 @@ export default function V2DailySession({
   const day = useMemo(
     () => getV2DayByNumber(dayNumber) || V2_CURRICULUM_DAYS[0],
     [dayNumber]
+  );
+  const actionChallenge = useMemo(
+    () => getActionChallengeForDay(day.dayNumber),
+    [day.dayNumber]
   );
 
   const [activeStep, setActiveStep] = useState('warmup');
@@ -1035,6 +1041,18 @@ export default function V2DailySession({
                 </div>
               </div>
             </section>
+          )}
+
+          {/* Interactive Animated Mic Challenge (Days 8, 10, 13, 21) */}
+          {actionChallenge && (
+            <ActionMicChallenge
+              challenge={actionChallenge}
+              childName={childName}
+              isMuted={isMuted}
+              showHelper={showHelper}
+              onSpeak={(text) => speakPhrase(text)}
+              onRewardEarned={onRewardEarned}
+            />
           )}
 
           {/* Leo Karaoke Mini-Chant */}

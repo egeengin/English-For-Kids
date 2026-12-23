@@ -180,6 +180,7 @@ export default function DailySingLearn({ dayId, isMuted = false, showHelper = fa
           </div>
           <div className="relative w-full aspect-video rounded-xl overflow-hidden bg-black border border-white/10">
             <iframe
+              key={lesson.youtubeClip.videoId}
               className="w-full h-full"
               src={`https://www.youtube.com/embed/${lesson.youtubeClip.videoId}?start=${lesson.youtubeClip.start}&end=${lesson.youtubeClip.end}&autoplay=0&rel=0&modestbranding=1`}
               title={lesson.youtubeClip.title}

@@ -268,7 +268,7 @@ export const V2_DAY_SCHEDULE = [
     isCheckpoint: true,
     isGrandFinale: false,
     praiseEpisodeId: 'ep-2',
-    youtubeClip: { videoId: 'zEk48QQSPo4', title: 'Feelings and Emotion Vocabulary Chant (ELF Learning)', start: 5, end: 50 },
+    youtubeClip: { videoId: 'KkB3jcqyQ5g', title: 'I Have A Toy Song (Noodle & Pals / Super Simple Songs)', start: 5, end: 55 },
     tokens: ['strong', 'clever', 'power', 'win', 'team', 'highfive'],
   },
   {
@@ -316,7 +316,7 @@ export const V2_DAY_SCHEDULE = [
     isCheckpoint: false,
     isGrandFinale: false,
     praiseEpisodeId: null,
-    youtubeClip: { videoId: 'ZjhOgnROluo', title: 'There is / There are Young Learners (Happy Street)', start: 8, end: 55 },
+    youtubeClip: { videoId: 'ry9LKYdjeUU', title: 'There Is / There Are Song: Rooms & Furniture for Kids', start: 8, end: 58 },
     tokens: [
       'room', 'table', 'chair', 'chairs', 'bed', 'desk', 'floor', 'wall',
       'tree', 'trees', 'rocket', 'rockets', 'fox',
@@ -364,7 +364,7 @@ export const V2_DAY_SCHEDULE = [
     isCheckpoint: true,
     isGrandFinale: false,
     praiseEpisodeId: 'ep-3',
-    youtubeClip: { videoId: 'tYNap8gVNK4', title: 'What Do You Like To Do? Song (Maple Leaf Learning)', start: 8, end: 55 },
+    youtubeClip: { videoId: 'iQu3GY509ZM', title: 'The Simple Machines Science Song (Scratch Garden)', start: 5, end: 55 },
     tokens: ['detective', 'mystery', 'smart', 'lab', 'great'],
   },
   {

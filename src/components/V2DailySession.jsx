@@ -46,6 +46,26 @@ function deterministicShuffle(items, seedNum = 1) {
   return arr;
 }
 
+const PROPER_NOUNS = new Set([
+  'i',
+  'leo',
+  'deniz',
+  'monday',
+  'friday',
+  'english',
+  'aachen',
+  'mars',
+]);
+
+function formatBrickLabel(word) {
+  const raw = String(word || '');
+  const clean = raw.toLowerCase().replace(/[^a-z']/g, '');
+  if (PROPER_NOUNS.has(clean) || /^i'[a-z]+$/.test(clean)) {
+    return raw;
+  }
+  return raw.toLowerCase();
+}
+
 function SceneVisualBox({ sceneVisual }) {
   if (!sceneVisual) return null;
   const {
@@ -577,7 +597,7 @@ export default function V2DailySession({
     if (puzzleStatus === 'wrong') setPuzzleStatus('playing');
   };
 
-  const handleCheckPuzzle = () => {
+  const handleCheckPuzzle = useCallback(() => {
     if (!currentPuzzle) return;
     const built = placedBricks.map((b) => b.word.toLowerCase()).join(' ');
     const target = (currentPuzzle.targetWords || [])
@@ -591,9 +611,9 @@ export default function V2DailySession({
       playWrong(isMuted);
       setPuzzleStatus('wrong');
     }
-  };
+  }, [currentPuzzle, isMuted, placedBricks, speakPhrase]);
 
-  const handleNextPuzzle = () => {
+  const handleNextPuzzle = useCallback(() => {
     playTap(isMuted);
     stopSpeech();
     if (puzzleIdx + 1 < puzzles.length) {
@@ -604,7 +624,46 @@ export default function V2DailySession({
       onMarkStep?.(day.dayNumber, 'build');
       goToStep('speak');
     }
-  };
+  }, [day.dayNumber, goToStep, isMuted, onMarkStep, puzzleIdx, puzzles.length]);
+
+  // Auto-speak target sentence when entering Step 4 (Build) or advancing to a new puzzle
+  useEffect(() => {
+    if (activeStep !== 'build' || !currentPuzzle?.fullEn) return undefined;
+    const timer = setTimeout(() => {
+      speakPhrase(currentPuzzle.fullEn);
+    }, 180);
+    return () => clearTimeout(timer);
+  }, [activeStep, currentPuzzle?.fullEn, puzzleIdx, speakPhrase]);
+
+  // Keyboard shortcuts for Build step: Space / Enter to check or advance (or replay when empty)
+  useEffect(() => {
+    if (activeStep !== 'build' || !currentPuzzle) return undefined;
+    const onKeyDown = (e) => {
+      const tag = e.target?.tagName?.toLowerCase();
+      if (tag === 'input' || tag === 'textarea') return;
+
+      if (e.code === 'Space' || e.key === 'Enter') {
+        e.preventDefault();
+        if (puzzleStatus === 'correct') {
+          handleNextPuzzle();
+        } else if (placedBricks.length > 0) {
+          handleCheckPuzzle();
+        } else if (e.code === 'Space') {
+          speakPhrase(currentPuzzle.fullEn);
+        }
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [
+    activeStep,
+    currentPuzzle,
+    handleCheckPuzzle,
+    handleNextPuzzle,
+    placedBricks.length,
+    puzzleStatus,
+    speakPhrase,
+  ]);
 
   // =========================================================================
   // STEP 5: Speak Spotlight Logic
@@ -943,6 +1002,7 @@ export default function V2DailySession({
 
               <div className="aspect-video w-full rounded-2xl overflow-hidden bg-slate-900 border border-slate-200">
                 <iframe
+                  key={day.youtubeClip.videoId}
                   title={day.youtubeClip.title || `Day ${day.dayNumber} Song`}
                   src={`https://www.youtube-nocookie.com/embed/${day.youtubeClip.videoId}?start=${day.youtubeClip.start || 0}&end=${day.youtubeClip.end || 60}&rel=0&modestbranding=1`}
                   className="w-full h-full"
@@ -951,10 +1011,10 @@ export default function V2DailySession({
                 />
               </div>
 
-              {/* Words in This Song Pills */}
+              {/* Today's Words Pills */}
               <div className="mt-4">
                 <div className="text-xs font-black uppercase tracking-wider text-slate-500 mb-2">
-                  Words in This Song
+                  Today&apos;s Words
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {(day.newWords || []).map((w) => (
@@ -1353,7 +1413,7 @@ export default function V2DailySession({
                   onClick={() => handleRemovePlacedBrick(brick.uid)}
                   className="rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm sm:text-base px-4 py-2 border-b-4 border-amber-600 shadow-xs cursor-pointer"
                 >
-                  {brick.word}
+                  {formatBrickLabel(brick.word)}
                 </button>
               ))
             )}
@@ -1375,7 +1435,7 @@ export default function V2DailySession({
                       : 'bg-sky-500 hover:bg-sky-400 text-white border-sky-700 shadow-sm cursor-pointer active:translate-y-0.5'
                   }`}
                 >
-                  {brick.word}
+                  {formatBrickLabel(brick.word)}
                 </button>
               );
             })}
@@ -1401,7 +1461,7 @@ export default function V2DailySession({
                 onClick={handleCheckPuzzle}
                 className="rounded-2xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-50 text-white font-black text-base px-7 py-3.5 shadow-md border-b-4 border-indigo-800 transition cursor-pointer"
               >
-                Check Sentence ✓
+                Check Sentence (Space) ✓
               </button>
             ) : (
               <button
@@ -1410,8 +1470,8 @@ export default function V2DailySession({
                 className="rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-base px-7 py-3.5 shadow-md border-b-4 border-emerald-800 transition cursor-pointer"
               >
                 {puzzleIdx + 1 < puzzles.length
-                  ? 'Next Sentence →'
-                  : 'Continue to Speak →'}
+                  ? 'Next Sentence (Space) →'
+                  : 'Continue to Speak (Space) →'}
               </button>
             )}
           </div>

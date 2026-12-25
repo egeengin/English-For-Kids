@@ -1038,7 +1038,7 @@ export default function StoryAdventure({
                       title={isLast ? 'Tap to remove last brick' : undefined}
                     >
                       <span>🧱</span>
-                      <span>{word}</span>
+                      <span>{String(word || '').trim().replace(/[.,!?;:…]+$/g, '')}</span>
                     </button>
                   );
                 })}
@@ -1064,7 +1064,7 @@ export default function StoryAdventure({
                       }`}
                     >
                       <span>🧱</span>
-                      <span>{word}</span>
+                      <span>{String(word || '').trim().replace(/[.,!?;:…]+$/g, '')}</span>
                     </button>
                   );
                 })}

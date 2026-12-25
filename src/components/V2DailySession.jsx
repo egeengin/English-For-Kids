@@ -60,7 +60,7 @@ const PROPER_NOUNS = new Set([
 ]);
 
 function formatBrickLabel(word) {
-  const raw = String(word || '');
+  const raw = String(word || '').replace(/[.,!?;:…]+$/g, '');
   const clean = raw.toLowerCase().replace(/[^a-z']/g, '');
   if (PROPER_NOUNS.has(clean) || /^i'[a-z]+$/.test(clean)) {
     return raw;

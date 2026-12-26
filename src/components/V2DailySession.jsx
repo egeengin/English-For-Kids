@@ -1002,16 +1002,21 @@ export default function V2DailySession({
                 <h2 className="text-lg sm:text-xl font-black text-slate-900">
                   🎵 {day.youtubeClip.title || 'Song Time'}
                 </h2>
-                <span className="text-xs font-extrabold text-slate-500">
-                  Watch &amp; sing along!
-                </span>
+                <a
+                  href={`https://www.youtube.com/watch?v=${day.youtubeClip.videoId}&t=${day.youtubeClip.start || 0}s`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-xs font-extrabold text-sky-700 hover:text-sky-900 underline whitespace-nowrap"
+                >
+                  Open in YouTube ↗
+                </a>
               </div>
 
               <div className="aspect-video w-full rounded-2xl overflow-hidden bg-slate-900 border border-slate-200">
                 <iframe
                   key={day.youtubeClip.videoId}
                   title={day.youtubeClip.title || `Day ${day.dayNumber} Song`}
-                  src={`https://www.youtube-nocookie.com/embed/${day.youtubeClip.videoId}?start=${day.youtubeClip.start || 0}&end=${day.youtubeClip.end || 60}&rel=0&modestbranding=1`}
+                  src={`https://www.youtube.com/embed/${day.youtubeClip.videoId}?start=${day.youtubeClip.start || 0}&end=${day.youtubeClip.end || 60}&rel=0&modestbranding=1`}
                   className="w-full h-full"
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                   allowFullScreen

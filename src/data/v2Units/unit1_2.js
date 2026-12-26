@@ -1949,7 +1949,7 @@ export const V2_DAYS_1_TO_12 = [
         id: 'd9-q4',
         type: 'complete_blank',
         isReview: false,
-        promptEn: 'Jump ___! Up high!',
+        promptEn: 'Not low! Jump ___!',
         promptTr: 'Boşluğu tamamla.',
         promptDe: 'Fülle die Lücke aus.',
         options: [

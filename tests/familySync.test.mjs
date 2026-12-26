@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { captureProgress, MAIN_KEY, ProgressConflict, readLink } from '../src/utils/familyProgress.js';
-import { connectDevice, syncDevice } from '../src/utils/familySync.js';
+import { connectDevice, replaceCloudWithDevice, syncDevice } from '../src/utils/familySync.js';
 
 const books = 'lego_completed_minibooks_v1';
 const logs = 'lego_english_daily_activity_logs_v1';
@@ -123,4 +123,22 @@ test('a failed download leaves the existing device history intact', async () => 
   await assert.rejects(connectDevice({ api, storage: pc, owner }), /quota/);
   assert.deepEqual(captureProgress(pc), previous);
   assert.equal(readLink(pc), null);
+});
+
+test('replaceCloudWithDevice creates first copy when empty and replaces stale cloud copy with newer device progress', async () => {
+  const api = fakeCloud();
+  const oldDevice = memory({ [MAIN_KEY]: '{"stars":100,"v2Journey":{"currentDayNumber":7,"daySteps":{},"completedDays":{}}}' });
+  const day16Device = memory({ [MAIN_KEY]: '{"stars":250,"v2Journey":{"currentDayNumber":16,"daySteps":{"16":{"watch":true}},"completedDays":{}}}' });
+
+  const rev1 = await replaceCloudWithDevice({ api, storage: oldDevice, owner });
+  assert.equal(rev1, 1);
+  assert.equal((await api.read(owner)).snapshot.state.v2Journey.currentDayNumber, 7);
+
+  const rev2 = await replaceCloudWithDevice({ api, storage: day16Device, owner });
+  assert.equal(rev2, 2);
+  const cloud = await api.read(owner);
+  assert.equal(cloud.snapshot.state.stars, 250);
+  assert.equal(cloud.snapshot.state.v2Journey.currentDayNumber, 16);
+  assert.equal(readLink(day16Device).revision, 2);
+  assert.equal(readLink(day16Device).owner, owner);
 });

@@ -199,12 +199,9 @@ export default function Navbar({
             <button
               type="button"
               disabled={familySync.busy}
-              onClick={() => {
-                playTap(isMuted);
-                familySync.signInWithGoogle?.();
-              }}
+              onClick={() => handleTabClick('parent')}
               className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 font-display font-bold text-xs shadow-xs cursor-pointer transition disabled:opacity-50"
-              title="Cloud Sign In & Sync"
+              title="Bulut Senkronizasyonu (E-posta ile Giriş)"
               aria-label="Cloud Sign In"
             >
               <Cloud className="w-3.5 h-3.5 text-sky-600" />

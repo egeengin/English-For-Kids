@@ -54,6 +54,33 @@ export async function syncDevice({ api, storage, owner, mayApply }) {
   return 'synced';
 }
 
+export async function replaceCloudWithDevice({ api, storage, owner }) {
+  recoverSyncWrite(storage);
+  const alreadyLinked = readLink(storage);
+  if (alreadyLinked && alreadyLinked.owner !== owner) {
+    throw new Error('This browser is linked to a different account.');
+  }
+  const local = captureProgress(storage);
+  if (!hasProgress(local)) {
+    throw new Error('No local progress found on this device to upload.');
+  }
+  const cloud = await api.read(owner);
+  if (cloud) {
+    const revision = await api.update(owner, cloud.revision, local);
+    if (revision === null) {
+      throw new Error('Another device updated the cloud copy. Try again.');
+    }
+    saveLink(storage, { owner, revision, base: local });
+    return revision;
+  }
+  const revision = await api.create(owner, local);
+  if (revision === null) {
+    throw new Error('Another device created the first copy. Try again.');
+  }
+  saveLink(storage, { owner, revision, base: local });
+  return revision;
+}
+
 export function createProgressApi(client) {
   const table = () => client.from('family_progress');
   return {

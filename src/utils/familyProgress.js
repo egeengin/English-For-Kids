@@ -193,7 +193,8 @@ function finishJournal(storage, journal) {
     else storage.setItem(key, value);
   }
   storage.setItem(MAIN_KEY, journal.main);
-  saveLink(storage, journal.link);
+  if (journal.link) saveLink(storage, journal.link);
+  else storage.removeItem(LINK_KEY);
   storage.removeItem(JOURNAL_KEY);
 }
 
@@ -209,7 +210,7 @@ export function applyProgress(storage, snapshot, link) {
   const activity = Object.fromEntries(sideKeys.map((key) => [key, storage.getItem(key)]));
   const localLink = readLink(storage);
   const recovery = { main: mainRaw, activity, link: localLink };
-  if (!localLink || localLink.owner !== link.owner) {
+  if (!localLink || (link && localLink.owner !== link.owner)) {
     // Keep the original contents of the joining browser before its first download.
     storage.setItem(RECOVERY_KEY, JSON.stringify(recovery));
   }

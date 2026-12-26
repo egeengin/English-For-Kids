@@ -107683,13 +107683,13 @@
     ]
   },
   {
-    "text": "Jump ! Up high!",
-    "hash": "5efe64fe9f7d94bf",
+    "text": "Not low! Jump !",
+    "hash": "7d349f1235d34469",
     "isPureTurkish": false,
     "segments": [
       {
         "lang": "en",
-        "text": "Jump ! Up high!",
+        "text": "Not low! Jump !",
         "kind": "phrase"
       }
     ]
@@ -110143,13 +110143,13 @@
     ]
   },
   {
-    "text": "Your friend is jumping. What is your friend doing?",
-    "hash": "1024b8a85db083ee",
+    "text": "Look! Your friend is up high! What is your friend doing?",
+    "hash": "deac25dcb34245f1",
     "isPureTurkish": false,
     "segments": [
       {
         "lang": "en",
-        "text": "Your friend is jumping. What is your friend doing?",
+        "text": "Look! Your friend is up high! What is your friend doing?",
         "kind": "phrase"
       }
     ]
@@ -111103,13 +111103,13 @@
     ]
   },
   {
-    "text": "A bird can fly! What can it do?",
-    "hash": "712307bc0ef0a838",
+    "text": "Look at the small bird! What can it do?",
+    "hash": "373bcd0580574efe",
     "isPureTurkish": false,
     "segments": [
       {
         "lang": "en",
-        "text": "A bird can fly! What can it do?",
+        "text": "Look at the small bird! What can it do?",
         "kind": "phrase"
       }
     ]

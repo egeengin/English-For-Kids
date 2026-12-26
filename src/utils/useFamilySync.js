@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createClient } from '@supabase/supabase-js';
 import {
-  captureProgress, hasProgress, LINK_KEY, readLink, validateSnapshot,
+  applyProgress, captureProgress, hasProgress, LINK_KEY, readLink, validateSnapshot,
 } from './familyProgress.js';
-import { connectDevice, createProgressApi, syncDevice } from './familySync.js';
+import { connectDevice, createProgressApi, replaceCloudWithDevice, syncDevice } from './familySync.js';
 
 const url = import.meta.env.VITE_FAMILY_SUPABASE_URL;
 const key = import.meta.env.VITE_FAMILY_SUPABASE_PUBLISHABLE_KEY;
@@ -109,7 +109,15 @@ export function useFamilySync(mayApply, onApply) {
     signIn: (email, password) => run(async () => {
       const { error } = await client.auth.signInWithPassword({ email, password });
       if (error) throw error;
-      setStatus('Signed in. Connect this device to start syncing.');
+      setStatus('Giriş yapıldı. Şimdi bu cihazı bağla.');
+    }),
+    signInWithOtp: (email) => run(async () => {
+      const { error } = await client.auth.signInWithOtp({
+        email,
+        options: { emailRedirectTo: `${window.location.origin}${window.location.pathname}` },
+      });
+      if (error) throw error;
+      setStatus('Giriş bağlantısı e-postana gönderildi. Gelen kutunu kontrol et.');
     }),
     signInWithGoogle: () => run(async () => {
       const { error } = await client.auth.signInWithOAuth({
@@ -130,6 +138,20 @@ export function useFamilySync(mayApply, onApply) {
       await connectDevice({ api, storage: localStorage, owner, seed });
       if (!seed) scope.current.onApply();
       setStatus(seed ? 'First cloud copy saved.' : 'Shared progress downloaded.');
+    }),
+    pushLocalToCloud: () => run(async () => {
+      if (!owner) return;
+      if (!window.confirm('Bu cihazdaki ilerlemeyi buluta yükleyip eski bulut kaydının üzerine yazmak istiyor musun?')) return;
+      await replaceCloudWithDevice({ api, storage: localStorage, owner });
+      setStatus('Bu cihazdaki ilerleme buluta yüklendi ve senkronizasyon açıldı.');
+    }),
+    restoreLocal: (jsonText) => run(async () => {
+      const parsed = JSON.parse(jsonText);
+      const snapshot = validateSnapshot(parsed);
+      const existingLink = readLink(localStorage);
+      applyProgress(localStorage, snapshot, existingLink || null);
+      scope.current.onApply();
+      setStatus('Yedek dosya bu cihaza geri yüklendi.');
     }),
     downloadCloud: () => run(async () => {
       if (!owner) return;

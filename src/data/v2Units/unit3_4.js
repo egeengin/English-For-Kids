@@ -430,7 +430,7 @@ export const V2_DAYS_13_TO_24 = [
         id: 'd14-q6',
         type: 'situation_pick',
         isReview: true,
-        promptEn: 'Your friend is jumping. What is your friend doing?',
+        promptEn: 'Look! Your friend is up high! What is your friend doing?',
         promptTr: 'Arkadaşın zıplıyor. Arkadaşın ne yapıyor?',
         promptDe: 'Dein Freund springt. Was macht dein Freund?',
         options: [
@@ -972,7 +972,7 @@ export const V2_DAYS_13_TO_24 = [
         options: [
           { id: 'a', textEn: 'What', isCorrect: false },
           { id: 'b', textEn: 'Where', isCorrect: true },
-          { id: 'c', textEn: 'What', isCorrect: false }
+          { id: 'c', textEn: 'How', isCorrect: false }
         ]
       },
       {
@@ -1007,7 +1007,7 @@ export const V2_DAYS_13_TO_24 = [
         id: 'd16-q8',
         type: 'situation_pick',
         isReview: true,
-        promptEn: 'A bird can fly! What can it do?',
+        promptEn: 'Look at the small bird! What can it do?',
         promptTr: 'Kuşun kanatları var. Ne yapabilir?',
         promptDe: 'Ein Vogel hat Flügel. Was kann er machen?',
         options: [

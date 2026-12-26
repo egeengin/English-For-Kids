@@ -25,6 +25,7 @@ import {
   unlockAudio,
   triggerHoverSpeech,
   cancelHoverSpeech,
+  stripOptionTrailingPunctuation,
 } from '../utils/speech';
 import {
   playTap,
@@ -1253,7 +1254,7 @@ export default function DailyMissionHub({
 
                         <div className="flex items-end justify-between gap-2">
                           <div>
-                            <div className="leading-snug">{opt.textEn}</div>
+                            <div className="leading-snug">{stripOptionTrailingPunctuation(opt.textEn)}</div>
                             {showHelper && opt.labelTr && (
                               <div className="text-xs font-semibold text-slate-500 mt-0.5">{opt.labelTr}</div>
                             )}

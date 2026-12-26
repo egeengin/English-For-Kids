@@ -20,8 +20,8 @@ const GEMINI_TTS_MODELS = [
   'gemini-2.5-flash-preview-tts',
 ];
 const GEMINI_API_BASE = 'https://generativelanguage.googleapis.com/v1beta/models';
-// Puck has a lighter, more youthful tone that fits child-facing replies.
-const DEFAULT_VOICE_NAME = 'Puck';
+// Aoede has a bright, non-male fallback tone for child-facing replies when offline clips are unavailable.
+const DEFAULT_VOICE_NAME = 'Aoede';
 const ALLOWED_VOICES = new Set(['Charon', 'Kore', 'Fenrir', 'Aoede', 'Puck']);
 const MAX_TTS_CACHE_SIZE = 160;
 const MODEL_COOLDOWN_MS = 10 * 60 * 1000;
@@ -405,6 +405,14 @@ export function unlockAudio() {
       // ignore
     }
   }
+}
+
+/**
+ * Strip trailing punctuation from displayed quiz/sentence-completion choices
+ * without mutating source data or TTS audio lookup keys.
+ */
+export function stripOptionTrailingPunctuation(text) {
+  return String(text || '').trim().replace(/[.,!?;:…]+$/g, '');
 }
 
 /**

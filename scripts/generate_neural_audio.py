@@ -102,16 +102,16 @@ def has_alnum(text):
 
 
 CHARACTER_VOICE_MAP = {
-    "robot": ("en-US-BrianNeural", "+6Hz", "+8%"),
-    "alien": ("en-US-BrianNeural", "+6Hz", "+8%"),
-    "duck": ("en-GB-MaisieNeural", "+35Hz", "+12%"),
-    "dino": ("en-US-BrianNeural", "-26Hz", "-6%"),
-    "frog": ("en-US-BrianNeural", "-22Hz", "-4%"),
-    "dragon": ("en-US-BrianNeural", "-24Hz", "-5%"),
-    "crab": ("en-AU-WilliamMultilingualNeural", "+16Hz", "+16%"),
-    "pirate": ("en-GB-RyanNeural", "-14Hz", "+2%"),
-    "superstar": ("en-US-AvaNeural", "+16Hz", "+10%"),
-    "comic": ("en-US-AvaNeural", "+16Hz", "+10%"),
+    "robot": (VOICE_EN, "+0Hz", "+0%"),
+    "alien": (VOICE_EN, "+0Hz", "+0%"),
+    "duck": (VOICE_EN, "+6Hz", "+4%"),
+    "dino": (VOICE_EN, "+0Hz", "+0%"),
+    "frog": (VOICE_EN, "+0Hz", "+0%"),
+    "dragon": (VOICE_EN, "+0Hz", "+0%"),
+    "crab": (VOICE_EN, "+4Hz", "+4%"),
+    "pirate": (VOICE_EN, "+0Hz", "+0%"),
+    "superstar": (VOICE_EN, "+4Hz", "+4%"),
+    "comic": (VOICE_EN, "+4Hz", "+4%"),
 }
 
 
@@ -160,14 +160,8 @@ def apply_voice_style_dsp(samples, sr, voice_style):
         # Cartoon high-pitched chipmunk/duck formant lift
         out = resample_linear(out, 1.16)
     elif voice_style in ("dino", "frog", "dragon"):
-        # Giant booming cartoon pitch drop + subtle cavern echo on dino/dragon
-        out = resample_linear(out, 0.90)
-        if voice_style in ("dino", "dragon"):
-            delay = int(0.035 * sr)
-            out = [
-                out[i] + (out[i - delay] * 0.24 if i >= delay else 0.0)
-                for i in range(len(out))
-            ]
+        # Keep natural child voice pitch without deep adult-male pitch drop
+        pass
 
     peak = max((abs(s) for s in out), default=0)
     if peak > 1000:

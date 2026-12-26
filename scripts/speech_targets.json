@@ -103958,18 +103958,6 @@
     ]
   },
   {
-    "text": "Hello! My name is Leo.",
-    "hash": "257ffb7c2b004dd6",
-    "isPureTurkish": false,
-    "segments": [
-      {
-        "lang": "en",
-        "text": "Hello! My name is Leo.",
-        "kind": "phrase"
-      }
-    ]
-  },
-  {
     "text": "I am happy today!",
     "hash": "246df2dafb5b2562",
     "isPureTurkish": false,
@@ -103977,6 +103965,18 @@
       {
         "lang": "en",
         "text": "I am happy today!",
+        "kind": "phrase"
+      }
+    ]
+  },
+  {
+    "text": "Hello! My name is Leo.",
+    "hash": "257ffb7c2b004dd6",
+    "isPureTurkish": false,
+    "segments": [
+      {
+        "lang": "en",
+        "text": "Hello! My name is Leo.",
         "kind": "phrase"
       }
     ]
@@ -104342,6 +104342,18 @@
     ]
   },
   {
+    "text": "bye",
+    "hash": "d36e9caed91f115d",
+    "isPureTurkish": false,
+    "segments": [
+      {
+        "lang": "en",
+        "text": "bye",
+        "kind": "phrase"
+      }
+    ]
+  },
+  {
     "text": "I am seven years old",
     "hash": "17daa387faeaf007",
     "isPureTurkish": false,
@@ -104421,6 +104433,18 @@
       {
         "lang": "en",
         "text": "Day 2: Rainbow Colors",
+        "kind": "phrase"
+      }
+    ]
+  },
+  {
+    "text": "It is blue and green.",
+    "hash": "b8e26955de57d969",
+    "isPureTurkish": false,
+    "segments": [
+      {
+        "lang": "en",
+        "text": "It is blue and green.",
         "kind": "phrase"
       }
     ]
@@ -104618,6 +104642,18 @@
     ]
   },
   {
+    "text": "Pick the blue rainbow color!",
+    "hash": "2d01ab10027396bc",
+    "isPureTurkish": false,
+    "segments": [
+      {
+        "lang": "en",
+        "text": "Pick the blue rainbow color!",
+        "kind": "phrase"
+      }
+    ]
+  },
+  {
     "text": "pink",
     "hash": "53a1566285a09037",
     "isPureTurkish": false,
@@ -104685,6 +104721,18 @@
       {
         "lang": "en",
         "text": "Goodbye! I am sad.",
+        "kind": "phrase"
+      }
+    ]
+  },
+  {
+    "text": "Hello! I am today.",
+    "hash": "1f2544e63a20d1d9",
+    "isPureTurkish": false,
+    "segments": [
+      {
+        "lang": "en",
+        "text": "Hello! I am today.",
         "kind": "phrase"
       }
     ]
@@ -104829,6 +104877,18 @@
       {
         "lang": "en",
         "text": "Day 3: Numbers 1 to 10",
+        "kind": "phrase"
+      }
+    ]
+  },
+  {
+    "text": "I see five colors.",
+    "hash": "e0d7550216f118af",
+    "isPureTurkish": false,
+    "segments": [
+      {
+        "lang": "en",
+        "text": "I see five colors.",
         "kind": "phrase"
       }
     ]
@@ -105062,6 +105122,18 @@
     ]
   },
   {
+    "text": "Count the blue colors! What number?",
+    "hash": "908680a8f90a5f20",
+    "isPureTurkish": false,
+    "segments": [
+      {
+        "lang": "en",
+        "text": "Count the blue colors! What number?",
+        "kind": "phrase"
+      }
+    ]
+  },
+  {
     "text": "nine",
     "hash": "bb16bd831d4d4d03",
     "isPureTurkish": false,
@@ -105093,6 +105165,18 @@
       {
         "lang": "en",
         "text": "eight",
+        "kind": "phrase"
+      }
+    ]
+  },
+  {
+    "text": "Look! What color is it?",
+    "hash": "ba362b81cf46212e",
+    "isPureTurkish": false,
+    "segments": [
+      {
+        "lang": "en",
+        "text": "Look! What color is it?",
         "kind": "phrase"
       }
     ]
@@ -105290,6 +105374,18 @@
     ]
   },
   {
+    "text": "Do you like pizza?",
+    "hash": "fc29a116fd08f277",
+    "isPureTurkish": false,
+    "segments": [
+      {
+        "lang": "en",
+        "text": "Do you like pizza?",
+        "kind": "phrase"
+      }
+    ]
+  },
+  {
     "text": "I like red apples.",
     "hash": "8bc1340b3ff02f80",
     "isPureTurkish": false,
@@ -105321,18 +105417,6 @@
       {
         "lang": "en",
         "text": "The banana is yellow.",
-        "kind": "phrase"
-      }
-    ]
-  },
-  {
-    "text": "Do you like pizza?",
-    "hash": "fc29a116fd08f277",
-    "isPureTurkish": false,
-    "segments": [
-      {
-        "lang": "en",
-        "text": "Do you like pizza?",
         "kind": "phrase"
       }
     ]
@@ -105998,18 +106082,6 @@
     ]
   },
   {
-    "text": "very",
-    "hash": "73902f0f5c0a4c2b",
-    "isPureTurkish": false,
-    "segments": [
-      {
-        "lang": "en",
-        "text": "very",
-        "kind": "phrase"
-      }
-    ]
-  },
-  {
     "text": "I drink orange juice",
     "hash": "17dfde7a466a9192",
     "isPureTurkish": false,
@@ -106082,6 +106154,18 @@
     ]
   },
   {
+    "text": "I am a super champion!",
+    "hash": "4032bc9a159e1fc4",
+    "isPureTurkish": false,
+    "segments": [
+      {
+        "lang": "en",
+        "text": "I am a super champion!",
+        "kind": "phrase"
+      }
+    ]
+  },
+  {
     "text": "champion",
     "hash": "f7ff6b9c04104565",
     "isPureTurkish": false,
@@ -106118,49 +106202,73 @@
     ]
   },
   {
-    "text": "Are you ready? Yes!",
-    "hash": "2663f1d9698e8402",
+    "text": "hooray",
+    "hash": "5819ce491ba5c84d",
     "isPureTurkish": false,
     "segments": [
       {
         "lang": "en",
-        "text": "Are you ready? Yes!",
+        "text": "hooray",
         "kind": "phrase"
       }
     ]
   },
   {
-    "text": "Super job today!",
-    "hash": "1e46c2a5be4b4e99",
+    "text": "You are happy! Hooray!",
+    "hash": "1837616946f7d736",
     "isPureTurkish": false,
     "segments": [
       {
         "lang": "en",
-        "text": "Super job today!",
+        "text": "You are happy! Hooray!",
         "kind": "phrase"
       }
     ]
   },
   {
-    "text": "awesome",
-    "hash": "363849b13eedfcef",
+    "text": "shout",
+    "hash": "1f9215d4c3ba3304",
     "isPureTurkish": false,
     "segments": [
       {
         "lang": "en",
-        "text": "awesome",
+        "text": "shout",
         "kind": "phrase"
       }
     ]
   },
   {
-    "text": "You are awesome!",
-    "hash": "a9b7b71f28e5cd8e",
+    "text": "Shout hooray! Super job!",
+    "hash": "8cb82080633c8382",
     "isPureTurkish": false,
     "segments": [
       {
         "lang": "en",
-        "text": "You are awesome!",
+        "text": "Shout hooray! Super job!",
+        "kind": "phrase"
+      }
+    ]
+  },
+  {
+    "text": "stomp",
+    "hash": "10d8f3689f08be68",
+    "isPureTurkish": false,
+    "segments": [
+      {
+        "lang": "en",
+        "text": "stomp",
+        "kind": "phrase"
+      }
+    ]
+  },
+  {
+    "text": "Stomp and smile! Awesome!",
+    "hash": "ec3e9c0e02c714ab",
+    "isPureTurkish": false,
+    "segments": [
+      {
+        "lang": "en",
+        "text": "Stomp and smile! Awesome!",
         "kind": "phrase"
       }
     ]
@@ -106322,6 +106430,18 @@
     ]
   },
   {
+    "text": "Name this bright rainbow color!",
+    "hash": "5c079fc78dac7318",
+    "isPureTurkish": false,
+    "segments": [
+      {
+        "lang": "en",
+        "text": "Name this bright rainbow color!",
+        "kind": "phrase"
+      }
+    ]
+  },
+  {
     "text": "Three plus four equals seven.",
     "hash": "8185fb72881c3eb8",
     "isPureTurkish": false,
@@ -106423,13 +106543,25 @@
     ]
   },
   {
-    "text": "I am ready!",
-    "hash": "6ad0c0b92195d551",
+    "text": "awesome",
+    "hash": "363849b13eedfcef",
     "isPureTurkish": false,
     "segments": [
       {
         "lang": "en",
-        "text": "I am ready!",
+        "text": "awesome",
+        "kind": "phrase"
+      }
+    ]
+  },
+  {
+    "text": "Shout hooray!",
+    "hash": "e81c51d34ad8ec7d",
+    "isPureTurkish": false,
+    "segments": [
+      {
+        "lang": "en",
+        "text": "Shout hooray!",
         "kind": "phrase"
       }
     ]
@@ -106442,6 +106574,18 @@
       {
         "lang": "en",
         "text": "Super job!",
+        "kind": "phrase"
+      }
+    ]
+  },
+  {
+    "text": "You are awesome!",
+    "hash": "a9b7b71f28e5cd8e",
+    "isPureTurkish": false,
+    "segments": [
+      {
+        "lang": "en",
+        "text": "You are awesome!",
         "kind": "phrase"
       }
     ]
@@ -106478,6 +106622,18 @@
       {
         "lang": "en",
         "text": "Day 7: My Toys What Is It?",
+        "kind": "phrase"
+      }
+    ]
+  },
+  {
+    "text": "I have got a robot.",
+    "hash": "aac64889a69110bc",
+    "isPureTurkish": false,
+    "segments": [
+      {
+        "lang": "en",
+        "text": "I have got a robot.",
         "kind": "phrase"
       }
     ]
@@ -106891,6 +107047,18 @@
     ]
   },
   {
+    "text": "A bird can fly.",
+    "hash": "b9b039c31bd988a0",
+    "isPureTurkish": false,
+    "segments": [
+      {
+        "lang": "en",
+        "text": "A bird can fly.",
+        "kind": "phrase"
+      }
+    ]
+  },
+  {
     "text": "A bird can fly!",
     "hash": "fda8eb223eec1d4c",
     "isPureTurkish": false,
@@ -107263,18 +107431,6 @@
     ]
   },
   {
-    "text": "A bird can fly.",
-    "hash": "b9b039c31bd988a0",
-    "isPureTurkish": false,
-    "segments": [
-      {
-        "lang": "en",
-        "text": "A bird can fly.",
-        "kind": "phrase"
-      }
-    ]
-  },
-  {
     "text": "Fast, Slow, Loud Quiet Piano Sports",
     "hash": "af2d0e1ab6247861",
     "isPureTurkish": false,
@@ -107294,6 +107450,18 @@
       {
         "lang": "en",
         "text": "Day 9: Fast, Slow, Loud Quiet Piano Sports",
+        "kind": "phrase"
+      }
+    ]
+  },
+  {
+    "text": "An elephant is big.",
+    "hash": "69b36732ca6b77cb",
+    "isPureTurkish": false,
+    "segments": [
+      {
+        "lang": "en",
+        "text": "An elephant is big.",
         "kind": "phrase"
       }
     ]
@@ -107623,13 +107791,25 @@
     ]
   },
   {
-    "text": "I can play the piano",
-    "hash": "a50d1242b91d53fa",
+    "text": "Open and shut the big box",
+    "hash": "2d69d0fa972035db",
     "isPureTurkish": false,
     "segments": [
       {
         "lang": "en",
-        "text": "I can play the piano",
+        "text": "Open and shut the big box",
+        "kind": "phrase"
+      }
+    ]
+  },
+  {
+    "text": "shut",
+    "hash": "77473a9e70d7e30e",
+    "isPureTurkish": false,
+    "segments": [
+      {
+        "lang": "en",
+        "text": "shut",
         "kind": "phrase"
       }
     ]
@@ -107654,18 +107834,6 @@
       {
         "lang": "en",
         "text": "Quiet please",
-        "kind": "phrase"
-      }
-    ]
-  },
-  {
-    "text": "Be",
-    "hash": "b96e0a7c38967bba",
-    "isPureTurkish": false,
-    "segments": [
-      {
-        "lang": "en",
-        "text": "Be",
         "kind": "phrase"
       }
     ]
@@ -107726,6 +107894,18 @@
       {
         "lang": "en",
         "text": "Day 10: Move Game Talk with Friends",
+        "kind": "phrase"
+      }
+    ]
+  },
+  {
+    "text": "Let us dance together.",
+    "hash": "7125c9d06b9165b4",
+    "isPureTurkish": false,
+    "segments": [
+      {
+        "lang": "en",
+        "text": "Let us dance together.",
         "kind": "phrase"
       }
     ]
@@ -108055,6 +108235,18 @@
     ]
   },
   {
+    "text": "What color do you see?",
+    "hash": "aa8e8e94c9dfb9f1",
+    "isPureTurkish": false,
+    "segments": [
+      {
+        "lang": "en",
+        "text": "What color do you see?",
+        "kind": "phrase"
+      }
+    ]
+  },
+  {
     "text": "The music is very loud!",
     "hash": "3aca309eecb99c85",
     "isPureTurkish": false,
@@ -108206,6 +108398,18 @@
       {
         "lang": "en",
         "text": "Day 11: My Body Commands",
+        "kind": "phrase"
+      }
+    ]
+  },
+  {
+    "text": "Touch your head.",
+    "hash": "56f3655d2e5a6aac",
+    "isPureTurkish": false,
+    "segments": [
+      {
+        "lang": "en",
+        "text": "Touch your head.",
         "kind": "phrase"
       }
     ]
@@ -108523,6 +108727,18 @@
     ]
   },
   {
+    "text": "Count the bright stars!",
+    "hash": "0067e153d6360517",
+    "isPureTurkish": false,
+    "segments": [
+      {
+        "lang": "en",
+        "text": "Count the bright stars!",
+        "kind": "phrase"
+      }
+    ]
+  },
+  {
     "text": "You are hungry for pizza. What do you say?",
     "hash": "49039e21543cef18",
     "isPureTurkish": false,
@@ -108602,6 +108818,18 @@
       {
         "lang": "en",
         "text": "Day 12: Unit 2 Boss Show: Toy Animal Master!",
+        "kind": "phrase"
+      }
+    ]
+  },
+  {
+    "text": "We have got super power!",
+    "hash": "af7491c3a6bdb8cc",
+    "isPureTurkish": false,
+    "segments": [
+      {
+        "lang": "en",
+        "text": "We have got super power!",
         "kind": "phrase"
       }
     ]
@@ -108691,37 +108919,37 @@
     ]
   },
   {
-    "text": "We are a super team!",
-    "hash": "11b41bc6816ed6cc",
+    "text": "I have got a fast train!",
+    "hash": "b8d0369170748117",
     "isPureTurkish": false,
     "segments": [
       {
         "lang": "en",
-        "text": "We are a super team!",
+        "text": "I have got a fast train!",
         "kind": "phrase"
       }
     ]
   },
   {
-    "text": "highfive",
-    "hash": "4716a8ace3c3314b",
+    "text": "brick",
+    "hash": "f779d40505c720b0",
     "isPureTurkish": false,
     "segments": [
       {
         "lang": "en",
-        "text": "highfive",
+        "text": "brick",
         "kind": "phrase"
       }
     ]
   },
   {
-    "text": "Highfive, my friend!",
-    "hash": "c5a10b621bdedeb5",
+    "text": "This is my red brick!",
+    "hash": "e4f6b1b92be0729c",
     "isPureTurkish": false,
     "segments": [
       {
         "lang": "en",
-        "text": "Highfive, my friend!",
+        "text": "This is my red brick!",
         "kind": "phrase"
       }
     ]
@@ -108907,13 +109135,13 @@
     ]
   },
   {
-    "text": "We are a super ! Highfive!",
-    "hash": "ec4ce2cd8026b851",
+    "text": "We have got super ! Highfive!",
+    "hash": "0eeb664812428fd5",
     "isPureTurkish": false,
     "segments": [
       {
         "lang": "en",
-        "text": "We are a super ! Highfive!",
+        "text": "We have got super ! Highfive!",
         "kind": "phrase"
       }
     ]
@@ -108991,6 +109219,18 @@
     ]
   },
   {
+    "text": "very",
+    "hash": "73902f0f5c0a4c2b",
+    "isPureTurkish": false,
+    "segments": [
+      {
+        "lang": "en",
+        "text": "very",
+        "kind": "phrase"
+      }
+    ]
+  },
+  {
     "text": "We win the game",
     "hash": "644179904159cca2",
     "isPureTurkish": false,
@@ -108998,6 +109238,18 @@
       {
         "lang": "en",
         "text": "We win the game",
+        "kind": "phrase"
+      }
+    ]
+  },
+  {
+    "text": "We are a super team!",
+    "hash": "11b41bc6816ed6cc",
+    "isPureTurkish": false,
+    "segments": [
+      {
+        "lang": "en",
+        "text": "We are a super team!",
         "kind": "phrase"
       }
     ]
@@ -109046,6 +109298,18 @@
       {
         "lang": "en",
         "text": "Day 13: What Are You Doing Right Now? -ing",
+        "kind": "phrase"
+      }
+    ]
+  },
+  {
+    "text": "I am jumping now.",
+    "hash": "fb628d55a1b38497",
+    "isPureTurkish": false,
+    "segments": [
+      {
+        "lang": "en",
+        "text": "I am jumping now.",
         "kind": "phrase"
       }
     ]
@@ -109483,18 +109747,6 @@
     ]
   },
   {
-    "text": "I am jumping now.",
-    "hash": "fb628d55a1b38497",
-    "isPureTurkish": false,
-    "segments": [
-      {
-        "lang": "en",
-        "text": "I am jumping now.",
-        "kind": "phrase"
-      }
-    ]
-  },
-  {
     "text": "We are singing and dancing.",
     "hash": "b368fc584be663ee",
     "isPureTurkish": false,
@@ -109550,6 +109802,18 @@
       {
         "lang": "en",
         "text": "Day 14: Counting 11 to 20",
+        "kind": "phrase"
+      }
+    ]
+  },
+  {
+    "text": "How many cards do you have?",
+    "hash": "311491f0f1d1d43f",
+    "isPureTurkish": false,
+    "segments": [
+      {
+        "lang": "en",
+        "text": "How many cards do you have?",
         "kind": "phrase"
       }
     ]
@@ -109682,18 +109946,6 @@
       {
         "lang": "en",
         "text": "cards",
-        "kind": "phrase"
-      }
-    ]
-  },
-  {
-    "text": "How many cards do you have?",
-    "hash": "311491f0f1d1d43f",
-    "isPureTurkish": false,
-    "segments": [
-      {
-        "lang": "en",
-        "text": "How many cards do you have?",
         "kind": "phrase"
       }
     ]
@@ -110071,6 +110323,18 @@
     ]
   },
   {
+    "text": "There are four chairs.",
+    "hash": "72c249a8186e5135",
+    "isPureTurkish": false,
+    "segments": [
+      {
+        "lang": "en",
+        "text": "There are four chairs.",
+        "kind": "phrase"
+      }
+    ]
+  },
+  {
     "text": "There is a bed in my room.",
     "hash": "44853e29f211b2db",
     "isPureTurkish": false,
@@ -110107,18 +110371,6 @@
     ]
   },
   {
-    "text": "There are four chairs.",
-    "hash": "72c249a8186e5135",
-    "isPureTurkish": false,
-    "segments": [
-      {
-        "lang": "en",
-        "text": "There are four chairs.",
-        "kind": "phrase"
-      }
-    ]
-  },
-  {
     "text": "My bed is big and blue.",
     "hash": "e328c52b1a137539",
     "isPureTurkish": false,
@@ -110131,25 +110383,37 @@
     ]
   },
   {
-    "text": "trees",
-    "hash": "2d5d6d363d7e7170",
+    "text": "There is a desk in my room.",
+    "hash": "d4234c3d4e4de94c",
     "isPureTurkish": false,
     "segments": [
       {
         "lang": "en",
-        "text": "trees",
+        "text": "There is a desk in my room.",
         "kind": "phrase"
       }
     ]
   },
   {
-    "text": "There are green trees.",
-    "hash": "aa5a00cf0f51e91a",
+    "text": "floor",
+    "hash": "2d307f4c7c564361",
     "isPureTurkish": false,
     "segments": [
       {
         "lang": "en",
-        "text": "There are green trees.",
+        "text": "floor",
+        "kind": "phrase"
+      }
+    ]
+  },
+  {
+    "text": "There are chairs on the floor.",
+    "hash": "b597bbf91e680757",
+    "isPureTurkish": false,
+    "segments": [
+      {
+        "lang": "en",
+        "text": "There are chairs on the floor.",
         "kind": "phrase"
       }
     ]
@@ -110443,13 +110707,25 @@
     ]
   },
   {
-    "text": "There is a red rocket.",
-    "hash": "794c2fd2ae180803",
+    "text": "There is a desk in the room.",
+    "hash": "d8f1dd55ffe77d3b",
     "isPureTurkish": false,
     "segments": [
       {
         "lang": "en",
-        "text": "There is a red rocket.",
+        "text": "There is a desk in the room.",
+        "kind": "phrase"
+      }
+    ]
+  },
+  {
+    "text": "trees",
+    "hash": "2d5d6d363d7e7170",
+    "isPureTurkish": false,
+    "segments": [
+      {
+        "lang": "en",
+        "text": "trees",
         "kind": "phrase"
       }
     ]
@@ -110943,6 +111219,18 @@
     ]
   },
   {
+    "text": "Why does it float?",
+    "hash": "fddbbdf670ceea73",
+    "isPureTurkish": false,
+    "segments": [
+      {
+        "lang": "en",
+        "text": "Why does it float?",
+        "kind": "phrase"
+      }
+    ]
+  },
+  {
     "text": "float",
     "hash": "66ba1f66d0cc741b",
     "isPureTurkish": false,
@@ -111339,18 +111627,6 @@
     ]
   },
   {
-    "text": "The heavy stone sinks.",
-    "hash": "4f1751807f9e52e7",
-    "isPureTurkish": false,
-    "segments": [
-      {
-        "lang": "en",
-        "text": "The heavy stone sinks.",
-        "kind": "phrase"
-      }
-    ]
-  },
-  {
     "text": "sinks",
     "hash": "4fb542075437b494",
     "isPureTurkish": false,
@@ -111363,13 +111639,13 @@
     ]
   },
   {
-    "text": "Why does it float?",
-    "hash": "fddbbdf670ceea73",
+    "text": "The heavy stone sinks.",
+    "hash": "4f1751807f9e52e7",
     "isPureTurkish": false,
     "segments": [
       {
         "lang": "en",
-        "text": "Why does it float?",
+        "text": "The heavy stone sinks.",
         "kind": "phrase"
       }
     ]
@@ -111471,73 +111747,97 @@
     ]
   },
   {
-    "text": "detective",
-    "hash": "a73f6b53f83f1c8b",
+    "text": "Push and pull the machine!",
+    "hash": "10eee2d04bbd54f2",
     "isPureTurkish": false,
     "segments": [
       {
         "lang": "en",
-        "text": "detective",
+        "text": "Push and pull the machine!",
         "kind": "phrase"
       }
     ]
   },
   {
-    "text": "I am a smart science detective!",
-    "hash": "b5f29bc9096f20dd",
+    "text": "machine",
+    "hash": "bc47c7819b029fc8",
     "isPureTurkish": false,
     "segments": [
       {
         "lang": "en",
-        "text": "I am a smart science detective!",
+        "text": "machine",
         "kind": "phrase"
       }
     ]
   },
   {
-    "text": "mystery",
-    "hash": "d81be9e16a3b9c0d",
+    "text": "A machine is in the lab!",
+    "hash": "0f60b65d5a53ba4c",
     "isPureTurkish": false,
     "segments": [
       {
         "lang": "en",
-        "text": "mystery",
+        "text": "A machine is in the lab!",
         "kind": "phrase"
       }
     ]
   },
   {
-    "text": "Let us find the mystery!",
-    "hash": "1f8eb4250c7c14de",
+    "text": "A car got big wheels!",
+    "hash": "2a663c3ffc94bad8",
     "isPureTurkish": false,
     "segments": [
       {
         "lang": "en",
-        "text": "Let us find the mystery!",
+        "text": "A car got big wheels!",
         "kind": "phrase"
       }
     ]
   },
   {
-    "text": "smart",
-    "hash": "61a1fba2943427ee",
+    "text": "push",
+    "hash": "e411c96607713d3f",
     "isPureTurkish": false,
     "segments": [
       {
         "lang": "en",
-        "text": "smart",
+        "text": "push",
         "kind": "phrase"
       }
     ]
   },
   {
-    "text": "You are very smart!",
-    "hash": "3dcbe7fdea559495",
+    "text": "Push the box on the floor!",
+    "hash": "2f491fee8a8dc89e",
     "isPureTurkish": false,
     "segments": [
       {
         "lang": "en",
-        "text": "You are very smart!",
+        "text": "Push the box on the floor!",
+        "kind": "phrase"
+      }
+    ]
+  },
+  {
+    "text": "pull",
+    "hash": "2f08f4d72399858e",
+    "isPureTurkish": false,
+    "segments": [
+      {
+        "lang": "en",
+        "text": "pull",
+        "kind": "phrase"
+      }
+    ]
+  },
+  {
+    "text": "Pull the toy car to me!",
+    "hash": "0e45c7be7a2e7f95",
+    "isPureTurkish": false,
+    "segments": [
+      {
+        "lang": "en",
+        "text": "Pull the toy car to me!",
         "kind": "phrase"
       }
     ]
@@ -111550,18 +111850,6 @@
       {
         "lang": "en",
         "text": "Welcome to my science lab!",
-        "kind": "phrase"
-      }
-    ]
-  },
-  {
-    "text": "Great job, detective!",
-    "hash": "ae44b7abcbe03f07",
-    "isPureTurkish": false,
-    "segments": [
-      {
-        "lang": "en",
-        "text": "Great job, detective!",
         "kind": "phrase"
       }
     ]
@@ -111819,13 +112107,25 @@
     ]
   },
   {
-    "text": "There is a mystery here.",
-    "hash": "1790a550b6eda4d8",
+    "text": "detective",
+    "hash": "a73f6b53f83f1c8b",
     "isPureTurkish": false,
     "segments": [
       {
         "lang": "en",
-        "text": "There is a mystery here.",
+        "text": "detective",
+        "kind": "phrase"
+      }
+    ]
+  },
+  {
+    "text": "Push and pull the machine.",
+    "hash": "933169170378266e",
+    "isPureTurkish": false,
+    "segments": [
+      {
+        "lang": "en",
+        "text": "Push and pull the machine.",
         "kind": "phrase"
       }
     ]
@@ -111850,18 +112150,6 @@
       {
         "lang": "en",
         "text": "Great",
-        "kind": "phrase"
-      }
-    ]
-  },
-  {
-    "text": "I am a detective!",
-    "hash": "69f8b39eb6bcfa33",
-    "isPureTurkish": false,
-    "segments": [
-      {
-        "lang": "en",
-        "text": "I am a detective!",
         "kind": "phrase"
       }
     ]
@@ -111910,6 +112198,18 @@
       {
         "lang": "en",
         "text": "Day 19: My Family: He, She They",
+        "kind": "phrase"
+      }
+    ]
+  },
+  {
+    "text": "She is my mom.",
+    "hash": "78b61755a5140c14",
+    "isPureTurkish": false,
+    "segments": [
+      {
+        "lang": "en",
+        "text": "She is my mom.",
         "kind": "phrase"
       }
     ]
@@ -112191,13 +112491,13 @@
     ]
   },
   {
-    "text": "She is my mom.",
-    "hash": "78b61755a5140c14",
+    "text": "What are you now?",
+    "hash": "7689a900b1bb8d31",
     "isPureTurkish": false,
     "segments": [
       {
         "lang": "en",
-        "text": "She is my mom.",
+        "text": "What are you now?",
         "kind": "phrase"
       }
     ]
@@ -112222,6 +112522,18 @@
       {
         "lang": "en",
         "text": "I love my family.",
+        "kind": "phrase"
+      }
+    ]
+  },
+  {
+    "text": "rock",
+    "hash": "fd07877b0a93ff04",
+    "isPureTurkish": false,
+    "segments": [
+      {
+        "lang": "en",
+        "text": "rock",
         "kind": "phrase"
       }
     ]
@@ -112287,18 +112599,6 @@
     ]
   },
   {
-    "text": "I have a big house.",
-    "hash": "b8bcbc52abdece3c",
-    "isPureTurkish": false,
-    "segments": [
-      {
-        "lang": "en",
-        "text": "I have a big house.",
-        "kind": "phrase"
-      }
-    ]
-  },
-  {
     "text": "Mom cooks in the kitchen.",
     "hash": "ffdb45f6dbdff9c8",
     "isPureTurkish": false,
@@ -112306,6 +112606,18 @@
       {
         "lang": "en",
         "text": "Mom cooks in the kitchen.",
+        "kind": "phrase"
+      }
+    ]
+  },
+  {
+    "text": "I have a big house.",
+    "hash": "b8bcbc52abdece3c",
+    "isPureTurkish": false,
+    "segments": [
+      {
+        "lang": "en",
+        "text": "I have a big house.",
         "kind": "phrase"
       }
     ]
@@ -112563,18 +112875,6 @@
     ]
   },
   {
-    "text": "floor",
-    "hash": "2d307f4c7c564361",
-    "isPureTurkish": false,
-    "segments": [
-      {
-        "lang": "en",
-        "text": "floor",
-        "kind": "phrase"
-      }
-    ]
-  },
-  {
     "text": "is my sister. She is helpful.",
     "hash": "9fa165c651fececd",
     "isPureTurkish": false,
@@ -112582,6 +112882,18 @@
       {
         "lang": "en",
         "text": "is my sister. She is helpful.",
+        "kind": "phrase"
+      }
+    ]
+  },
+  {
+    "text": "Look in the box! Where is the orange cat?",
+    "hash": "6dfc6dfd63f5a130",
+    "isPureTurkish": false,
+    "segments": [
+      {
+        "lang": "en",
+        "text": "Look in the box! Where is the orange cat?",
         "kind": "phrase"
       }
     ]
@@ -112654,6 +112966,18 @@
       {
         "lang": "en",
         "text": "Day 21: Weather Four Seasons",
+        "kind": "phrase"
+      }
+    ]
+  },
+  {
+    "text": "It is sunny today!",
+    "hash": "6834533444673c82",
+    "isPureTurkish": false,
+    "segments": [
+      {
+        "lang": "en",
+        "text": "It is sunny today!",
         "kind": "phrase"
       }
     ]
@@ -112983,18 +113307,6 @@
     ]
   },
   {
-    "text": "It is sunny today!",
-    "hash": "6834533444673c82",
-    "isPureTurkish": false,
-    "segments": [
-      {
-        "lang": "en",
-        "text": "It is sunny today!",
-        "kind": "phrase"
-      }
-    ]
-  },
-  {
     "text": "I love the summer sun!",
     "hash": "47b0a1bd95deec61",
     "isPureTurkish": false,
@@ -113002,6 +113314,18 @@
       {
         "lang": "en",
         "text": "I love the summer sun!",
+        "kind": "phrase"
+      }
+    ]
+  },
+  {
+    "text": "snow",
+    "hash": "82a16cc5db28b074",
+    "isPureTurkish": false,
+    "segments": [
+      {
+        "lang": "en",
+        "text": "snow",
         "kind": "phrase"
       }
     ]
@@ -113050,6 +113374,18 @@
       {
         "lang": "en",
         "text": "Day 22: Put On Your Clothes!",
+        "kind": "phrase"
+      }
+    ]
+  },
+  {
+    "text": "I am wearing a hat.",
+    "hash": "e6e78d348be54afb",
+    "isPureTurkish": false,
+    "segments": [
+      {
+        "lang": "en",
+        "text": "I am wearing a hat.",
         "kind": "phrase"
       }
     ]
@@ -113451,18 +113787,6 @@
     ]
   },
   {
-    "text": "I am wearing a hat.",
-    "hash": "e6e78d348be54afb",
-    "isPureTurkish": false,
-    "segments": [
-      {
-        "lang": "en",
-        "text": "I am wearing a hat.",
-        "kind": "phrase"
-      }
-    ]
-  },
-  {
     "text": "wearing",
     "hash": "3b3d589a9a9351ba",
     "isPureTurkish": false,
@@ -113542,6 +113866,18 @@
       {
         "lang": "en",
         "text": "Day 23: Morning Routine What Time Is It?",
+        "kind": "phrase"
+      }
+    ]
+  },
+  {
+    "text": "I brush my teeth.",
+    "hash": "9f3c905a4b9cb6a8",
+    "isPureTurkish": false,
+    "segments": [
+      {
+        "lang": "en",
+        "text": "I brush my teeth.",
         "kind": "phrase"
       }
     ]
@@ -113859,18 +114195,6 @@
     ]
   },
   {
-    "text": "I brush my teeth.",
-    "hash": "9f3c905a4b9cb6a8",
-    "isPureTurkish": false,
-    "segments": [
-      {
-        "lang": "en",
-        "text": "I brush my teeth.",
-        "kind": "phrase"
-      }
-    ]
-  },
-  {
     "text": "teeth",
     "hash": "e303e08130f8fcad",
     "isPureTurkish": false,
@@ -113955,6 +114279,18 @@
     ]
   },
   {
+    "text": "I wash my face.",
+    "hash": "9c1f90f99e23e684",
+    "isPureTurkish": false,
+    "segments": [
+      {
+        "lang": "en",
+        "text": "I wash my face.",
+        "kind": "phrase"
+      }
+    ]
+  },
+  {
     "text": "clean",
     "hash": "c2f1c7409f447ec9",
     "isPureTurkish": false,
@@ -114027,13 +114363,25 @@
     ]
   },
   {
-    "text": "I am ready for school!",
-    "hash": "0266055be72e9581",
+    "text": "wash",
+    "hash": "01e7b27385ea5eb6",
     "isPureTurkish": false,
     "segments": [
       {
         "lang": "en",
-        "text": "I am ready for school!",
+        "text": "wash",
+        "kind": "phrase"
+      }
+    ]
+  },
+  {
+    "text": "I wash my hands and face.",
+    "hash": "0b58f38156c18911",
+    "isPureTurkish": false,
+    "segments": [
+      {
+        "lang": "en",
+        "text": "I wash my hands and face.",
         "kind": "phrase"
       }
     ]
@@ -114291,30 +114639,6 @@
     ]
   },
   {
-    "text": "I wash my face.",
-    "hash": "9c1f90f99e23e684",
-    "isPureTurkish": false,
-    "segments": [
-      {
-        "lang": "en",
-        "text": "I wash my face.",
-        "kind": "phrase"
-      }
-    ]
-  },
-  {
-    "text": "wash",
-    "hash": "01e7b27385ea5eb6",
-    "isPureTurkish": false,
-    "segments": [
-      {
-        "lang": "en",
-        "text": "wash",
-        "kind": "phrase"
-      }
-    ]
-  },
-  {
     "text": "My bedroom is clean.",
     "hash": "29d483a890e58a96",
     "isPureTurkish": false,
@@ -114322,6 +114646,18 @@
       {
         "lang": "en",
         "text": "My bedroom is clean.",
+        "kind": "phrase"
+      }
+    ]
+  },
+  {
+    "text": "I am ready for school!",
+    "hash": "0266055be72e9581",
+    "isPureTurkish": false,
+    "segments": [
+      {
+        "lang": "en",
+        "text": "I am ready for school!",
         "kind": "phrase"
       }
     ]
@@ -114370,6 +114706,18 @@
       {
         "lang": "en",
         "text": "Day 25: The 5 W's Question Detective",
+        "kind": "phrase"
+      }
+    ]
+  },
+  {
+    "text": "Who is that teacher?",
+    "hash": "2af2f4b5dbfc2ea1",
+    "isPureTurkish": false,
+    "segments": [
+      {
+        "lang": "en",
+        "text": "Who is that teacher?",
         "kind": "phrase"
       }
     ]
@@ -114759,6 +115107,18 @@
     ]
   },
   {
+    "text": "Find the cat! Where is it hiding?",
+    "hash": "8acdc091ac7203f5",
+    "isPureTurkish": false,
+    "segments": [
+      {
+        "lang": "en",
+        "text": "Find the cat! Where is it hiding?",
+        "kind": "phrase"
+      }
+    ]
+  },
+  {
     "text": "The cat is on the chair.",
     "hash": "2ee2c28d35d19266",
     "isPureTurkish": false,
@@ -114831,18 +115191,6 @@
     ]
   },
   {
-    "text": "Who is that teacher?",
-    "hash": "2af2f4b5dbfc2ea1",
-    "isPureTurkish": false,
-    "segments": [
-      {
-        "lang": "en",
-        "text": "Who is that teacher?",
-        "kind": "phrase"
-      }
-    ]
-  },
-  {
     "text": "that",
     "hash": "2e6a20fbcc3a8079",
     "isPureTurkish": false,
@@ -114903,6 +115251,18 @@
     ]
   },
   {
+    "text": "A horse is faster than a turtle.",
+    "hash": "5a22406411f7a29c",
+    "isPureTurkish": false,
+    "segments": [
+      {
+        "lang": "en",
+        "text": "A horse is faster than a turtle.",
+        "kind": "phrase"
+      }
+    ]
+  },
+  {
     "text": "bigger",
     "hash": "2c0d3b6923171fa0",
     "isPureTurkish": false,
@@ -114958,18 +115318,6 @@
       {
         "lang": "en",
         "text": "faster",
-        "kind": "phrase"
-      }
-    ]
-  },
-  {
-    "text": "A horse is faster than a turtle.",
-    "hash": "5a22406411f7a29c",
-    "isPureTurkish": false,
-    "segments": [
-      {
-        "lang": "en",
-        "text": "A horse is faster than a turtle.",
         "kind": "phrase"
       }
     ]
@@ -115383,6 +115731,30 @@
     ]
   },
   {
+    "text": "shorter",
+    "hash": "6bb73a3734159ed5",
+    "isPureTurkish": false,
+    "segments": [
+      {
+        "lang": "en",
+        "text": "shorter",
+        "kind": "phrase"
+      }
+    ]
+  },
+  {
+    "text": "lighter",
+    "hash": "93be855c8623f623",
+    "isPureTurkish": false,
+    "segments": [
+      {
+        "lang": "en",
+        "text": "lighter",
+        "kind": "phrase"
+      }
+    ]
+  },
+  {
     "text": "A lion is stronger than a cat.",
     "hash": "fe415af43b0999a2",
     "isPureTurkish": false,
@@ -115414,6 +115786,18 @@
       {
         "lang": "en",
         "text": "Day 27: World Records: The Biggest Fastest!",
+        "kind": "phrase"
+      }
+    ]
+  },
+  {
+    "text": "The whale is the biggest animal.",
+    "hash": "022a1a13ddce87e7",
+    "isPureTurkish": false,
+    "segments": [
+      {
+        "lang": "en",
+        "text": "The whale is the biggest animal.",
         "kind": "phrase"
       }
     ]
@@ -115803,18 +116187,6 @@
     ]
   },
   {
-    "text": "The whale is the biggest animal.",
-    "hash": "022a1a13ddce87e7",
-    "isPureTurkish": false,
-    "segments": [
-      {
-        "lang": "en",
-        "text": "The whale is the biggest animal.",
-        "kind": "phrase"
-      }
-    ]
-  },
-  {
     "text": "The cheetah is the fastest.",
     "hash": "48c383e3dbca5162",
     "isPureTurkish": false,
@@ -115834,6 +116206,30 @@
       {
         "lang": "en",
         "text": "The giraffe is the tallest.",
+        "kind": "phrase"
+      }
+    ]
+  },
+  {
+    "text": "strongest",
+    "hash": "e9c821e0884e9711",
+    "isPureTurkish": false,
+    "segments": [
+      {
+        "lang": "en",
+        "text": "strongest",
+        "kind": "phrase"
+      }
+    ]
+  },
+  {
+    "text": "world",
+    "hash": "f527f26d7e57e073",
+    "isPureTurkish": false,
+    "segments": [
+      {
+        "lang": "en",
+        "text": "world",
         "kind": "phrase"
       }
     ]
@@ -115870,6 +116266,18 @@
       {
         "lang": "en",
         "text": "Day 28: Town Places Travel",
+        "kind": "phrase"
+      }
+    ]
+  },
+  {
+    "text": "I am going to the library.",
+    "hash": "705f9635cb0dd3e5",
+    "isPureTurkish": false,
+    "segments": [
+      {
+        "lang": "en",
+        "text": "I am going to the library.",
         "kind": "phrase"
       }
     ]
@@ -116223,6 +116631,18 @@
     ]
   },
   {
+    "text": "Look at the box! Where is the ball?",
+    "hash": "33586db2d1bde34e",
+    "isPureTurkish": false,
+    "segments": [
+      {
+        "lang": "en",
+        "text": "Look at the box! Where is the ball?",
+        "kind": "phrase"
+      }
+    ]
+  },
+  {
     "text": "The ball is in the box.",
     "hash": "6126152c88404274",
     "isPureTurkish": false,
@@ -116254,18 +116674,6 @@
       {
         "lang": "en",
         "text": "The ball is next to the box.",
-        "kind": "phrase"
-      }
-    ]
-  },
-  {
-    "text": "I am going to the library.",
-    "hash": "705f9635cb0dd3e5",
-    "isPureTurkish": false,
-    "segments": [
-      {
-        "lang": "en",
-        "text": "I am going to the library.",
         "kind": "phrase"
       }
     ]
@@ -116331,6 +116739,18 @@
     ]
   },
   {
+    "text": "foot",
+    "hash": "d4a7f3e517d777e4",
+    "isPureTurkish": false,
+    "segments": [
+      {
+        "lang": "en",
+        "text": "foot",
+        "kind": "phrase"
+      }
+    ]
+  },
+  {
     "text": "Go straight and turn left.",
     "hash": "f82566b7688a3fdd",
     "isPureTurkish": false,
@@ -116391,6 +116811,18 @@
     ]
   },
   {
+    "text": "The doctor can help me.",
+    "hash": "b5a3cd6f1faa0ead",
+    "isPureTurkish": false,
+    "segments": [
+      {
+        "lang": "en",
+        "text": "The doctor can help me.",
+        "kind": "phrase"
+      }
+    ]
+  },
+  {
     "text": "The doctor can help me feel better.",
     "hash": "ecfaa74d298e3aaf",
     "isPureTurkish": false,
@@ -116427,49 +116859,49 @@
     ]
   },
   {
-    "text": "excited",
-    "hash": "e7c6c843e9b8902c",
+    "text": "headache",
+    "hash": "9f8454ed492f9ba7",
     "isPureTurkish": false,
     "segments": [
       {
         "lang": "en",
-        "text": "excited",
+        "text": "headache",
         "kind": "phrase"
       }
     ]
   },
   {
-    "text": "I am so excited today!",
-    "hash": "ceb1fd4bd2f280b4",
+    "text": "Do you have a headache?",
+    "hash": "acd5d6912b9f9629",
     "isPureTurkish": false,
     "segments": [
       {
         "lang": "en",
-        "text": "I am so excited today!",
+        "text": "Do you have a headache?",
         "kind": "phrase"
       }
     ]
   },
   {
-    "text": "proud",
-    "hash": "5d6bdd4637621494",
+    "text": "rest",
+    "hash": "7f21de2daaeecdf0",
     "isPureTurkish": false,
     "segments": [
       {
         "lang": "en",
-        "text": "proud",
+        "text": "rest",
         "kind": "phrase"
       }
     ]
   },
   {
-    "text": "I feel proud of you!",
-    "hash": "2077852c0f12ddd2",
+    "text": "Rest and eat fruit to feel better.",
+    "hash": "38afd98dde2cd94c",
     "isPureTurkish": false,
     "segments": [
       {
         "lang": "en",
-        "text": "I feel proud of you!",
+        "text": "Rest and eat fruit to feel better.",
         "kind": "phrase"
       }
     ]
@@ -116499,13 +116931,13 @@
     ]
   },
   {
-    "text": "Rest and feel calm.",
-    "hash": "c1f63892f069d0f6",
+    "text": "I feel better today!",
+    "hash": "d580d1d9f450e020",
     "isPureTurkish": false,
     "segments": [
       {
         "lang": "en",
-        "text": "Rest and feel calm.",
+        "text": "I feel better today!",
         "kind": "phrase"
       }
     ]
@@ -116602,6 +117034,18 @@
       {
         "lang": "en",
         "text": "What is the ? Do you have a headache?",
+        "kind": "phrase"
+      }
+    ]
+  },
+  {
+    "text": "proud",
+    "hash": "5d6bdd4637621494",
+    "isPureTurkish": false,
+    "segments": [
+      {
+        "lang": "en",
+        "text": "proud",
         "kind": "phrase"
       }
     ]
@@ -116763,13 +117207,13 @@
     ]
   },
   {
-    "text": "The doctor can help me.",
-    "hash": "b5a3cd6f1faa0ead",
+    "text": "scared",
+    "hash": "7a95bbb3db2dfd47",
     "isPureTurkish": false,
     "segments": [
       {
         "lang": "en",
-        "text": "The doctor can help me.",
+        "text": "scared",
         "kind": "phrase"
       }
     ]
@@ -116787,25 +117231,13 @@
     ]
   },
   {
-    "text": "I feel brave and calm.",
-    "hash": "5e5fc3a3b76c8325",
+    "text": "I feel better and brave.",
+    "hash": "6c9caff8dfee77a8",
     "isPureTurkish": false,
     "segments": [
       {
         "lang": "en",
-        "text": "I feel brave and calm.",
-        "kind": "phrase"
-      }
-    ]
-  },
-  {
-    "text": "I feel better today!",
-    "hash": "d580d1d9f450e020",
-    "isPureTurkish": false,
-    "segments": [
-      {
-        "lang": "en",
-        "text": "I feel better today!",
+        "text": "I feel better and brave.",
         "kind": "phrase"
       }
     ]
@@ -116842,6 +117274,18 @@
       {
         "lang": "en",
         "text": "Day 30: Unit 5 Boss Show: City World Explorer!",
+        "kind": "phrase"
+      }
+    ]
+  },
+  {
+    "text": "Have a safe trip!",
+    "hash": "418e129f8429712f",
+    "isPureTurkish": false,
+    "segments": [
+      {
+        "lang": "en",
+        "text": "Have a safe trip!",
         "kind": "phrase"
       }
     ]
@@ -116936,18 +117380,6 @@
     ]
   },
   {
-    "text": "world",
-    "hash": "f527f26d7e57e073",
-    "isPureTurkish": false,
-    "segments": [
-      {
-        "lang": "en",
-        "text": "world",
-        "kind": "phrase"
-      }
-    ]
-  },
-  {
     "text": "The world is big with many animals.",
     "hash": "a79717cd9ef5d6bf",
     "isPureTurkish": false,
@@ -116960,13 +117392,13 @@
     ]
   },
   {
-    "text": "Let us see the town together!",
-    "hash": "0b8b3a937cebdae4",
+    "text": "We fly by airplane to see the world!",
+    "hash": "ff8e1e0dd2eebd18",
     "isPureTurkish": false,
     "segments": [
       {
         "lang": "en",
-        "text": "Let us see the town together!",
+        "text": "We fly by airplane to see the world!",
         "kind": "phrase"
       }
     ]
@@ -117020,6 +117452,18 @@
     ]
   },
   {
+    "text": "When is the bus at the station?",
+    "hash": "a45867b1c7f2ebaf",
+    "isPureTurkish": false,
+    "segments": [
+      {
+        "lang": "en",
+        "text": "When is the bus at the station?",
+        "kind": "phrase"
+      }
+    ]
+  },
+  {
     "text": "Who is in the library?",
     "hash": "d12b53e3e79c94d6",
     "isPureTurkish": false,
@@ -117032,13 +117476,13 @@
     ]
   },
   {
-    "text": "When is the bus here?",
-    "hash": "92d63653ce5111ae",
+    "text": "Where is the big airplane?",
+    "hash": "0c948df4af912584",
     "isPureTurkish": false,
     "segments": [
       {
         "lang": "en",
-        "text": "When is the bus here?",
+        "text": "Where is the big airplane?",
         "kind": "phrase"
       }
     ]
@@ -117171,18 +117615,6 @@
       {
         "lang": "en",
         "text": "Look at the to find the station.",
-        "kind": "phrase"
-      }
-    ]
-  },
-  {
-    "text": "Have a safe trip!",
-    "hash": "418e129f8429712f",
-    "isPureTurkish": false,
-    "segments": [
-      {
-        "lang": "en",
-        "text": "Have a safe trip!",
         "kind": "phrase"
       }
     ]
@@ -117356,6 +117788,18 @@
     ]
   },
   {
+    "text": "I buy bread on Monday.",
+    "hash": "7dce1f31ea293e12",
+    "isPureTurkish": false,
+    "segments": [
+      {
+        "lang": "en",
+        "text": "I buy bread on Monday.",
+        "kind": "phrase"
+      }
+    ]
+  },
+  {
     "text": "On Monday I go to school.",
     "hash": "e3e5c112e796e380",
     "isPureTurkish": false,
@@ -117404,61 +117848,61 @@
     ]
   },
   {
-    "text": "Happy birthday! Let us have a party!",
-    "hash": "caa15f67d6d08ab2",
+    "text": "Tuesday",
+    "hash": "513828bb7cd62acf",
     "isPureTurkish": false,
     "segments": [
       {
         "lang": "en",
-        "text": "Happy birthday! Let us have a party!",
+        "text": "Tuesday",
         "kind": "phrase"
       }
     ]
   },
   {
-    "text": "present",
-    "hash": "69a6453735ae3fb5",
+    "text": "Tuesday is a great day!",
+    "hash": "e3b57994ca500a2e",
     "isPureTurkish": false,
     "segments": [
       {
         "lang": "en",
-        "text": "present",
+        "text": "Tuesday is a great day!",
         "kind": "phrase"
       }
     ]
   },
   {
-    "text": "This present is for you.",
-    "hash": "f298e77f26786886",
+    "text": "We play basketball on Wednesday!",
+    "hash": "dfb04d881f819c41",
     "isPureTurkish": false,
     "segments": [
       {
         "lang": "en",
-        "text": "This present is for you.",
+        "text": "We play basketball on Wednesday!",
         "kind": "phrase"
       }
     ]
   },
   {
-    "text": "euro",
-    "hash": "c98f43bdc40c0a61",
+    "text": "Saturday",
+    "hash": "e26d190245f66875",
     "isPureTurkish": false,
     "segments": [
       {
         "lang": "en",
-        "text": "euro",
+        "text": "Saturday",
         "kind": "phrase"
       }
     ]
   },
   {
-    "text": "How much is it? Two euros!",
-    "hash": "36c42914c8f7c6ab",
+    "text": "Saturday is on the weekend!",
+    "hash": "e96390140dfdc115",
     "isPureTurkish": false,
     "segments": [
       {
         "lang": "en",
-        "text": "How much is it? Two euros!",
+        "text": "Saturday is on the weekend!",
         "kind": "phrase"
       }
     ]
@@ -117555,6 +117999,18 @@
       {
         "lang": "en",
         "text": "Saturday and Sunday are the .",
+        "kind": "phrase"
+      }
+    ]
+  },
+  {
+    "text": "euro",
+    "hash": "c98f43bdc40c0a61",
+    "isPureTurkish": false,
+    "segments": [
+      {
+        "lang": "en",
+        "text": "euro",
         "kind": "phrase"
       }
     ]
@@ -117692,18 +118148,6 @@
     ]
   },
   {
-    "text": "scared",
-    "hash": "7a95bbb3db2dfd47",
-    "isPureTurkish": false,
-    "segments": [
-      {
-        "lang": "en",
-        "text": "scared",
-        "kind": "phrase"
-      }
-    ]
-  },
-  {
     "text": "How many coins do you see?",
     "hash": "12ff30d3119bc7f0",
     "isPureTurkish": false,
@@ -117764,6 +118208,18 @@
     ]
   },
   {
+    "text": "cheap",
+    "hash": "df16c05fd0be6072",
+    "isPureTurkish": false,
+    "segments": [
+      {
+        "lang": "en",
+        "text": "cheap",
+        "kind": "phrase"
+      }
+    ]
+  },
+  {
     "text": "How much is this gift?",
     "hash": "d2ea6d3ce84829ff",
     "isPureTurkish": false,
@@ -117788,18 +118244,6 @@
     ]
   },
   {
-    "text": "I buy bread on Monday.",
-    "hash": "7dce1f31ea293e12",
-    "isPureTurkish": false,
-    "segments": [
-      {
-        "lang": "en",
-        "text": "I buy bread on Monday.",
-        "kind": "phrase"
-      }
-    ]
-  },
-  {
     "text": "buy",
     "hash": "8d89f0cf048e1050",
     "isPureTurkish": false,
@@ -117807,6 +118251,42 @@
       {
         "lang": "en",
         "text": "buy",
+        "kind": "phrase"
+      }
+    ]
+  },
+  {
+    "text": "expensive",
+    "hash": "4e062bff7ecf7fbf",
+    "isPureTurkish": false,
+    "segments": [
+      {
+        "lang": "en",
+        "text": "expensive",
+        "kind": "phrase"
+      }
+    ]
+  },
+  {
+    "text": "sunday",
+    "hash": "21977773f9d9bc2b",
+    "isPureTurkish": false,
+    "segments": [
+      {
+        "lang": "en",
+        "text": "sunday",
+        "kind": "phrase"
+      }
+    ]
+  },
+  {
+    "text": "This present is for you.",
+    "hash": "f298e77f26786886",
+    "isPureTurkish": false,
+    "segments": [
+      {
+        "lang": "en",
+        "text": "This present is for you.",
         "kind": "phrase"
       }
     ]
@@ -117831,6 +118311,18 @@
       {
         "lang": "en",
         "text": "Day 32: Animal Habitats Always Sometimes",
+        "kind": "phrase"
+      }
+    ]
+  },
+  {
+    "text": "I always protect nature.",
+    "hash": "1d3691755ae6e44b",
+    "isPureTurkish": false,
+    "segments": [
+      {
+        "lang": "en",
+        "text": "I always protect nature.",
         "kind": "phrase"
       }
     ]
@@ -117939,18 +118431,6 @@
       {
         "lang": "en",
         "text": "always",
-        "kind": "phrase"
-      }
-    ]
-  },
-  {
-    "text": "I always protect nature.",
-    "hash": "1d3691755ae6e44b",
-    "isPureTurkish": false,
-    "segments": [
-      {
-        "lang": "en",
-        "text": "I always protect nature.",
         "kind": "phrase"
       }
     ]
@@ -118340,6 +118820,18 @@
     ]
   },
   {
+    "text": "penguin",
+    "hash": "eca675c1f08cdb98",
+    "isPureTurkish": false,
+    "segments": [
+      {
+        "lang": "en",
+        "text": "penguin",
+        "kind": "phrase"
+      }
+    ]
+  },
+  {
     "text": "I sometimes play chess.",
     "hash": "1a6c0cd742219221",
     "isPureTurkish": false,
@@ -118724,6 +119216,18 @@
     ]
   },
   {
+    "text": "last",
+    "hash": "f8aaa0be6ed756f2",
+    "isPureTurkish": false,
+    "segments": [
+      {
+        "lang": "en",
+        "text": "last",
+        "kind": "phrase"
+      }
+    ]
+  },
+  {
     "text": "I saw a whale yesterday.",
     "hash": "e4a58b6805f93974",
     "isPureTurkish": false,
@@ -118731,6 +119235,18 @@
       {
         "lang": "en",
         "text": "I saw a whale yesterday.",
+        "kind": "phrase"
+      }
+    ]
+  },
+  {
+    "text": "watched",
+    "hash": "f5a7cc609d6d32cf",
+    "isPureTurkish": false,
+    "segments": [
+      {
+        "lang": "en",
+        "text": "watched",
         "kind": "phrase"
       }
     ]
@@ -118791,6 +119307,18 @@
       {
         "lang": "en",
         "text": "Day 34: Tomorrow Dreams Space Science",
+        "kind": "phrase"
+      }
+    ]
+  },
+  {
+    "text": "I want to be an astronaut.",
+    "hash": "287823652886b710",
+    "isPureTurkish": false,
+    "segments": [
+      {
+        "lang": "en",
+        "text": "I want to be an astronaut.",
         "kind": "phrase"
       }
     ]
@@ -119084,18 +119612,6 @@
     ]
   },
   {
-    "text": "watched",
-    "hash": "f5a7cc609d6d32cf",
-    "isPureTurkish": false,
-    "segments": [
-      {
-        "lang": "en",
-        "text": "watched",
-        "kind": "phrase"
-      }
-    ]
-  },
-  {
     "text": "grow",
     "hash": "7d2eade203bbbb24",
     "isPureTurkish": false,
@@ -119156,18 +119672,6 @@
     ]
   },
   {
-    "text": "I want to be an astronaut.",
-    "hash": "287823652886b710",
-    "isPureTurkish": false,
-    "segments": [
-      {
-        "lang": "en",
-        "text": "I want to be an astronaut.",
-        "kind": "phrase"
-      }
-    ]
-  },
-  {
     "text": "be",
     "hash": "ae8a5c647309f5b1",
     "isPureTurkish": false,
@@ -119175,6 +119679,18 @@
       {
         "lang": "en",
         "text": "be",
+        "kind": "phrase"
+      }
+    ]
+  },
+  {
+    "text": "mars",
+    "hash": "67f7770acff19679",
+    "isPureTurkish": false,
+    "segments": [
+      {
+        "lang": "en",
+        "text": "mars",
         "kind": "phrase"
       }
     ]
@@ -119192,6 +119708,18 @@
     ]
   },
   {
+    "text": "pilot",
+    "hash": "7e03e3ddabc3bb93",
+    "isPureTurkish": false,
+    "segments": [
+      {
+        "lang": "en",
+        "text": "pilot",
+        "kind": "phrase"
+      }
+    ]
+  },
+  {
     "text": "Earth is a blue planet.",
     "hash": "48d4e0d5f17412db",
     "isPureTurkish": false,
@@ -119199,6 +119727,18 @@
       {
         "lang": "en",
         "text": "Earth is a blue planet.",
+        "kind": "phrase"
+      }
+    ]
+  },
+  {
+    "text": "signal",
+    "hash": "a75201ddba173054",
+    "isPureTurkish": false,
+    "segments": [
+      {
+        "lang": "en",
+        "text": "signal",
         "kind": "phrase"
       }
     ]
@@ -119279,6 +119819,18 @@
       {
         "lang": "en",
         "text": "First, Next, Then, Finally!",
+        "kind": "phrase"
+      }
+    ]
+  },
+  {
+    "text": "First, next, then, finally!",
+    "hash": "37c56eaa7c652ae1",
+    "isPureTurkish": false,
+    "segments": [
+      {
+        "lang": "en",
+        "text": "First, next, then, finally!",
         "kind": "phrase"
       }
     ]
@@ -119368,30 +119920,49 @@
     ]
   },
   {
-    "text": "medal",
-    "hash": "82d632537ae1ae90",
+    "text": "story",
+    "hash": "6c8e7cb56b5cc1e3",
     "isPureTurkish": false,
     "segments": [
       {
         "lang": "en",
-        "text": "medal",
+        "text": "story",
         "kind": "phrase"
       }
     ]
   },
   {
-    "text": "Deniz got a silver medal!",
-    "hash": "27b1ae1019f1a140",
+    "text": "Let us listen to a great story!",
+    "hash": "1a7fd725f2892ca5",
     "isPureTurkish": false,
     "segments": [
       {
-        "lang": "tr",
-        "text": "Deniz",
-        "kind": "proper_noun"
-      },
+        "lang": "en",
+        "text": "Let us listen to a great story!",
+        "kind": "phrase"
+      }
+    ]
+  },
+  {
+    "text": "suddenly",
+    "hash": "917eeeaa5365d6c4",
+    "isPureTurkish": false,
+    "segments": [
       {
         "lang": "en",
-        "text": "got a silver medal!",
+        "text": "suddenly",
+        "kind": "phrase"
+      }
+    ]
+  },
+  {
+    "text": "Suddenly, a big lion went by!",
+    "hash": "00a4648a349a3874",
+    "isPureTurkish": false,
+    "segments": [
+      {
+        "lang": "en",
+        "text": "Suddenly, a big lion went by!",
         "kind": "phrase"
       }
     ]
@@ -119565,18 +120136,6 @@
     ]
   },
   {
-    "text": "suddenly",
-    "hash": "917eeeaa5365d6c4",
-    "isPureTurkish": false,
-    "segments": [
-      {
-        "lang": "en",
-        "text": "suddenly",
-        "kind": "phrase"
-      }
-    ]
-  },
-  {
     "text": "You are on holiday in Aachen. Where do you rest?",
     "hash": "fa785809d3b3f589",
     "isPureTurkish": false,
@@ -119673,13 +120232,13 @@
     ]
   },
   {
-    "text": "story",
-    "hash": "6c8e7cb56b5cc1e3",
+    "text": "I buy apples on .",
+    "hash": "8469b54ef7a33256",
     "isPureTurkish": false,
     "segments": [
       {
         "lang": "en",
-        "text": "story",
+        "text": "I buy apples on .",
         "kind": "phrase"
       }
     ]
@@ -119692,6 +120251,18 @@
       {
         "lang": "en",
         "text": "First we went to Aachen.",
+        "kind": "phrase"
+      }
+    ]
+  },
+  {
+    "text": "medal",
+    "hash": "82d632537ae1ae90",
+    "isPureTurkish": false,
+    "segments": [
+      {
+        "lang": "en",
+        "text": "medal",
         "kind": "phrase"
       }
     ]
@@ -119716,6 +120287,18 @@
       {
         "lang": "en",
         "text": "Finally the swimmer got a medal.",
+        "kind": "phrase"
+      }
+    ]
+  },
+  {
+    "text": "once",
+    "hash": "4e4802e2735d212e",
+    "isPureTurkish": false,
+    "segments": [
+      {
+        "lang": "en",
+        "text": "once",
         "kind": "phrase"
       }
     ]
@@ -119752,18 +120335,6 @@
       {
         "lang": "en",
         "text": "I am a silver medal swimmer!",
-        "kind": "phrase"
-      }
-    ]
-  },
-  {
-    "text": "First, next, then, finally!",
-    "hash": "37c56eaa7c652ae1",
-    "isPureTurkish": false,
-    "segments": [
-      {
-        "lang": "en",
-        "text": "First, next, then, finally!",
         "kind": "phrase"
       }
     ]
@@ -119808,6 +120379,18 @@
       {
         "lang": "en",
         "text": "Finale Party!",
+        "kind": "phrase"
+      }
+    ]
+  },
+  {
+    "text": "I am an English hero!",
+    "hash": "1fc038d05087331d",
+    "isPureTurkish": false,
+    "segments": [
+      {
+        "lang": "en",
+        "text": "I am an English hero!",
         "kind": "phrase"
       }
     ]
@@ -120046,18 +120629,6 @@
     ]
   },
   {
-    "text": "headache",
-    "hash": "9f8454ed492f9ba7",
-    "isPureTurkish": false,
-    "segments": [
-      {
-        "lang": "en",
-        "text": "headache",
-        "kind": "phrase"
-      }
-    ]
-  },
-  {
     "text": "You finished all six! What are you?",
     "hash": "16dc248ae4883426",
     "isPureTurkish": false,
@@ -120154,6 +120725,18 @@
     ]
   },
   {
+    "text": "The cheetah is the animal in the world.",
+    "hash": "9a2f184eaaf61f09",
+    "isPureTurkish": false,
+    "segments": [
+      {
+        "lang": "en",
+        "text": "The cheetah is the animal in the world.",
+        "kind": "phrase"
+      }
+    ]
+  },
+  {
     "text": "How many fireworks do you see?",
     "hash": "22ee6bf44f77783c",
     "isPureTurkish": false,
@@ -120202,18 +120785,6 @@
     ]
   },
   {
-    "text": "I am an English hero!",
-    "hash": "1fc038d05087331d",
-    "isPureTurkish": false,
-    "segments": [
-      {
-        "lang": "en",
-        "text": "I am an English hero!",
-        "kind": "phrase"
-      }
-    ]
-  },
-  {
     "text": "Hooray, let us celebrate!",
     "hash": "65084e058e6093b0",
     "isPureTurkish": false,
@@ -120233,6 +120804,18 @@
       {
         "lang": "en",
         "text": "Look at the bright fireworks!",
+        "kind": "phrase"
+      }
+    ]
+  },
+  {
+    "text": "english",
+    "hash": "7057b57557cbd40f",
+    "isPureTurkish": false,
+    "segments": [
+      {
+        "lang": "en",
+        "text": "english",
         "kind": "phrase"
       }
     ]

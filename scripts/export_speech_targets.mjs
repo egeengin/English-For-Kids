@@ -468,6 +468,9 @@ for (let streak = 1; streak <= 30; streak++) {
 for (const day of V2_CURRICULUM_DAYS || []) {
   add(day.titleEn);
   add(`Day ${day.dayNumber}: ${day.titleEn}`);
+  if (day.grammarSpotlight?.exampleEn) {
+    add(day.grammarSpotlight.exampleEn);
+  }
   for (const w of day.newWords || []) {
     add(w.en);
     add(w.exampleEn);
@@ -485,6 +488,9 @@ for (const day of V2_CURRICULUM_DAYS || []) {
   for (const sb of day.sentenceBuilder || []) {
     add(sb.fullEn);
     for (const word of sb.targetWords || []) {
+      add(word.replace(/[.,!?:;]+$/g, ''));
+    }
+    for (const word of sb.distractorWords || []) {
       add(word.replace(/[.,!?:;]+$/g, ''));
     }
   }

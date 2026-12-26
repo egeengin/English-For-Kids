@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 import { getStoryWorlds } from '../data/storyData';
 import { VOCAB_BANK_500 } from '../data/vocabularyBank500';
-import { speakEnglish, speakDialoguePhrase, prefetchSpeech, stopSpeech } from '../utils/speech';
+import { speakEnglish, speakDialoguePhrase, prefetchSpeech, stopSpeech, stripOptionTrailingPunctuation } from '../utils/speech';
 import { playSnap, playVictoryFanfare, playStarSparkle, playTap, playGentleWobble, playDiDit } from '../utils/soundEffects';
 import { createSpeechListener, evaluateKidPronunciation, isSpeechRecognitionSupported } from '../utils/speechRecognition';
 import { startAudioClipRecorder } from '../utils/audioRecorder';
@@ -991,7 +991,7 @@ export default function StoryAdventure({
                     `}
                   >
                     <span className="font-display font-black text-xl sm:text-2xl lg:text-3xl text-slate-900 leading-tight">
-                      {choice.text}
+                      {stripOptionTrailingPunctuation(choice.text)}
                     </span>
                     <div className="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center flex-shrink-0">
                       <Volume2 className="w-5 h-5" />
@@ -1038,7 +1038,7 @@ export default function StoryAdventure({
                       title={isLast ? 'Tap to remove last brick' : undefined}
                     >
                       <span>🧱</span>
-                      <span>{String(word || '').trim().replace(/[.,!?;:…]+$/g, '')}</span>
+                      <span>{stripOptionTrailingPunctuation(word)}</span>
                     </button>
                   );
                 })}
@@ -1064,7 +1064,7 @@ export default function StoryAdventure({
                       }`}
                     >
                       <span>🧱</span>
-                      <span>{String(word || '').trim().replace(/[.,!?;:…]+$/g, '')}</span>
+                      <span>{stripOptionTrailingPunctuation(word)}</span>
                     </button>
                   );
                 })}

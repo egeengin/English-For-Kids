@@ -8,6 +8,7 @@ import {
   speakEnglish,
   stopSpeech,
   unlockAudio,
+  stripOptionTrailingPunctuation,
 } from '../utils/speech';
 import {
   createSpeechListener,
@@ -60,7 +61,7 @@ const PROPER_NOUNS = new Set([
 ]);
 
 function formatBrickLabel(word) {
-  const raw = String(word || '').trim().replace(/[.,!?;:…]+$/g, '');
+  const raw = stripOptionTrailingPunctuation(word);
   const clean = raw.toLowerCase().replace(/[^a-z']/g, '');
   if (PROPER_NOUNS.has(clean) || /^i'[a-z]+$/.test(clean)) {
     return raw;
@@ -1130,6 +1131,41 @@ export default function V2DailySession({
             </section>
           )}
 
+          {/* Grammar Spotlight Card */}
+          {day.grammarSpotlight && (
+            <section className="rounded-3xl border-2 border-indigo-200 bg-gradient-to-br from-indigo-50 to-sky-50 p-4 sm:p-6 shadow-md">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="space-y-2 flex-1 min-w-[220px]">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-100 border border-indigo-200 text-indigo-900 px-3 py-1 text-xs font-black">
+                    <span aria-hidden="true">{day.grammarSpotlight.emoji || '💡'}</span>
+                    <span>Today&apos;s Grammar Rule: {day.grammarSpotlight.titleEn}</span>
+                  </span>
+                  <div className="inline-block sm:ml-2 rounded-xl bg-white border-2 border-indigo-300 px-3 py-1.5 font-black text-indigo-950 text-sm sm:text-base shadow-xs">
+                    {day.grammarSpotlight.patternEn}
+                  </div>
+                  <p className="text-sm sm:text-base font-extrabold text-slate-800 pt-1">
+                    Example: <span className="text-sky-800">&ldquo;{day.grammarSpotlight.exampleEn}&rdquo;</span>
+                  </p>
+                  {showHelper && (day.grammarSpotlight.ruleTr || day.grammarSpotlight.ruleDe) && (
+                    <p className="text-xs font-bold text-amber-800">
+                      {day.grammarSpotlight.ruleDe ? `DE: ${day.grammarSpotlight.ruleDe}` : ''}
+                      {day.grammarSpotlight.ruleDe && day.grammarSpotlight.ruleTr ? ' • ' : ''}
+                      {day.grammarSpotlight.ruleTr ? `TR: ${day.grammarSpotlight.ruleTr}` : ''}
+                      {day.grammarSpotlight.exampleTr ? ` — "${day.grammarSpotlight.exampleTr}"` : ''}
+                    </p>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => speakPhrase(day.grammarSpotlight.exampleEn)}
+                  className="shrink-0 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-black text-xs sm:text-sm px-4 py-2.5 shadow cursor-pointer"
+                >
+                  🔊 Hear Example
+                </button>
+              </div>
+            </section>
+          )}
+
           {/* 6 New Words Cards */}
           <section className="rounded-3xl border-2 border-slate-200 bg-white p-4 sm:p-6 shadow-md">
             <h3 className="text-lg sm:text-xl font-black text-slate-900 mb-4">
@@ -1344,7 +1380,7 @@ export default function V2DailySession({
                     <span className="w-7 h-7 rounded-lg bg-white border border-slate-300 flex items-center justify-center text-xs font-black text-slate-600 shrink-0">
                       {idx + 1}
                     </span>
-                    <span className="flex-1">{opt.textEn}</span>
+                    <span className="flex-1">{stripOptionTrailingPunctuation(opt.textEn)}</span>
                     {showCorrect && <span className="text-emerald-600">✓</span>}
                     {showWrong && <span className="text-rose-600">✕</span>}
                   </button>

@@ -569,24 +569,24 @@ export const V2_DAYS_13_TO_24 = [
         exampleDe: 'Mein Bett ist groß und blau.'
       },
       {
-        id: 'd15-trees',
-        en: 'trees',
-        tr: 'ağaçlar',
-        de: 'Bäume',
-        emoji: '🌳',
-        exampleEn: 'There are green trees.',
-        exampleTr: 'Yeşil ağaçlar var.',
-        exampleDe: 'Es gibt grüne Bäume.'
+        id: 'd15-desk',
+        en: 'desk',
+        tr: 'çalışma masası',
+        de: 'Schreibtisch',
+        emoji: '🖥️',
+        exampleEn: 'There is a desk in my room.',
+        exampleTr: 'Odamda bir çalışma masası var.',
+        exampleDe: 'In meinem Zimmer gibt es einen Schreibtisch.'
       },
       {
-        id: 'd15-rocket',
-        en: 'rocket',
-        tr: 'roket',
-        de: 'Rakete',
-        emoji: '🚀',
-        exampleEn: 'There is one red rocket!',
-        exampleTr: 'Bir kırmızı roket var!',
-        exampleDe: 'Es gibt eine rote Rakete!'
+        id: 'd15-floor',
+        en: 'floor',
+        tr: 'zemin / yer',
+        de: 'Boden',
+        emoji: '🟫',
+        exampleEn: 'There are chairs on the floor.',
+        exampleTr: 'Yerde sandalyeler var.',
+        exampleDe: 'Auf dem Boden stehen Stühle.'
       }
     ],
     miniChantLines: [
@@ -758,11 +758,11 @@ export const V2_DAYS_13_TO_24 = [
       },
       {
         id: 'd15-sb3',
-        targetWords: ['There', 'is', 'a', 'red', 'rocket.'],
+        targetWords: ['There', 'is', 'a', 'desk', 'in', 'the', 'room.'],
         distractorWords: ['are', 'trees'],
-        fullEn: 'There is a red rocket.',
-        hintTr: 'Kırmızı bir roket var.',
-        hintDe: 'Es gibt eine rote Rakete.'
+        fullEn: 'There is a desk in the room.',
+        hintTr: 'Odada bir çalışma masası var.',
+        hintDe: 'Im Zimmer gibt es einen Schreibtisch.'
       }
     ],
     speakTargets: [
@@ -779,16 +779,16 @@ export const V2_DAYS_13_TO_24 = [
         emoji: '🪑'
       },
       {
-        en: 'There is a red rocket.',
-        tr: 'Kırmızı bir roket var.',
-        de: 'Es gibt eine rote Rakete.',
-        emoji: '🚀'
+        en: 'There is a desk in the room.',
+        tr: 'Odada bir çalışma masası var.',
+        de: 'Im Zimmer gibt es einen Schreibtisch.',
+        emoji: '🖥️'
       },
       {
-        en: 'There are green trees.',
-        tr: 'Yeşil ağaçlar var.',
-        de: 'Es gibt grüne Bäume.',
-        emoji: '🌳'
+        en: 'There are chairs on the floor.',
+        tr: 'Yerde sandalyeler var.',
+        de: 'Auf dem Boden stehen Stühle.',
+        emoji: '🟫'
       }
     ]
   },
@@ -1342,34 +1342,44 @@ export const V2_DAYS_13_TO_24 = [
     ...V2_DAY_SCHEDULE[17],
     newWords: [
       {
-        id: 'd18-detective',
-        en: 'detective',
-        tr: 'dedektif',
-        de: 'Detektiv',
-        emoji: '🕵️',
-        exampleEn: 'I am a smart science detective!',
-        exampleTr: 'Ben akıllı bir bilim dedektifiyim!',
-        exampleDe: 'Ich bin ein kluger Wissenschafts-Detektiv!'
+        id: 'd18-machine',
+        en: 'machine',
+        tr: 'makine',
+        de: 'Maschine',
+        emoji: '⚙️',
+        exampleEn: 'A machine is in the lab!',
+        exampleTr: 'Bir makine laboratuvarda yardım eder!',
+        exampleDe: 'Eine Maschine hilft im Labor!'
       },
       {
-        id: 'd18-mystery',
-        en: 'mystery',
-        tr: 'gizem',
-        de: 'Geheimnis',
-        emoji: '🔎',
-        exampleEn: 'Let us find the mystery!',
-        exampleTr: 'Hadi gizemi bulalım!',
-        exampleDe: 'Lass uns das Geheimnis lösen!'
+        id: 'd18-wheel',
+        en: 'wheel',
+        tr: 'tekerlek',
+        de: 'Rad',
+        emoji: '🛞',
+        exampleEn: 'A car got big wheels!',
+        exampleTr: 'Arabanın büyük tekerlekleri var!',
+        exampleDe: 'Ein Auto hat große Räder!'
       },
       {
-        id: 'd18-smart',
-        en: 'smart',
-        tr: 'akıllı / zeki',
-        de: 'klug / schlau',
-        emoji: '🧠',
-        exampleEn: 'You are very smart!',
-        exampleTr: 'Çok akıllısın!',
-        exampleDe: 'Du bist sehr klug!'
+        id: 'd18-push',
+        en: 'push',
+        tr: 'itmek',
+        de: 'drücken',
+        emoji: '👉',
+        exampleEn: 'Push the box on the floor!',
+        exampleTr: 'Kutuyu yerde it!',
+        exampleDe: 'Drück die Kiste auf dem Boden!'
+      },
+      {
+        id: 'd18-pull',
+        en: 'pull',
+        tr: 'çekmek',
+        de: 'ziehen',
+        emoji: '👈',
+        exampleEn: 'Pull the toy car to me!',
+        exampleTr: 'Oyuncak arabayı bana çek!',
+        exampleDe: 'Zieh das Spielzeugauto zu mir!'
       },
       {
         id: 'd18-lab',
@@ -1380,16 +1390,6 @@ export const V2_DAYS_13_TO_24 = [
         exampleEn: 'Welcome to my science lab!',
         exampleTr: 'Bilim laboratuvarıma hoş geldin!',
         exampleDe: 'Willkommen in meinem Wissenschaftslabor!'
-      },
-      {
-        id: 'd18-great',
-        en: 'great',
-        tr: 'harika',
-        de: 'großartig',
-        emoji: '🌟',
-        exampleEn: 'Great job, detective!',
-        exampleTr: 'Harika iş, dedektif!',
-        exampleDe: 'Großartige Arbeit, Detektiv!'
       },
       {
         id: 'd18-science',
@@ -1563,11 +1563,11 @@ export const V2_DAYS_13_TO_24 = [
       },
       {
         id: 'd18-sb2',
-        targetWords: ['There', 'is', 'a', 'mystery', 'here.'],
+        targetWords: ['Push', 'and', 'pull', 'the', 'machine.'],
         distractorWords: ['are', 'cat'],
-        fullEn: 'There is a mystery here.',
-        hintTr: 'Burada bir gizem var.',
-        hintDe: 'Hier gibt es ein Geheimnis.'
+        fullEn: 'Push and pull the machine.',
+        hintTr: 'Makineyi it ve çek.',
+        hintDe: 'Drück und zieh die Maschine.'
       },
       {
         id: 'd18-sb3',
@@ -1580,10 +1580,10 @@ export const V2_DAYS_13_TO_24 = [
     ],
     speakTargets: [
       {
-        en: 'I am a detective!',
-        tr: 'Ben bir dedektifim!',
-        de: 'Ich bin ein Detektiv!',
-        emoji: '🕵️'
+        en: 'Push and pull the machine!',
+        tr: 'Makineyi it ve çek!',
+        de: 'Drück und zieh die Maschine!',
+        emoji: '⚙️'
       },
       {
         en: 'Find the mystery!',
@@ -1799,9 +1799,9 @@ export const V2_DAYS_13_TO_24 = [
         id: 'd19-q8',
         type: 'complete_blank',
         isReview: true,
-        promptEn: 'What are you ___?',
-        promptTr: 'Ne ___?',
-        promptDe: 'Was ___ du?',
+        promptEn: 'What are you ___ now?',
+        promptTr: 'Şu an ne ___?',
+        promptDe: 'Was ___ du gerade?',
         options: [
           { id: 'a', textEn: 'float', isCorrect: false },
           { id: 'b', textEn: 'doing', isCorrect: true },
@@ -2056,9 +2056,9 @@ export const V2_DAYS_13_TO_24 = [
         id: 'd20-q8',
         type: 'scene_check',
         isReview: true,
-        promptEn: 'Where is the cat?',
-        promptTr: 'Kedi nerede?',
-        promptDe: 'Wo ist die Katze?',
+        promptEn: 'Look in the box! Where is the orange cat?',
+        promptTr: 'İçine bak! Turuncu kedi nerede?',
+        promptDe: 'Schau hinein! Wo ist die orange Katze?',
         sceneVisual: {
           layout: 'in',
           subjectEmoji: '🐱',
@@ -2935,14 +2935,14 @@ export const V2_DAYS_13_TO_24 = [
         exampleDe: 'Ich wache jeden Tag früh auf!'
       },
       {
-        id: 'd24-ready',
-        en: 'ready',
-        tr: 'hazır',
-        de: 'bereit',
-        emoji: '🚀',
-        exampleEn: 'I am ready for school!',
-        exampleTr: 'Okul için hazırım!',
-        exampleDe: 'Ich bin bereit für die Schule!'
+        id: 'd24-wash',
+        en: 'wash',
+        tr: 'yıkamak',
+        de: 'waschen',
+        emoji: '🧼',
+        exampleEn: 'I wash my hands and face.',
+        exampleTr: 'Ellerimi ve yüzümü yıkarım.',
+        exampleDe: 'Ich wasche meine Hände und mein Gesicht.'
       },
       {
         id: 'd24-home',
@@ -2955,11 +2955,11 @@ export const V2_DAYS_13_TO_24 = [
         exampleDe: 'Ich liebe mein glückliches Zuhause!'
       },
       {
-        id: 'd24-every',
-        en: 'every',
-        tr: 'her',
-        de: 'jeden / jede',
-        emoji: '📅',
+        id: 'd24-teeth',
+        en: 'teeth',
+        tr: 'dişler',
+        de: 'Zähne',
+        emoji: '🪥',
         exampleEn: 'I brush my teeth every morning.',
         exampleTr: 'Her sabah dişlerimi fırçalarım.',
         exampleDe: 'Ich putze jeden Morgen meine Zähne.'

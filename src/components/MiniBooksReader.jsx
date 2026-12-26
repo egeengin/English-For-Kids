@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react'
 import confetti from 'canvas-confetti';
 import { Volume2, ArrowRight, ArrowLeft, BookOpen, CheckCircle2, Sparkles, Mic } from 'lucide-react';
 import { VOCAB_BANK_500 } from '../data/vocabularyBank500';
-import { speakEnglish, stopSpeech, triggerHoverSpeech, cancelHoverSpeech, prefetchSpeech } from '../utils/speech';
+import { speakEnglish, stopSpeech, triggerHoverSpeech, cancelHoverSpeech, prefetchSpeech, stripOptionTrailingPunctuation } from '../utils/speech';
 import { playSnap, playStarSparkle, playTap, playDiDit, playGentleWobble } from '../utils/soundEffects';
 import { loadCompletedSet, markCompletedId } from '../utils/seenTracker';
 import {
@@ -1001,7 +1001,7 @@ export default function MiniBooksReader({ onRewardEarned, isMuted = false, child
                     >
                       <span className="flex items-center gap-2">
                         {isWrong && <span className="text-rose-500 no-underline font-bold text-sm">❌</span>}
-                        <span>{opt.text}</span>
+                        <span>{stripOptionTrailingPunctuation(opt.text)}</span>
                       </span>
                       {!isDisabled && (
                         <button

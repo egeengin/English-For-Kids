@@ -178,7 +178,7 @@ function collectEnglishTexts() {
 }
 
 async function synthesizeGemini(apiKey, text, voice) {
-  const promptText = `Say: ${text}`;
+  const promptText = text;
   const payload = {
     contents: [{ parts: [{ text: promptText }] }],
     generationConfig: {

@@ -19,6 +19,7 @@ import {
   unlockAudio,
   triggerHoverSpeech,
   cancelHoverSpeech,
+  stripOptionTrailingPunctuation,
 } from '../utils/speech';
 import { playTap, playSuccess, playFanfare, playDiDit } from '../utils/soundEffects';
 import { recordMissedWord, recordMasteredWord } from '../utils/reviewTracker';
@@ -454,7 +455,7 @@ export default function LevelDiscoveryGame({
 
                   <div>
                     <p className="font-display font-black text-lg sm:text-2xl text-slate-900 leading-snug">
-                      {opt.textEn}
+                      {stripOptionTrailingPunctuation(opt.textEn)}
                     </p>
                     {showHelper && (
                       <p className="text-xs font-semibold text-slate-500 mt-1">{opt.labelTr}</p>

@@ -281,9 +281,9 @@ test('V2 Rewards, Star Shop, Pet Evolution, and Parent Placement work immutably'
   assert.equal(V2_PET_ITEMS.length, 4);
   assert.equal(V2_PRAISE_EPISODES.length, 6);
 
-  // Verify rebalanced ~1500-star economy tiers
+  // Verify rebalanced economy tiers (including 350..1000 high-tier stickers)
   for (const s of V2_STICKERS.filter((x) => x.costStars > 0)) {
-    assert.ok(s.costStars >= 40 && s.costStars <= 250, `Sticker ${s.id} costStars=${s.costStars} out of 40..250 range`);
+    assert.ok(s.costStars >= 40 && s.costStars <= 1000, `Sticker ${s.id} costStars=${s.costStars} out of 40..1000 range`);
   }
   for (const c of V2_FAMILY_COUPONS) {
     assert.ok(c.costStars >= 300 && c.costStars <= 600, `Coupon ${c.id} costStars=${c.costStars} out of 300..600 range`);

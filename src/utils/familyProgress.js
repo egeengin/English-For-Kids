@@ -53,17 +53,25 @@ export function captureProgress(storage) {
 export function validateSnapshot(snapshot) {
   const { state, activity } = snapshot || {};
   const stringList = (value) => Array.isArray(value) && value.every((item) => typeof item === 'string');
-  if (snapshot?.version !== 1 || !isMap(state) || !isMap(activity) ||
-      !keys(state).every((key) =>
-        (numericFields.includes(key) && Number.isSafeInteger(state[key]) && state[key] >= 0) ||
-        (textFields.includes(key) && typeof state[key] === 'string') ||
-        (setFields.includes(key) && stringList(state[key])) ||
-        (mapFields.includes(key) && isMap(state[key]))) ||
-      !keys(activity).every((key) =>
-        (sideLists.includes(key) && stringList(activity[key])) ||
-        (sideMaps.includes(key) && isMap(activity[key])) ||
-        (sideText.includes(key) && typeof activity[key] === 'string'))) {
-    throw new Error('The saved progress format could not be verified.');
+  if (snapshot?.version !== 1 || !isMap(state) || !isMap(activity)) {
+    throw new Error('The saved progress format could not be verified (root).');
+  }
+  const badStateKey = keys(state).find((key) => !(
+    (numericFields.includes(key) && Number.isSafeInteger(state[key]) && state[key] >= 0) ||
+    (textFields.includes(key) && typeof state[key] === 'string') ||
+    (setFields.includes(key) && stringList(state[key])) ||
+    (mapFields.includes(key) && isMap(state[key]))
+  ));
+  if (badStateKey) {
+    throw new Error(`The saved progress format could not be verified (state.${badStateKey}).`);
+  }
+  const badActivityKey = keys(activity).find((key) => !(
+    (sideLists.includes(key) && stringList(activity[key])) ||
+    (sideMaps.includes(key) && isMap(activity[key])) ||
+    (sideText.includes(key) && typeof activity[key] === 'string')
+  ));
+  if (badActivityKey) {
+    throw new Error(`The saved progress format could not be verified (activity.${badActivityKey}).`);
   }
   return clean(snapshot);
 }

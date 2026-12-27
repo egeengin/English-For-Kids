@@ -137,17 +137,32 @@ export default function StickerCollection({
   const getLevel = (badgeId) =>
     Math.min(3, Math.max(1, Number(cardLevels?.[badgeId] || localLevels[badgeId] || 1)));
 
-  const unlockedCount = STICKER_BADGES.filter((b) => bricks >= b.cost).length;
+  const unlockedBadges = STICKER_BADGES.filter((b) => bricks >= b.cost);
+  const unlockedCount = unlockedBadges.length;
+  const maxTotalEvolution = STICKER_BADGES.length * 3;
+  const currentTotalEvolution = unlockedBadges.reduce((sum, b) => sum + getLevel(b.id), 0);
+  const evolutionPct = Math.round((currentTotalEvolution / maxTotalEvolution) * 100);
+
+  const celebrateMaxBadge = (badge) => {
+    playVictoryFanfare(isMuted);
+    try {
+      confetti({ particleCount: 90, spread: 80, origin: { y: 0.6 } });
+    } catch {
+      // ignore
+    }
+    if (!isMuted) {
+      speakEnglish(badge.powerLines[badge.powerLines.length - 1] || badge.title);
+    }
+  };
 
   const completeEvolution = (badge, currentLv, targetLine) => {
     const nextLv = Math.min(3, currentLv + 1);
     setLocalLevels((prev) => ({ ...prev, [badge.id]: nextLv }));
     if (onEvolveCard) onEvolveCard(badge.id, nextLv);
-    if (onRewardEarned) onRewardEarned({ stars: 3, bricks: 1 });
     recordMasteredWord(targetLine, badge.emoji);
     playVictoryFanfare(isMuted);
     try {
-      confetti({ particleCount: 75, spread: 70, origin: { y: 0.6 } });
+      confetti({ particleCount: nextLv === 3 ? 110 : 75, spread: 80, origin: { y: 0.6 } });
     } catch {
       // ignore
     }
@@ -155,11 +170,11 @@ export default function StickerCollection({
       ...prev,
       [badge.id]: {
         type: 'success',
-        text: nextLv === 3 ? '👑 MAX Legendary! (+3 ⭐)' : `🎉 Lv.${nextLv} Unlocked! (+3 ⭐)`,
+        text: nextLv === 3 ? '👑 Legendary MAX Evolved!' : `✨ Silver Lv.${nextLv} Evolved!`,
       },
     }));
     if (!isMuted) {
-      speakEnglish(nextLv === 3 ? `Max level! Awesome ${badge.title}!` : `Level up! Great speaking!`);
+      speakEnglish(nextLv === 3 ? `Max level! Legendary ${badge.title}!` : `Level up! Silver hero ${badge.title}!`);
     }
   };
 
@@ -292,14 +307,27 @@ export default function StickerCollection({
         </Suspense>
       ) : (
       <div className="bg-white rounded-3xl shadow-xl border-4 border-amber-200 p-5 sm:p-7">
-        <div className="flex items-center justify-between gap-3 flex-wrap mb-5">
+        <div className="flex items-center justify-between gap-3 flex-wrap mb-3">
           <h2 className="font-display font-black text-2xl sm:text-3xl text-slate-900 flex items-center gap-2">
             <Award className="w-7 h-7 text-amber-500" />
             <span>{childName}&apos;s Hero Cards ({unlockedCount}/{STICKER_BADGES.length})</span>
           </h2>
           <span className="px-4 py-1.5 rounded-full bg-amber-100 text-amber-950 font-black text-sm border-2 border-amber-300">
-            🧱 {bricks}
+            🧱 {bricks} · ✨ {currentTotalEvolution}/{maxTotalEvolution}
           </span>
+        </div>
+
+        <div className="mb-5">
+          <div className="flex items-center justify-between text-xs font-extrabold text-slate-600 mb-1">
+            <span>Collection Power</span>
+            <span>{evolutionPct}%</span>
+          </div>
+          <div className="w-full h-3 rounded-full bg-slate-100 border border-slate-200 overflow-hidden">
+            <div
+              className="h-full rounded-full bg-gradient-to-r from-sky-400 via-purple-500 to-amber-400 transition-all duration-500"
+              style={{ width: `${Math.max(4, evolutionPct)}%` }}
+            />
+          </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -337,36 +365,87 @@ export default function StickerCollection({
 
             const cardBorder =
               lv === 3
-                ? 'bg-gradient-to-b from-amber-100 via-yellow-50 to-amber-50 border-amber-500 ring-2 ring-amber-300/60'
+                ? 'bg-gradient-to-br from-amber-200 via-yellow-50 to-orange-100 border-amber-500 ring-4 ring-amber-300/70 shadow-xl shadow-amber-200/70'
                 : lv === 2
-                ? 'bg-gradient-to-b from-purple-50 to-white border-purple-400'
-                : 'bg-gradient-to-b from-sky-50 to-white border-sky-300';
+                ? 'bg-gradient-to-br from-indigo-100 via-purple-50 to-white border-purple-500 ring-2 ring-purple-200 shadow-lg shadow-purple-100'
+                : 'bg-gradient-to-b from-sky-50 to-white border-sky-300 shadow-md';
 
             const lvBadgeStyle =
               lv === 3
-                ? 'bg-amber-400 text-slate-950'
+                ? 'bg-gradient-to-r from-amber-500 to-orange-500 text-white shadow-sm'
                 : lv === 2
-                ? 'bg-purple-600 text-white'
+                ? 'bg-gradient-to-r from-purple-600 to-indigo-600 text-white shadow-sm'
                 : 'bg-sky-600 text-white';
+
+            const avatarWrapStyle =
+              lv === 3
+                ? 'bg-gradient-to-tr from-amber-300 via-yellow-100 to-orange-200 border-4 border-amber-500 shadow-md'
+                : lv === 2
+                ? 'bg-gradient-to-tr from-purple-200 via-white to-indigo-100 border-4 border-purple-400 shadow-sm'
+                : 'bg-white border-2 border-sky-200';
+
+            const tierLabel = lv === 3 ? 'LEGENDARY' : lv === 2 ? 'SILVER' : 'BRONZE';
 
             return (
               <div
                 key={badge.id}
-                className={`p-4 rounded-3xl border-4 flex flex-col justify-between text-center gap-2.5 transition shadow-md ${cardBorder}`}
+                className={`p-4 rounded-3xl border-4 flex flex-col justify-between text-center gap-2.5 transition-all duration-300 hover:-translate-y-0.5 ${cardBorder}`}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className={`px-2.5 py-0.5 rounded-full text-xs font-black ${lvBadgeStyle}`}>
-                    {lv === 3 ? 'Lv.3 👑 MAX' : lv === 2 ? 'Lv.2 ⭐' : 'Lv.1'}
+                  <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-black tracking-wide ${lvBadgeStyle}`}>
+                    {lv === 3 ? '👑 MAX' : `Lv.${lv} ${tierLabel}`}
                   </span>
-                  <Sparkles className={`w-4 h-4 ${lv === 3 ? 'text-amber-500' : 'text-slate-300'}`} />
+                  <div className="flex items-center gap-1" aria-label={`Level ${lv} of 3`}>
+                    {[1, 2, 3].map((pip) => (
+                      <span
+                        key={pip}
+                        className={`w-2.5 h-2.5 rounded-full border ${
+                          pip <= lv
+                            ? lv === 3
+                              ? 'bg-amber-500 border-amber-700'
+                              : lv === 2
+                              ? 'bg-purple-500 border-purple-700'
+                              : 'bg-sky-500 border-sky-700'
+                            : 'bg-white/70 border-slate-300'
+                        }`}
+                      />
+                    ))}
+                  </div>
                 </div>
 
-                <div>
-                  <div className="text-5xl leading-none mb-1.5">{badge.emoji}</div>
+                <div className="flex flex-col items-center">
+                  <div className="relative mb-2">
+                    {lv === 3 && (
+                      <span className="absolute -top-4 left-1/2 -translate-x-1/2 text-2xl drop-shadow-sm select-none">
+                        👑
+                      </span>
+                    )}
+                    {lv === 2 && (
+                      <span className="absolute -top-2 -right-2 text-lg select-none">
+                        ✨
+                      </span>
+                    )}
+                    <div
+                      className={`w-20 h-20 rounded-full flex items-center justify-center transition-transform duration-300 ${avatarWrapStyle} ${
+                        lv === 3 ? 'scale-105' : lv === 2 ? 'scale-100' : 'scale-95'
+                      }`}
+                    >
+                      <span className={`${lv === 3 ? 'text-5xl' : 'text-4xl'} leading-none`}>
+                        {badge.emoji}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-center gap-0.5 text-sm mb-1" aria-hidden="true">
+                    {[1, 2, 3].map((s) => (
+                      <span key={s} className={s <= lv ? 'opacity-100' : 'opacity-20 grayscale'}>
+                        ⭐
+                      </span>
+                    ))}
+                  </div>
                   <div className="font-display font-black text-base text-slate-900 leading-tight">
                     {badge.title}
                   </div>
-                  <p className="mt-1.5 text-xs font-bold text-slate-700 bg-white/85 border border-slate-200 rounded-xl px-2.5 py-1.5 leading-snug">
+                  <p className="mt-1.5 w-full text-xs font-bold text-slate-700 bg-white/85 border border-slate-200 rounded-xl px-2.5 py-1.5 leading-snug">
                     “{targetLine}”
                   </p>
                 </div>
@@ -411,10 +490,14 @@ export default function StickerCollection({
                         )}
                       </>
                     ) : (
-                      <div className="flex-1 py-2 px-2.5 rounded-xl bg-emerald-100 text-emerald-900 font-black text-xs inline-flex items-center justify-center gap-1">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                        <span>👑 MAX</span>
-                      </div>
+                      <button
+                        type="button"
+                        onClick={() => celebrateMaxBadge(badge)}
+                        className="flex-1 py-2 px-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-300 hover:from-amber-300 hover:to-yellow-200 text-amber-950 font-black text-xs inline-flex items-center justify-center gap-1 cursor-pointer shadow-sm"
+                      >
+                        <Sparkles className="w-3.5 h-3.5" />
+                        <span>Celebrate!</span>
+                      </button>
                     )}
                   </div>
 

@@ -134,6 +134,25 @@ test('V2 Curriculum: spiral review questions and warm-up items come strictly fro
       assert.deepEqual(unk, [], `Warmup item "${item.en}" on Day ${n} must be taught in Days 1..${n - 1} (priorVocab size ${priorVocab.size})`);
     }
   }
+
+  // Due review items rotate by dayNumber and respect future nextReviewAt
+  const priorWords = [...getCumulativeVocabularySet(10)].slice(0, 6);
+  const futureTime = Date.now() + 86_400_000;
+  const dueList = priorWords.map((w, idx) => ({
+    word: w,
+    misses: 10 - idx,
+    nextReviewAt: 0,
+  }));
+  dueList.push({
+    word: [...getCumulativeVocabularySet(10)][6],
+    misses: 99,
+    nextReviewAt: futureTime,
+  });
+
+  const day11Warmup = getWarmupItemsForDay(11, dueList).map((x) => x.en.toLowerCase());
+  const day12Warmup = getWarmupItemsForDay(12, dueList).map((x) => x.en.toLowerCase());
+  assert.notDeepEqual(day11Warmup, day12Warmup, 'Warm-up words should rotate across consecutive days');
+  assert.equal(day11Warmup.includes([...getCumulativeVocabularySet(10)][6].toLowerCase()), false, 'Future-scheduled word should not be forced as due');
 });
 
 test('V2 Migration: preserves V1 progress, places Deniz at >= Day 7, saves backup, and keeps empty-device sync working', () => {

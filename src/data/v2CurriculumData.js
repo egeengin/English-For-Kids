@@ -54,37 +54,45 @@ export function getWarmupItemsForDay(dayNumber, reviewItems = []) {
 
   // 1. Prioritize due items from reviewItems that belong to Days 1..(dayNumber - 1)
   if (Array.isArray(reviewItems)) {
-    const dueCandidates = reviewItems
-      .filter((item) => {
-        const key = String(item?.word || '').trim().toLowerCase();
-        if (!key || !cumulativeSet.has(key)) return false;
-        const isDue =
-          item.nextReviewAt == null ||
-          Number(item.nextReviewAt) <= now ||
-          (Number(item.misses) || 0) > 0;
-        return isDue;
-      })
-      .sort((a, b) => (Number(b.misses) || 0) - (Number(a.misses) || 0));
+    const dueByKey = new Map();
+    for (const item of reviewItems) {
+      const key = String(item?.word || '').trim().toLowerCase();
+      if (!key || !cumulativeSet.has(key)) continue;
+      const isDue = item.nextReviewAt == null || Number(item.nextReviewAt) <= now;
+      if (!isDue) continue;
+      const prev = dueByKey.get(key);
+      if (!prev || (Number(item.misses) || 0) > (Number(prev.misses) || 0)) {
+        dueByKey.set(key, item);
+      }
+    }
 
-    for (const item of dueCandidates) {
-      if (picked.length >= 3) break;
-      const key = String(item.word).trim().toLowerCase();
-      if (seenKeys.has(key)) continue;
-      seenKeys.add(key);
+    const dueCandidates = [...dueByKey.values()].sort(
+      (a, b) => (Number(b.misses) || 0) - (Number(a.misses) || 0)
+    );
 
-      const rich = priorWordsByKey.get(key);
-      if (rich) {
-        picked.push({ ...rich, isDueReview: true });
-      } else {
-        picked.push({
-          id: `warmup-${key}`,
-          en: String(item.word).trim(),
-          tr: item.tr || '',
-          de: item.de || '',
-          emoji: item.emoji || '⭐',
-          exampleEn: item.phraseEn || `I know the word ${String(item.word).trim()}!`,
-          isDueReview: true,
-        });
+    if (dueCandidates.length > 0) {
+      // Rotate starting offset by dayNumber so the same top-missed words don't repeat every day
+      const offset = ((num - 1) * 3) % dueCandidates.length;
+      for (let i = 0; i < dueCandidates.length && picked.length < 3; i += 1) {
+        const item = dueCandidates[(offset + i) % dueCandidates.length];
+        const key = String(item.word).trim().toLowerCase();
+        if (seenKeys.has(key)) continue;
+        seenKeys.add(key);
+
+        const rich = priorWordsByKey.get(key);
+        if (rich) {
+          picked.push({ ...rich, isDueReview: true });
+        } else {
+          picked.push({
+            id: `warmup-${key}`,
+            en: String(item.word).trim(),
+            tr: item.tr || '',
+            de: item.de || '',
+            emoji: item.emoji || '⭐',
+            exampleEn: item.phraseEn || `I know the word ${String(item.word).trim()}!`,
+            isDueReview: true,
+          });
+        }
       }
     }
   }

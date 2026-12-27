@@ -4,6 +4,8 @@
  * and provides gentle feedback for German and Turkish speaking children.
  */
 
+import { chatWithLeoGroq, getEffectiveGroqApiKey } from './groq.js';
+
 const GEMINI_TEXT_MODELS = ['gemini-3.6-flash', 'gemini-3.5-flash-lite', 'gemini-flash-lite-latest'];
 const GEMINI_API_BASE = 'https://generativelanguage.googleapis.com/v1beta/models';
 const GEMINI_KEY_STORAGE = 'lego_english_adventure_gemini_key_v1';
@@ -863,8 +865,9 @@ export async function chatWithLeoGemini({
   learningContext = null,
 }) {
   const offlineFallback = getOfflineLeoResponse(message, childName, missionId, stepIndex, learningContext);
+  const groqKey = getEffectiveGroqApiKey();
   const effectiveKey = getEffectiveGeminiApiKey(apiKey);
-  if (!effectiveKey || effectiveKey.length < 10) {
+  if (!groqKey && (!effectiveKey || effectiveKey.length < 10)) {
     return offlineFallback;
   }
 
@@ -905,6 +908,31 @@ Respond strictly in valid JSON format:
   "replyTr": string,
   "hints": [string, string]
 }`;
+
+  if (groqKey) {
+    try {
+      const groqRes = await chatWithLeoGroq({ apiKey: groqKey, systemPrompt, timeoutMs: 10000 });
+      if (groqRes?.parsed) {
+        const parsed = groqRes.parsed;
+        const hints =
+          Array.isArray(parsed.hints) && parsed.hints.length >= 2
+            ? parsed.hints.slice(0, 2).map((h) => String(h))
+            : offlineFallback.hints;
+        return {
+          replyEn: parsed.replyEn || offlineFallback.replyEn,
+          replyDe: parsed.replyDe || offlineFallback.replyDe,
+          replyTr: parsed.replyTr || offlineFallback.replyTr,
+          hints,
+          source: 'groq',
+        };
+      }
+    } catch (err) {
+      console.warn('Groq chat failed, trying Gemini/offline fallback:', err);
+    }
+    if (!effectiveKey || effectiveKey.length < 10) {
+      return offlineFallback;
+    }
+  }
 
   try {
     const response = await postGeminiWithFallback(

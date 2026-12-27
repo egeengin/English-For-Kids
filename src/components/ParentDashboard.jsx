@@ -341,7 +341,7 @@ export default function ParentDashboard({
               : 'text-slate-600 hover:bg-slate-100'
           }`}
         >
-          📚 Words ({combinedMasteredCount}/{allCurriculumItems.length})
+          📚 Words ({combinedMasteredCount})
         </button>
         <button
           onClick={() => setActiveTab('add')}

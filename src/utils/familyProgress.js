@@ -119,6 +119,13 @@ function completionMarkers(base, next) {
       }
     }
   }
+  for (const field of ['ownedStickers', 'ownedBackdrops', 'ownedPetItems', 'unlockedEpisodes']) {
+    for (const id of next.state.v2Journey?.[field] || []) {
+      if (!base.state.v2Journey?.[field]?.includes(id)) {
+        result.add(`v2/${field}/${id}`);
+      }
+    }
+  }
   return result;
 }
 

@@ -197,6 +197,47 @@ test('V2 Cloud Sync: two devices completing different V2 days merge cleanly', ()
   assert.equal(merged.state.v2Journey.completedDays['8'].accuracy, 90);
 });
 
+test('V2 Cloud Sync: two devices buying different stickers merge cleanly and sum starsSpent', () => {
+  const [stickerA, stickerB] = V2_STICKERS.filter((s) => s.costStars > 0);
+  const baseState = ensureV2JourneyState({ childName: 'Deniz', stars: 200 });
+  const devAState = purchaseV2ShopItem(baseState, {
+    kind: 'sticker',
+    itemId: stickerA.id,
+    costStars: stickerA.costStars,
+  });
+  const devBState = purchaseV2ShopItem(baseState, {
+    kind: 'sticker',
+    itemId: stickerB.id,
+    costStars: stickerB.costStars,
+  });
+
+  const snap = (s) => ({ version: 1, state: { stars: s.stars, v2Journey: s.v2Journey }, activity: {} });
+  const merged = mergeProgress(snap(baseState), snap(devAState), snap(devBState));
+  assert.ok(merged.state.v2Journey.ownedStickers.includes(stickerA.id));
+  assert.ok(merged.state.v2Journey.ownedStickers.includes(stickerB.id));
+  assert.ok(merged.state.v2Journey.placedStickers[stickerA.id]);
+  assert.ok(merged.state.v2Journey.placedStickers[stickerB.id]);
+  assert.equal(merged.state.v2Journey.starsSpent, stickerA.costStars + stickerB.costStars);
+});
+
+test('V2 Cloud Sync: two devices buying the same sticker still raises ProgressConflict', () => {
+  const [stickerA] = V2_STICKERS.filter((s) => s.costStars > 0);
+  const baseState = ensureV2JourneyState({ childName: 'Deniz', stars: 200 });
+  const devAState = purchaseV2ShopItem(baseState, {
+    kind: 'sticker',
+    itemId: stickerA.id,
+    costStars: stickerA.costStars,
+  });
+  const devBState = purchaseV2ShopItem(baseState, {
+    kind: 'sticker',
+    itemId: stickerA.id,
+    costStars: stickerA.costStars,
+  });
+
+  const snap = (s) => ({ version: 1, state: { stars: s.stars, v2Journey: s.v2Journey }, activity: {} });
+  assert.throws(() => mergeProgress(snap(baseState), snap(devAState), snap(devBState)), /Both devices changed/);
+});
+
 test('V2 Rewards, Star Shop, Pet Evolution, and Parent Placement work immutably', () => {
   let state = ensureV2JourneyState({ childName: 'Deniz', stars: 50 });
   const initialAvailable = getAvailableStars(state);

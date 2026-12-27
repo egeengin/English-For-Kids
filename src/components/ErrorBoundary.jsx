@@ -35,7 +35,19 @@ export default class ErrorBoundary extends React.Component {
     } catch {
       // ignore
     }
-    window.location.reload();
+    const cleanReload = () => {
+      const url = new URL(window.location.href);
+      url.searchParams.set('v', String(Date.now()));
+      window.location.replace(url.toString());
+    };
+    if ('caches' in window) {
+      caches
+        .keys()
+        .then((keys) => Promise.all(keys.map((k) => caches.delete(k))))
+        .finally(cleanReload);
+    } else {
+      cleanReload();
+    }
   };
 
   render() {

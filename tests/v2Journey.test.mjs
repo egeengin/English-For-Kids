@@ -376,7 +376,8 @@ test('Leo Progress Context: tracks current day, taught words, tricky words, and 
   assert.ok(ctx.promptContext.includes('Day 7 of 36'));
 
   const greeting = buildDynamicLeoGreeting({ childName: 'Deniz', learningContext: ctx });
-  assert.ok(greeting.includes('Day 7'));
+  assert.ok(greeting.includes('Deniz'), 'Greeting should address child by name');
+  assert.equal(/Day \d+/i.test(greeting), false, 'Greeting should sound like a friend, not announce Day X');
 
   const offlineReply = getOfflineLeoResponse('something random', 'Deniz', 'free', 0, ctx);
   assert.ok(offlineReply.replyEn.includes('Day 7'));

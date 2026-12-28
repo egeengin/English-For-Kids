@@ -111,24 +111,26 @@ export function buildLeoLearningContext({
   };
 }
 
+const FRIENDLY_GREETINGS = [
+  (name) => `Hi ${name}! How are you today?`,
+  (name) => `Hey ${name}! What did you play today?`,
+  (name) => `Hi ${name}! What did you eat today?`,
+  (name) => `Hey ${name}! Guess what I built today!`,
+  (name) => `Hi ${name}! Tell me something fun!`,
+];
+
 /**
- * Generates a dynamic, progress-aware opening greeting for Leo in Walkie-Talkie.
+ * Generates a warm, natural buddy greeting for Leo (no "Day X" teacher talk).
  */
 export function buildDynamicLeoGreeting({
   childName = 'Deniz',
   learningContext = null,
 } = {}) {
+  const safeName = childName || 'Deniz';
   if (!learningContext) {
-    return `Hi ${childName}! Ready to speak English with Leo today?`;
+    return `Hi ${safeName}! How are you today?`;
   }
-  const { currentDayNumber, currentTopic, todayWords = [], trickyWords = [] } = learningContext;
-  if (todayWords.length >= 2) {
-    const w1 = todayWords[0];
-    const w2 = todayWords[1];
-    return `Hi ${childName}! You are on Day ${currentDayNumber}: ${currentTopic}! Let us practice ${w1} and ${w2}. Which one do you like?`;
-  }
-  if (trickyWords.length > 0) {
-    return `Hi ${childName}! Great job reaching Day ${currentDayNumber}! Can you say ${trickyWords[0]} for me?`;
-  }
-  return `Hi ${childName}! Welcome to Day ${currentDayNumber}: ${currentTopic}! What did you learn today?`;
+  const seed = Number(learningContext.currentDayNumber || 0) + new Date().getMinutes();
+  const pick = FRIENDLY_GREETINGS[Math.abs(seed) % FRIENDLY_GREETINGS.length];
+  return pick(safeName);
 }

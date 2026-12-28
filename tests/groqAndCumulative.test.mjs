@@ -40,7 +40,7 @@ test('groq.js: testGroqApiKey and chatWithLeoGroq fall back from 70b to 8b on 42
   globalThis.fetch = async (_url, init) => {
     const body = JSON.parse(init.body);
     calledModels.push(body.model);
-    if (body.model === 'llama-3.3-70b-versatile') {
+    if (body.model === 'openai/gpt-oss-20b') {
       return { ok: false, status: 429, json: async () => ({}) };
     }
     return {
@@ -62,14 +62,14 @@ test('groq.js: testGroqApiKey and chatWithLeoGroq fall back from 70b to 8b on 42
   try {
     const conn = await testGroqApiKey('gsk_test_key_1234567890');
     assert.equal(conn.success, true);
-    assert.match(conn.message, /llama-3\.1-8b-instant/);
+    assert.match(conn.message, /openai\/gpt-oss-120b/);
 
     calledModels.length = 0;
     const chatRes = await chatWithLeoGroq({
       apiKey: 'gsk_test_key_1234567890',
       systemPrompt: 'Say hi',
     });
-    assert.deepEqual(calledModels, ['llama-3.3-70b-versatile', 'llama-3.1-8b-instant']);
+    assert.deepEqual(calledModels, ['openai/gpt-oss-20b', 'openai/gpt-oss-120b']);
     assert.equal(chatRes.parsed.replyEn, 'Let us dance together!');
     assert.equal(chatRes.parsed.hints.length, 2);
   } finally {

@@ -5,7 +5,7 @@
 
 const GROQ_API_URL = 'https://api.groq.com/openai/v1/chat/completions';
 const DEFAULT_GROQ_PROXY_URL = 'https://dgclwgvjpmxbkfcqmqnc.supabase.co/functions/v1/groq-proxy';
-const GROQ_MODELS = ['llama-3.3-70b-versatile', 'llama-3.1-8b-instant'];
+const GROQ_MODELS = ['openai/gpt-oss-20b', 'openai/gpt-oss-120b'];
 const GROQ_KEY_STORAGE = 'lego_english_adventure_groq_key_v1';
 
 export function getGroqProxyUrl() {
@@ -94,7 +94,7 @@ async function postGroqWithFallback(apiKey, messages, { temperature = 0.5, json 
         model,
         messages,
         temperature,
-        max_tokens: 240,
+        max_tokens: 400,
       };
       if (json) {
         body.response_format = { type: 'json_object' };

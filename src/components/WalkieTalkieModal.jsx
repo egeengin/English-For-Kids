@@ -556,9 +556,14 @@ export default function WalkieTalkieModal({
       ? 'excited'
       : 'idle';
 
+  const hasGroq = shouldUseGroq();
   const modeBadgeLabel =
     engineMode === 'live'
       ? '✨ Gemini Live'
+      : hasGroq
+      ? engineMode === 'voice-loop'
+        ? '⚡ Groq AI'
+        : '⚡ Groq AI Ready'
       : engineMode === 'voice-loop'
       ? hasGeminiKey
         ? '🎙️ Voice Chat'
@@ -568,9 +573,9 @@ export default function WalkieTalkieModal({
       : '⚡ Offline Voice';
 
   const modeBadgeClass =
-    engineMode === 'live' || (engineMode === 'idle' && hasGeminiKey)
+    engineMode === 'live' || (engineMode === 'idle' && (hasGeminiKey || hasGroq))
       ? 'bg-emerald-500/20 text-emerald-200 border-emerald-400/40'
-      : engineMode === 'voice-loop' && hasGeminiKey
+      : engineMode === 'voice-loop' && (hasGeminiKey || hasGroq)
       ? 'bg-sky-500/20 text-sky-200 border-sky-400/40'
       : 'bg-amber-500/20 text-amber-200 border-amber-400/40';
 

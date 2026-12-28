@@ -4,8 +4,27 @@
  */
 
 const GROQ_API_URL = 'https://api.groq.com/openai/v1/chat/completions';
+const DEFAULT_GROQ_PROXY_URL = 'https://dgclwgvjpmxbkfcqmqnc.supabase.co/functions/v1/groq-proxy';
 const GROQ_MODELS = ['llama-3.3-70b-versatile', 'llama-3.1-8b-instant'];
 const GROQ_KEY_STORAGE = 'lego_english_adventure_groq_key_v1';
+
+export function getGroqProxyUrl() {
+  if (typeof import.meta !== 'undefined' && import.meta.env?.VITE_GROQ_PROXY_URL) {
+    return String(import.meta.env.VITE_GROQ_PROXY_URL).trim();
+  }
+  return DEFAULT_GROQ_PROXY_URL;
+}
+
+export function isGroqProxyEnabled() {
+  if (typeof window === 'undefined' || !window.location?.protocol?.startsWith('http')) {
+    return false;
+  }
+  return Boolean(getGroqProxyUrl());
+}
+
+export function shouldUseGroq(overrideKey = '') {
+  return Boolean(getEffectiveGroqApiKey(overrideKey)) || isGroqProxyEnabled();
+}
 
 export function getEffectiveGroqApiKey(overrideKey = '') {
   if (typeof overrideKey === 'string' && overrideKey.trim().length >= 10) {
@@ -59,6 +78,13 @@ function extractGroqJson(data) {
 }
 
 async function postGroqWithFallback(apiKey, messages, { temperature = 0.5, json = true, timeoutMs = 10000 } = {}) {
+  const useDirect = Boolean(apiKey);
+  const endpoint = useDirect ? GROQ_API_URL : getGroqProxyUrl();
+  const headers = { 'Content-Type': 'application/json' };
+  if (useDirect) {
+    headers.Authorization = `Bearer ${apiKey}`;
+  }
+
   let lastError = null;
   for (const model of GROQ_MODELS) {
     const controller = new AbortController();
@@ -73,17 +99,14 @@ async function postGroqWithFallback(apiKey, messages, { temperature = 0.5, json 
       if (json) {
         body.response_format = { type: 'json_object' };
       }
-      const response = await fetch(GROQ_API_URL, {
+      const response = await fetch(endpoint, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${apiKey}`,
-        },
+        headers,
         body: JSON.stringify(body),
         signal: controller.signal,
       });
       if (response.ok) return { response, model };
-      if (response.status === 401 || response.status === 403) {
+      if (response.status === 401 || response.status === 403 || response.status === 503) {
         return { response, model };
       }
       lastError = new Error(`GROQ_HTTP_${response.status}`);
@@ -98,7 +121,7 @@ async function postGroqWithFallback(apiKey, messages, { temperature = 0.5, json 
 
 export async function testGroqApiKey(apiKey) {
   const cleanKey = getEffectiveGroqApiKey(apiKey);
-  if (!cleanKey) {
+  if (!cleanKey && !isGroqProxyEnabled()) {
     return { success: false, message: 'Please enter a valid Groq API key (starts with gsk_).' };
   }
   try {
@@ -108,9 +131,17 @@ export async function testGroqApiKey(apiKey) {
       { temperature: 0, json: false, timeoutMs: 10000 }
     );
     if (!response.ok) {
-      return { success: false, message: `Groq rejected the key (HTTP ${response.status}).` };
+      return {
+        success: false,
+        message: cleanKey
+          ? `Groq rejected the key (HTTP ${response.status}).`
+          : `Groq proxy returned HTTP ${response.status}. Check GROQ_API_KEY in Supabase Edge Function secrets.`,
+      };
     }
-    return { success: true, message: `Groq connected! (${model})` };
+    return {
+      success: true,
+      message: cleanKey ? `Groq connected! (${model})` : `Groq secret proxy connected! (${model})`,
+    };
   } catch (err) {
     return { success: false, message: `Could not reach Groq (${err?.message || 'network error'}).` };
   }
@@ -118,7 +149,7 @@ export async function testGroqApiKey(apiKey) {
 
 export async function chatWithLeoGroq({ apiKey, systemPrompt, timeoutMs = 10000 }) {
   const effectiveKey = getEffectiveGroqApiKey(apiKey);
-  if (!effectiveKey) return null;
+  if (!effectiveKey && !isGroqProxyEnabled()) return null;
 
   const { response, model } = await postGroqWithFallback(
     effectiveKey,

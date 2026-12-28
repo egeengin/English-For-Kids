@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import confetti from 'canvas-confetti';
 import { Mic, MicOff, PhoneOff, X, AlertCircle, Sparkles } from 'lucide-react';
 import { chatWithLeoGemini, getEffectiveGeminiApiKey } from '../utils/gemini';
-import { getEffectiveGroqApiKey } from '../utils/groq';
+import { shouldUseGroq } from '../utils/groq';
 import { buildDynamicLeoGreeting } from '../utils/leoProgressContext';
 import { createGeminiLiveSession, isGeminiLiveSupported } from '../utils/geminiLive';
 import { createSpeechListener, isSpeechRecognitionSupported } from '../utils/speechRecognition';
@@ -374,9 +374,9 @@ export default function WalkieTalkieModal({
 
     const sessionToken = ++requestSeqRef.current;
     const effectiveKey = getEffectiveGeminiApiKey(propsRef.current.geminiApiKey);
-    const effectiveGroqKey = getEffectiveGroqApiKey();
+    const useGroq = shouldUseGroq();
 
-    if (!effectiveGroqKey && effectiveKey && isGeminiLiveSupported()) {
+    if (!useGroq && effectiveKey && isGeminiLiveSupported()) {
       setEngineMode('live');
       setCallState('connecting');
       setLeoCaption('');

@@ -1364,7 +1364,7 @@ export default function ParentDashboard({
               <button
                 type="button"
                 onClick={handleTestGroqConnection}
-                disabled={testingGroqKey || !groqKeyInput.trim()}
+                disabled={testingGroqKey}
                 className="px-4 py-2 bg-white hover:bg-orange-100 disabled:opacity-50 text-slate-800 font-display font-bold text-xs rounded-xl border-2 border-orange-300 cursor-pointer"
               >
                 {testingGroqKey ? 'Testing...' : 'Test Groq ⚡'}

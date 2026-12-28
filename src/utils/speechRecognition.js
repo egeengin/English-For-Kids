@@ -5,7 +5,7 @@
  */
 
 import { evaluateChildSpeechWithGemini, getEffectiveGeminiApiKey } from './gemini.js';
-import { getEffectiveGroqApiKey } from './groq.js';
+import { shouldUseGroq } from './groq.js';
 
 /**
  * Check if browser supports Web Speech Recognition API
@@ -382,7 +382,7 @@ export async function evaluateKidPronunciation({
 
   // Check 4: AI Integration Fallback (Groq preferred when configured, then Gemini)
   const effectiveKey = getEffectiveGeminiApiKey(geminiApiKey);
-  if (getEffectiveGroqApiKey() || effectiveKey) {
+  if (shouldUseGroq() || effectiveKey) {
     try {
       const geminiResult = await evaluateChildSpeechWithGemini({
         apiKey: effectiveKey,

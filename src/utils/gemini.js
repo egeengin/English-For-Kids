@@ -4,7 +4,7 @@
  * and provides gentle feedback for German and Turkish speaking children.
  */
 
-import { chatWithLeoGroq, getEffectiveGroqApiKey } from './groq.js';
+import { chatWithLeoGroq, getEffectiveGroqApiKey, shouldUseGroq } from './groq.js';
 
 const GEMINI_TEXT_MODELS = ['gemini-3.6-flash', 'gemini-3.5-flash-lite', 'gemini-flash-lite-latest'];
 const GEMINI_API_BASE = 'https://generativelanguage.googleapis.com/v1beta/models';
@@ -245,8 +245,9 @@ export async function evaluateChildSpeechWithGemini({
   childAge = 7,
 }) {
   const groqKey = getEffectiveGroqApiKey();
+  const useGroq = shouldUseGroq(groqKey);
   const effectiveKey = getEffectiveGeminiApiKey(apiKey);
-  if (!groqKey && !effectiveKey) {
+  if (!useGroq && !effectiveKey) {
     return null;
   }
 
@@ -271,7 +272,7 @@ Respond strictly in valid JSON format:
   "feedbackTr": string
 }`;
 
-  if (groqKey) {
+  if (useGroq) {
     try {
       const groqRes = await chatWithLeoGroq({ apiKey: groqKey, systemPrompt, timeoutMs: 8000 });
       if (groqRes?.parsed && typeof groqRes.parsed.isAccepted === 'boolean') {
@@ -887,8 +888,9 @@ export async function chatWithLeoGemini({
 }) {
   const offlineFallback = getOfflineLeoResponse(message, childName, missionId, stepIndex, learningContext);
   const groqKey = getEffectiveGroqApiKey();
+  const useGroq = shouldUseGroq(groqKey);
   const effectiveKey = getEffectiveGeminiApiKey(apiKey);
-  if (!groqKey && (!effectiveKey || effectiveKey.length < 10)) {
+  if (!useGroq && (!effectiveKey || effectiveKey.length < 10)) {
     return offlineFallback;
   }
 
@@ -930,7 +932,7 @@ Respond strictly in valid JSON format:
   "hints": [string, string]
 }`;
 
-  if (groqKey) {
+  if (useGroq) {
     try {
       const groqRes = await chatWithLeoGroq({ apiKey: groqKey, systemPrompt, timeoutMs: 10000 });
       if (groqRes?.parsed) {

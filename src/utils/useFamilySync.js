@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createClient } from '@supabase/supabase-js';
 import {
-  applyProgress, captureProgress, hasProgress, LINK_KEY, readLink, validateSnapshot,
+  applyProgress, captureProgress, hasProgress, LINK_KEY, ProgressConflict, readLink, validateSnapshot,
 } from './familyProgress.js';
 import { connectDevice, createProgressApi, replaceCloudWithDevice, syncDevice } from './familySync.js';
 
@@ -24,8 +24,10 @@ function downloadSnapshot(snapshot, fileName) {
 export function useFamilySync(mayApply, onApply) {
   const [session, setSession] = useState(null);
   const [status, setStatus] = useState('');
+  const [conflict, setConflict] = useState(false);
   const [busy, setBusy] = useState(false);
   const running = useRef(false);
+  const immediateTimer = useRef(null);
   const scope = useRef({ mayApply, onApply });
   useEffect(() => { scope.current = { mayApply, onApply }; }, [mayApply, onApply]);
   useEffect(() => {
@@ -42,7 +44,12 @@ export function useFamilySync(mayApply, onApply) {
       try {
         await action();
       } catch (error) {
-        setStatus(error.message || 'Sync is unavailable. Progress is kept on this device.');
+        if (error instanceof ProgressConflict) {
+          setConflict(true);
+          setStatus('Çakışma var: aşağıdan hangi kopyanın kullanılacağını seç.');
+        } else {
+          setStatus(error.message || 'Sync is unavailable. Progress is kept on this device.');
+        }
       } finally {
         running.current = false;
         setBusy(false);
@@ -62,6 +69,7 @@ export function useFamilySync(mayApply, onApply) {
     return run(async () => {
       if (!navigator.onLine) { setStatus('Offline · saved on this device'); return; }
       const result = await syncDevice({ api, storage: localStorage, owner, mayApply: pullAllowed });
+      setConflict(false);
       if (result === 'applied') {
         scope.current.onApply();
         setStatus('Downloaded shared progress.');
@@ -90,13 +98,20 @@ export function useFamilySync(mayApply, onApply) {
     if (!owner) return undefined;
     const initial = window.setTimeout(runSync, 1000);
     const interval = window.setInterval(runSync, 10000);
+    const scheduleImmediate = () => {
+      if (immediateTimer.current) window.clearTimeout(immediateTimer.current);
+      immediateTimer.current = window.setTimeout(runSync, 600);
+    };
     window.addEventListener('online', runSync);
     window.addEventListener('focus', runSync);
+    window.addEventListener('english-island-sync-now', scheduleImmediate);
     return () => {
       window.clearInterval(interval);
       window.clearTimeout(initial);
+      if (immediateTimer.current) window.clearTimeout(immediateTimer.current);
       window.removeEventListener('online', runSync);
       window.removeEventListener('focus', runSync);
+      window.removeEventListener('english-island-sync-now', scheduleImmediate);
     };
   }, [owner, runSync]);
 
@@ -105,6 +120,7 @@ export function useFamilySync(mayApply, onApply) {
     session,
     linked: Boolean(owner && readLink(localStorage)?.owner === owner),
     busy,
+    conflict,
     status,
     signIn: (email, password) => run(async () => {
       const { error } = await client.auth.signInWithPassword({ email, password });
@@ -143,7 +159,19 @@ export function useFamilySync(mayApply, onApply) {
       if (!owner) return;
       if (!window.confirm('Bu cihazdaki ilerlemeyi buluta yükleyip eski bulut kaydının üzerine yazmak istiyor musun?')) return;
       await replaceCloudWithDevice({ api, storage: localStorage, owner });
+      setConflict(false);
       setStatus('Bu cihazdaki ilerleme buluta yüklendi ve senkronizasyon açıldı.');
+    }),
+    pullCloudToDevice: () => run(async () => {
+      if (!owner) return;
+      const cloud = await api.read(owner);
+      if (!cloud) throw new Error('Bulutta kayıtlı ilerleme bulunamadı.');
+      if (!window.confirm('Buluttaki ilerleme bu cihaza indirilecek (mevcut yerel kopya yedeklenir). Devam edilsin mi?')) return;
+      const verified = validateSnapshot(cloud.snapshot);
+      applyProgress(localStorage, verified, { owner, revision: cloud.revision, base: verified });
+      setConflict(false);
+      scope.current.onApply();
+      setStatus('Bulut kaydı bu cihaza indirildi ve senkronize edildi.');
     }),
     restoreLocal: (jsonText) => run(async () => {
       const parsed = JSON.parse(jsonText);

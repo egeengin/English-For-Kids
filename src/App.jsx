@@ -2,6 +2,7 @@ import React, { lazy, Suspense, useState, useEffect, useCallback, useRef } from 
 import { useFamilySync } from './utils/useFamilySync';
 import Navbar from './components/Navbar';
 import SillyPopInOverlay from './components/SillyPopInOverlay';
+import UpdateBanner from './components/UpdateBanner';
 const GameArena = lazy(() => import('./components/GameArena'));
 const ParentDashboard = lazy(() => import('./components/ParentDashboard'));
 const MathGateModal = lazy(() => import('./components/MathGateModal'));
@@ -132,7 +133,10 @@ export default function App() {
     setSelectedDayId(saved.selectedDayId || 'day-1');
     setRequestedQuestStep({ dayId: null, step: null, seq: 0 });
   }, []);
-  const familySync = useFamilySync(currentTab === 'island' || currentTab === 'parent', applyFamilyProgress);
+  const familySync = useFamilySync(
+    currentTab === 'island' || currentTab === 'parent' || currentTab === 'stickers' || currentTab === 'collection',
+    applyFamilyProgress
+  );
 
   const handleCloseSillyPopup = useCallback(() => {
     setSillyPopup(null);
@@ -153,9 +157,12 @@ export default function App() {
     preloadSpeechManifest();
   }, []);
 
-  // Sync state to localStorage
+  // Sync state to localStorage & nudge immediate cloud sync
   useEffect(() => {
     saveState(state);
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new Event('english-island-sync-now'));
+    }
   }, [state]);
 
   // Track playtime in minutes
@@ -1354,6 +1361,7 @@ export default function App() {
         onClose={handleCloseSillyPopup}
       />
 
+      <UpdateBanner />
     </div>
     </Suspense>
   );

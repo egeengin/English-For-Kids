@@ -37,13 +37,44 @@ export function captureProgress(storage) {
     throw new Error('This browser contains several student profiles. Its shared game history needs to be assigned before syncing.');
   }
   const state = {};
-  for (const key of [...numericFields, ...textFields, ...setFields, ...mapFields]) {
-    if (Object.hasOwn(saved, key)) state[key] = clean(saved[key]);
+  for (const key of numericFields) {
+    if (Object.hasOwn(saved, key) && typeof saved[key] === 'number' && Number.isFinite(saved[key])) {
+      state[key] = Math.max(0, Math.round(saved[key]));
+    }
+  }
+  for (const key of textFields) {
+    if (Object.hasOwn(saved, key) && typeof saved[key] === 'string') {
+      state[key] = clean(saved[key]);
+    }
+  }
+  for (const key of setFields) {
+    if (Object.hasOwn(saved, key) && Array.isArray(saved[key])) {
+      state[key] = [...new Set(saved[key].filter((item) => typeof item === 'string'))];
+    }
+  }
+  for (const key of mapFields) {
+    if (Object.hasOwn(saved, key) && isMap(saved[key])) {
+      state[key] = clean(saved[key]);
+    }
   }
   const activity = {};
   for (const key of sideKeys) {
     const entry = storage.getItem(key);
-    if (entry !== null) activity[key] = sideText.includes(key) ? entry : clean(JSON.parse(entry));
+    if (entry === null) continue;
+    try {
+      if (sideText.includes(key)) {
+        if (typeof entry === 'string') activity[key] = entry;
+      } else {
+        const parsed = clean(JSON.parse(entry));
+        if (sideLists.includes(key) && Array.isArray(parsed)) {
+          activity[key] = parsed.filter((item) => typeof item === 'string');
+        } else if (sideMaps.includes(key) && isMap(parsed)) {
+          activity[key] = parsed;
+        }
+      }
+    } catch {
+      // Skip corrupted side key instead of locking all device sync
+    }
   }
   const snapshot = { version: 1, state, activity };
   validateSnapshot(snapshot);

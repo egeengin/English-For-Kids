@@ -279,24 +279,28 @@ export default function StarShopModal({
                   {V2_STICKERS.map((sticker) => {
                     const isOwned = ownedStickers.has(sticker.id);
                     const isPinned = pinnedIds.has(sticker.id);
-                    const rarityStyle =
-                      RARITY_BADGE[sticker.rarity] || RARITY_BADGE.rare;
+                    const isUltra = sticker.costStars >= 350;
+                    const rarityStyle = isUltra
+                      ? 'bg-gradient-to-r from-amber-200 via-yellow-100 to-orange-200 text-amber-950 border-amber-500'
+                      : RARITY_BADGE[sticker.rarity] || RARITY_BADGE.rare;
 
                     return (
                       <div
                         key={sticker.id}
                         className={`rounded-2xl border-2 p-3 flex flex-col justify-between gap-2 transition ${
-                          isOwned
+                          isUltra
+                            ? 'border-amber-500 bg-gradient-to-br from-amber-100 via-yellow-50 to-orange-50 ring-2 ring-amber-300/70 shadow-md shadow-amber-200/60'
+                            : isOwned
                             ? 'border-amber-300 bg-amber-50/40'
                             : 'border-slate-200 bg-white'
                         }`}
                       >
                         <div className="flex items-start justify-between gap-1">
-                          <span className="text-4xl">{sticker.emoji}</span>
+                          <span className={`text-4xl ${isUltra ? 'drop-shadow-sm animate-pulse' : ''}`}>{sticker.emoji}</span>
                           <span
                             className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-full border ${rarityStyle}`}
                           >
-                            {sticker.rarity}
+                            {isUltra ? '✨ ULTRA' : sticker.rarity}
                           </span>
                         </div>
 

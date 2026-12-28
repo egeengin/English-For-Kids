@@ -203,14 +203,15 @@ test('reviewTracker: customWords merge, addWordToReview, getDueReviewCount, and 
   }
 });
 
-test('ArcadeHub exposes core games and sw.js caches jpg artwork', () => {
+test('ArcadeHub exposes core games and sw.js self-cleans caches', () => {
   const arcade = fs.readFileSync('src/components/ArcadeHub.jsx', 'utf8');
   for (const id of ['phonics', 'sound_pairs', 'quick_speak', 'silly_sentences', 'questions']) {
     assert.ok(arcade.includes(`'${id}'`), `ArcadeHub must expose ${id}`);
   }
 
   const sw = fs.readFileSync('public/sw.js', 'utf8');
-  assert.ok(sw.includes('.jpg'), 'Service worker must cache .jpg story illustrations');
+  assert.ok(sw.includes('caches.delete'), 'Service worker must delete old caches');
+  assert.ok(sw.includes('unregister'), 'Service worker must unregister itself');
 });
 
 test('Storage export/import snapshot round-trips cleanly and strips geminiApiKey', () => {

@@ -1,5 +1,5 @@
 import { V2_DAY_SCHEDULE } from '../data/v2WordSchedule.js';
-import { V2_PET_ITEMS } from '../data/v2RewardsData.js';
+import { V2_PET_ITEMS, V2_STICKERS } from '../data/v2RewardsData.js';
 
 export const DEFAULT_DENIZ_START_DAY = 7;
 const V1_BACKUP_KEY = 'lego_english_v1_backup';
@@ -125,19 +125,32 @@ export function ensureV2JourneyState(state, storage = null) {
       : 1;
   }
 
+  const completedCount = Object.keys(completedDays).length;
+  const baseOwnedStickers = Array.isArray(existingV2.ownedStickers)
+    ? existingV2.ownedStickers
+    : [...DEFAULT_OWNED_STICKERS];
+  const ownedStickerSet = new Set(baseOwnedStickers);
+  for (const sticker of V2_STICKERS) {
+    if (sticker.dropDay != null && completedDays[sticker.dropDay]) {
+      ownedStickerSet.add(sticker.id);
+    }
+  }
+  const minEarnedPetXp = completedCount * 10;
+  const rawPetXp = typeof existingV2.petXp === 'number' ? existingV2.petXp : (hasV1 ? 30 : 0);
+
   const v2Journey = {
     schemaVersion: 2,
     currentDayNumber,
     completedDays,
     daySteps: existingV2.daySteps && typeof existingV2.daySteps === 'object' ? existingV2.daySteps : {},
-    ownedStickers: Array.isArray(existingV2.ownedStickers) ? existingV2.ownedStickers : [...DEFAULT_OWNED_STICKERS],
+    ownedStickers: [...ownedStickerSet],
     placedStickers: existingV2.placedStickers && typeof existingV2.placedStickers === 'object'
       ? existingV2.placedStickers
       : { ...DEFAULT_PLACED_STICKERS },
     activeBackdrop: typeof existingV2.activeBackdrop === 'string' ? existingV2.activeBackdrop : 'treehouse',
     ownedBackdrops: Array.isArray(existingV2.ownedBackdrops) ? existingV2.ownedBackdrops : ['treehouse'],
     unlockedEpisodes: Array.isArray(existingV2.unlockedEpisodes) ? existingV2.unlockedEpisodes : ['ep-1'],
-    petXp: typeof existingV2.petXp === 'number' ? existingV2.petXp : (hasV1 ? 30 : 0),
+    petXp: Math.max(rawPetXp, minEarnedPetXp),
     ownedPetItems: Array.isArray(existingV2.ownedPetItems) ? existingV2.ownedPetItems : [],
     redeemedCoupons: Array.isArray(existingV2.redeemedCoupons) ? existingV2.redeemedCoupons : [],
     bonusStars: typeof existingV2.bonusStars === 'number' ? existingV2.bonusStars : (hasV1 ? 25 : 15),

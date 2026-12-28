@@ -244,8 +244,9 @@ export async function evaluateChildSpeechWithGemini({
   childName = 'Deniz',
   childAge = 7,
 }) {
+  const groqKey = getEffectiveGroqApiKey();
   const effectiveKey = getEffectiveGeminiApiKey(apiKey);
-  if (!effectiveKey) {
+  if (!groqKey && !effectiveKey) {
     return null;
   }
 
@@ -269,6 +270,26 @@ Respond strictly in valid JSON format:
   "feedbackDe": string,
   "feedbackTr": string
 }`;
+
+  if (groqKey) {
+    try {
+      const groqRes = await chatWithLeoGroq({ apiKey: groqKey, systemPrompt, timeoutMs: 8000 });
+      if (groqRes?.parsed && typeof groqRes.parsed.isAccepted === 'boolean') {
+        const p = groqRes.parsed;
+        return {
+          isAccepted: p.isAccepted,
+          stars: Math.min(3, Math.max(1, Number(p.stars) || 2)),
+          feedbackEn: p.feedbackEn || `Good try, ${childName}!`,
+          feedbackDe: p.feedbackDe || '',
+          feedbackTr: p.feedbackTr || '',
+          source: 'groq',
+        };
+      }
+    } catch (err) {
+      console.warn('Groq speech evaluation failed, falling back to Gemini:', err);
+    }
+    if (!effectiveKey) return null;
+  }
 
   try {
     const response = await postGeminiWithFallback(

@@ -44,14 +44,30 @@ export default function FamilySyncPanel({ sync }) {
       {sync.session && (
         <>
           <p className="text-sm">{sync.session.user.email}</p>
+          {sync.conflict && (
+            <div className="rounded-xl border-2 border-amber-300 bg-amber-50 p-3 space-y-2">
+              <p className="text-xs font-extrabold text-amber-950">
+                İki cihazda farklı değişiklikler algılandı. Hangi kopya geçerli olsun?
+              </p>
+              <div className="flex flex-wrap gap-2">
+                <button type="button" className="rounded-xl bg-amber-500 hover:bg-amber-600 px-3 py-1.5 text-xs font-black text-white disabled:opacity-50" disabled={sync.busy} onClick={sync.pushLocalToCloud}>
+                  Bu cihazdakini buluta yükle
+                </button>
+                <button type="button" className="rounded-xl bg-sky-600 hover:bg-sky-700 px-3 py-1.5 text-xs font-black text-white disabled:opacity-50" disabled={sync.busy} onClick={sync.pullCloudToDevice || (() => sync.connect(false))}>
+                  Buluttakini bu cihaza al
+                </button>
+              </div>
+            </div>
+          )}
           <div className="flex flex-wrap gap-2">
-            {sync.linked ? <>
-              <button type="button" className={button} disabled={sync.busy} onClick={sync.syncNow}>Şimdi senkronize et</button>
-              <button type="button" className={button} disabled={sync.busy} onClick={sync.disconnect}>Bu cihazda duraklat</button>
-            </> : <>
-              <button type="button" className={button} disabled={sync.busy} onClick={sync.pushLocalToCloud}>Bu cihazdaki ilerlemeyi buluta yükle</button>
-              <button type="button" className={button} disabled={sync.busy} onClick={() => sync.connect(false)}>Bulut kaydını bu cihaza al</button>
-            </>}
+            {sync.linked && (
+              <>
+                <button type="button" className={button} disabled={sync.busy} onClick={sync.syncNow}>Şimdi senkronize et</button>
+                <button type="button" className={button} disabled={sync.busy} onClick={sync.disconnect}>Bu cihazda duraklat</button>
+              </>
+            )}
+            <button type="button" className={button} disabled={sync.busy} onClick={sync.pushLocalToCloud}>Bu cihazdaki ilerlemeyi buluta yükle</button>
+            <button type="button" className={button} disabled={sync.busy} onClick={sync.pullCloudToDevice || (() => sync.connect(false))}>Bulut kaydını bu cihaza al</button>
             <button type="button" className={button} disabled={sync.busy} onClick={sync.downloadCloud}>Bulut yedeğini indir</button>
             <button type="button" className={button} disabled={sync.busy} onClick={sync.downloadLocal}>Cihaz yedeğini indir</button>
             <label className={`${button} cursor-pointer`}>

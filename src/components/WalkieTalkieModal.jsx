@@ -233,11 +233,11 @@ export default function WalkieTalkieModal({
         if (isMicMutedRef.current) {
           setCallState('muted');
         } else {
-          // Give older iPads/iOS Safari a brief moment to release the speaker session before restarting mic
+          // Give older iPads/iOS Safari a moment to release the speaker audio session before restarting mic
           if (retryTimerRef.current) clearTimeout(retryTimerRef.current);
           retryTimerRef.current = setTimeout(() => {
             beginVoiceLoopListenRef.current?.(reqId);
-          }, 450);
+          }, 650);
         }
       };
 
@@ -332,18 +332,25 @@ export default function WalkieTalkieModal({
           }
           return;
         }
-        if ((errorType === 'audio-capture' || errorType === 'network' || errorType === 'aborted') && noSpeechRetryRef.current < 2) {
-          noSpeechRetryRef.current += 1;
-          if (retryTimerRef.current) clearTimeout(retryTimerRef.current);
-          retryTimerRef.current = setTimeout(() => {
-            beginVoiceLoopListenRef.current?.(sessionToken);
-          }, 700);
+        if (errorType === 'audio-capture' || errorType === 'network' || errorType === 'aborted' || errorType === 'not-allowed') {
+          if (errorType !== 'not-allowed' && noSpeechRetryRef.current < 2) {
+            noSpeechRetryRef.current += 1;
+            if (retryTimerRef.current) clearTimeout(retryTimerRef.current);
+            retryTimerRef.current = setTimeout(() => {
+              beginVoiceLoopListenRef.current?.(sessionToken);
+            }, 800);
+            return;
+          }
+          isMicMutedRef.current = true;
+          setIsMicMuted(true);
+          setCallState('muted');
+          setErrorMsg('Tap the mic button to talk to Leo!');
           return;
         }
         isMicMutedRef.current = true;
         setIsMicMuted(true);
         setCallState('muted');
-        setErrorMsg('Microphone had a quick hiccup — tap the mic to resume!');
+        setErrorMsg('Tap the mic button to talk to Leo!');
       },
       onEnd: () => {
         if (!callActiveRef.current || sessionToken !== requestSeqRef.current) return;

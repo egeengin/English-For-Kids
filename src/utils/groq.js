@@ -189,6 +189,8 @@ export function stopLeoGroqAudio() {
     try {
       activeGroqAudio.pause();
       activeGroqAudio.currentTime = 0;
+      activeGroqAudio.removeAttribute('src');
+      activeGroqAudio.load?.();
     } catch {
       // ignore
     }

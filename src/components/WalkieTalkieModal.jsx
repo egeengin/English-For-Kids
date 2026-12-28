@@ -217,6 +217,15 @@ export default function WalkieTalkieModal({
         }
       };
 
+      if (speechListenerRef.current) {
+        try {
+          speechListenerRef.current.abort();
+        } catch {
+          // ignore
+        }
+        speechListenerRef.current = null;
+      }
+
       if (!propsRef.current.isMuted) {
         speakEnglish(response.replyEn, resumeListeningAfterReply);
       } else {
@@ -669,9 +678,24 @@ export default function WalkieTalkieModal({
                 “{childCaption}”
               </p>
             ) : leoCaption ? (
-              <p className="text-base sm:text-xl font-display font-black text-white leading-snug">
-                {leoCaption}
-              </p>
+              <div className="flex flex-col items-center gap-2">
+                <p className="text-base sm:text-xl font-display font-black text-white leading-snug">
+                  {leoCaption}
+                </p>
+                {engineMode !== 'live' && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      playTap(isMuted);
+                      unlockAudio();
+                      speakEnglish(leoCaption);
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 px-3 py-1 text-xs font-extrabold text-amber-200 cursor-pointer transition"
+                  >
+                    <span>🔊 Hear Leo</span>
+                  </button>
+                )}
+              </div>
             ) : (
               <p className="text-sm sm:text-base font-bold text-slate-300">
                 Speak naturally with Leo — no buttons to pick!

@@ -401,6 +401,19 @@ export function unlockAudio() {
   if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
     try {
       window.speechSynthesis.resume();
+      // iOS/iPadOS Safari requires speaking a silent utterance synchronously inside a user gesture
+      // before async speechSynthesis.speak() calls (e.g. after AI replies) will produce audio.
+      const ua = typeof navigator !== 'undefined' ? navigator.userAgent || '' : '';
+      const isIosDevice =
+        /iPad|iPhone|iPod/i.test(ua) ||
+        (typeof navigator !== 'undefined' && navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      if (isIosDevice && typeof SpeechSynthesisUtterance !== 'undefined' && !window.speechSynthesis.speaking) {
+        const silentUtt = new SpeechSynthesisUtterance(' ');
+        silentUtt.volume = 0;
+        silentUtt.rate = 10;
+        silentUtt.lang = 'en-US';
+        window.speechSynthesis.speak(silentUtt);
+      }
     } catch {
       // ignore
     }
@@ -1262,8 +1275,13 @@ function playWebSpeech(text, lang = 'en-US', myToken, onEnd, rate = 0.9, onStart
     if (voices.length === 0) {
       voices = window.speechSynthesis.getVoices();
     }
-    window.speechSynthesis.cancel();
-    window.speechSynthesis.resume();
+    const hadActiveSpeech = Boolean(window.speechSynthesis.speaking || window.speechSynthesis.pending);
+    if (hadActiveSpeech) {
+      window.speechSynthesis.cancel();
+    }
+    if (window.speechSynthesis.paused) {
+      window.speechSynthesis.resume();
+    }
 
     let finished = false;
     const finishAll = () => {
@@ -1331,10 +1349,14 @@ function playWebSpeech(text, lang = 'en-US', myToken, onEnd, rate = 0.9, onStart
       }
     };
 
-    // Brief 40ms gap after cancel() avoids synchronous Chromium/WebKit audio buffer glitches
-    webSpeechTimeout = setTimeout(() => {
+    if (hadActiveSpeech) {
+      // Brief 40ms gap after cancel() avoids synchronous Chromium/WebKit audio buffer glitches
+      webSpeechTimeout = setTimeout(() => {
+        speakNext(0);
+      }, 40);
+    } else {
       speakNext(0);
-    }, 40);
+    }
   } catch {
     if (myToken === speechSeqToken && onEnd) onEnd();
   }

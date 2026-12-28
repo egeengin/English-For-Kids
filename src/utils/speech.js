@@ -1286,9 +1286,10 @@ function playWebSpeech(text, lang = 'en-US', myToken, onEnd, rate = 0.9, onStart
         const utterance = new SpeechSynthesisUtterance(item.text);
         activeUtterance = utterance;
 
+        const isEnglishWeb = /^en/i.test(item.lang || '');
         utterance.lang = item.lang;
-        utterance.rate = rate;
-        utterance.pitch = 1.0;
+        utterance.rate = isEnglishWeb ? Math.min(rate, 0.94) : rate;
+        utterance.pitch = isEnglishWeb ? 1.18 : 1.0;
         utterance.volume = 1.0;
 
         if (voices.length === 0) {

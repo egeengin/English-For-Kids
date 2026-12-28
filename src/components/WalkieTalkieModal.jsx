@@ -551,9 +551,8 @@ export default function WalkieTalkieModal({
 
     const sessionToken = ++requestSeqRef.current;
     const effectiveKey = getEffectiveGeminiApiKey(propsRef.current.geminiApiKey);
-    const useGroq = shouldUseGroq();
 
-    if (!useGroq && effectiveKey && isGeminiLiveSupported()) {
+    if (effectiveKey && isGeminiLiveSupported()) {
       setEngineMode('live');
       setCallState('connecting');
       setLeoCaption('');
@@ -753,16 +752,16 @@ export default function WalkieTalkieModal({
   const modeBadgeLabel =
     engineMode === 'live'
       ? '✨ Gemini Live'
-      : hasGroq
-      ? engineMode === 'voice-loop'
-        ? '⚡ Groq AI'
-        : '⚡ Groq AI Ready'
       : engineMode === 'voice-loop'
-      ? hasGeminiKey
+      ? hasGroq
+        ? '⚡ Groq Fallback'
+        : hasGeminiKey
         ? '🎙️ Voice Chat'
         : '⚡ Offline Voice'
       : hasGeminiKey
       ? '✨ Gemini Live Ready'
+      : hasGroq
+      ? '⚡ Groq AI Ready'
       : '⚡ Offline Voice';
 
   const modeBadgeClass =

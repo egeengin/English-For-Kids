@@ -1316,7 +1316,7 @@ export default function ParentDashboard({
             <div className="flex items-center justify-between gap-2 flex-wrap">
               <div className="flex items-center gap-2">
                 <h4 className="text-sm sm:text-base font-black font-display text-slate-900">
-                  Groq AI for Leo (Primary when set)
+                  Groq AI for Leo (Fallback)
                 </h4>
                 <span className={`px-2 py-0.5 text-[10px] font-bold rounded-full border ${
                   groqKeyInput.trim() ? 'bg-emerald-100 text-emerald-800 border-emerald-300' : 'bg-white text-slate-600 border-slate-300'
@@ -1376,7 +1376,7 @@ export default function ParentDashboard({
               </p>
             )}
             <p className="text-[11px] font-semibold text-slate-500">
-              Stored in this browser only. When set, Leo uses Groq (Llama 3.3 70B) first instead of Gemini.
+              Stored in this browser only. Gemini Live (Puck) is primary; Groq is used automatically as fallback.
             </p>
           </form>
 

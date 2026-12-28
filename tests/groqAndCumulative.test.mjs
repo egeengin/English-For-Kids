@@ -94,7 +94,7 @@ test('buildLeoLearningContext: cumulative vocab, patterns, and phrases grow mono
   assert.match(day20.promptContext, /Loves Lego rockets/);
 });
 
-test('chatWithLeoGemini and evaluateChildSpeechWithGemini prefer Groq and forward cumulative prompt', async () => {
+test('chatWithLeoGemini and evaluateChildSpeechWithGemini use Groq fallback when Gemini key is absent and forward cumulative prompt', async () => {
   const prevWindow = globalThis.window;
   const prevFetch = globalThis.fetch;
   globalThis.window = { localStorage: createMemoryStorage() };

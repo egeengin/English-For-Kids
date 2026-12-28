@@ -272,6 +272,46 @@ Respond strictly in valid JSON format:
   "feedbackTr": string
 }`;
 
+  if (effectiveKey) {
+    try {
+      const response = await postGeminiWithFallback(
+        effectiveKey,
+        {
+          contents: [
+            {
+              parts: [{ text: systemPrompt }],
+            },
+          ],
+          generationConfig: {
+            responseMimeType: 'application/json',
+            temperature: 0.3,
+            thinkingConfig: { thinkingLevel: 'minimal' },
+          },
+        },
+        8000
+      );
+
+      if (response.ok) {
+        const data = await response.json();
+        const parsed = extractGeminiJson(data);
+        if (parsed) {
+          return {
+            isAccepted: Boolean(parsed.isAccepted),
+            stars: Math.min(3, Math.max(1, Number(parsed.stars) || 2)),
+            feedbackEn: parsed.feedbackEn || `Great effort, ${childName}!`,
+            feedbackDe: parsed.feedbackDe || 'Gut gemacht!',
+            feedbackTr: parsed.feedbackTr || 'Harika deneme!',
+            source: 'gemini',
+          };
+        }
+      } else {
+        console.warn('Gemini API call failed with status:', response.status);
+      }
+    } catch (err) {
+      console.warn('Gemini evaluation failed or timed out:', err);
+    }
+  }
+
   if (useGroq) {
     try {
       const groqRes = await chatWithLeoGroq({ apiKey: groqKey, systemPrompt, timeoutMs: 8000 });
@@ -287,49 +327,11 @@ Respond strictly in valid JSON format:
         };
       }
     } catch (err) {
-      console.warn('Groq speech evaluation failed, falling back to Gemini:', err);
+      console.warn('Groq speech evaluation fallback failed:', err);
     }
-    if (!effectiveKey) return null;
   }
 
-  try {
-    const response = await postGeminiWithFallback(
-      effectiveKey,
-      {
-        contents: [
-          {
-            parts: [{ text: systemPrompt }],
-          },
-        ],
-        generationConfig: {
-          responseMimeType: 'application/json',
-          temperature: 0.3,
-          thinkingConfig: { thinkingLevel: 'minimal' },
-        },
-      },
-      8000
-    );
-
-    if (!response.ok) {
-      console.warn('Gemini API call failed with status:', response.status);
-      return null;
-    }
-
-    const data = await response.json();
-    const parsed = extractGeminiJson(data);
-    if (!parsed) return null;
-    return {
-      isAccepted: Boolean(parsed.isAccepted),
-      stars: Math.min(3, Math.max(1, Number(parsed.stars) || 2)),
-      feedbackEn: parsed.feedbackEn || `Great effort, ${childName}!`,
-      feedbackDe: parsed.feedbackDe || 'Gut gemacht!',
-      feedbackTr: parsed.feedbackTr || 'Harika deneme!',
-      source: 'gemini',
-    };
-  } catch (err) {
-    console.warn('Gemini evaluation failed or timed out:', err);
-    return null;
-  }
+  return null;
 }
 
 export const LEO_MISSIONS = [
@@ -932,6 +934,48 @@ Respond strictly in valid JSON format:
   "hints": [string, string]
 }`;
 
+  let geminiFallbackReason = null;
+  if (effectiveKey && effectiveKey.length >= 10) {
+    try {
+      const response = await postGeminiWithFallback(
+        effectiveKey,
+        {
+          contents: [{ parts: [{ text: systemPrompt }] }],
+          generationConfig: {
+            responseMimeType: 'application/json',
+            temperature: 0.5,
+            thinkingConfig: { thinkingLevel: 'minimal' },
+          },
+        },
+        10000
+      );
+
+      if (!response.ok) {
+        geminiFallbackReason = `HTTP_${response.status}`;
+      } else {
+        const data = await response.json();
+        const parsed = extractGeminiJson(data);
+        if (parsed) {
+          const hints =
+            Array.isArray(parsed.hints) && parsed.hints.length >= 2
+              ? parsed.hints.slice(0, 2).map((h) => String(h))
+              : offlineFallback.hints;
+          return {
+            replyEn: parsed.replyEn || offlineFallback.replyEn,
+            replyDe: parsed.replyDe || offlineFallback.replyDe,
+            replyTr: parsed.replyTr || offlineFallback.replyTr,
+            hints,
+            source: 'gemini',
+          };
+        }
+        geminiFallbackReason = 'PARSE_ERROR';
+      }
+    } catch (err) {
+      console.warn('Gemini chat failed, falling back to Groq/local dialog engine:', err);
+      geminiFallbackReason = 'NETWORK_ERROR';
+    }
+  }
+
   if (useGroq) {
     try {
       const groqRes = await chatWithLeoGroq({ apiKey: groqKey, systemPrompt, timeoutMs: 10000 });
@@ -950,50 +994,12 @@ Respond strictly in valid JSON format:
         };
       }
     } catch (err) {
-      console.warn('Groq chat failed, trying Gemini/offline fallback:', err);
-    }
-    if (!effectiveKey || effectiveKey.length < 10) {
-      return offlineFallback;
+      console.warn('Groq chat fallback failed, using local dialog engine:', err);
     }
   }
 
-  try {
-    const response = await postGeminiWithFallback(
-      effectiveKey,
-      {
-        contents: [{ parts: [{ text: systemPrompt }] }],
-        generationConfig: {
-          responseMimeType: 'application/json',
-          temperature: 0.5,
-          thinkingConfig: { thinkingLevel: 'minimal' },
-        },
-      },
-      10000
-    );
-
-    if (!response.ok) {
-      return { ...offlineFallback, fallbackReason: `HTTP_${response.status}` };
-    }
-
-    const data = await response.json();
-    const parsed = extractGeminiJson(data);
-    if (!parsed) {
-      return { ...offlineFallback, fallbackReason: 'PARSE_ERROR' };
-    }
-    const hints =
-      Array.isArray(parsed.hints) && parsed.hints.length >= 2
-        ? parsed.hints.slice(0, 2).map((h) => String(h))
-        : offlineFallback.hints;
-    return {
-      replyEn: parsed.replyEn || offlineFallback.replyEn,
-      replyDe: parsed.replyDe || offlineFallback.replyDe,
-      replyTr: parsed.replyTr || offlineFallback.replyTr,
-      hints,
-      source: 'gemini',
-    };
-  } catch (err) {
-    console.warn('Gemini chat failed, falling back to local dialog engine:', err);
-    return { ...offlineFallback, fallbackReason: 'NETWORK_ERROR' };
-  }
+  return geminiFallbackReason
+    ? { ...offlineFallback, fallbackReason: geminiFallbackReason }
+    : offlineFallback;
 }
 

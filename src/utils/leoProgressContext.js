@@ -37,6 +37,39 @@ export function buildLeoLearningContext({
     .slice(0, 5)
     .map((item) => item.word);
 
+  // Collect all unlocked words, grammar patterns, and familiar phrases from Days 1..currentDayNumber
+  const unlockedVocabSet = new Set();
+  const unlockedPatterns = [];
+  const seenPatterns = new Set();
+  const unlockedPhrases = [];
+  const seenPhrases = new Set();
+
+  for (let d = 1; d <= currentDayNumber; d += 1) {
+    const dayObj = getV2DayByNumber(d);
+    for (const w of dayObj?.newWords || []) {
+      const cleanWord = String(w?.en || '').trim();
+      if (cleanWord) unlockedVocabSet.add(cleanWord);
+    }
+    const pattern = String(dayObj?.grammarSpotlight?.patternEn || '').trim();
+    if (pattern && !seenPatterns.has(pattern.toLowerCase())) {
+      seenPatterns.add(pattern.toLowerCase());
+      unlockedPatterns.push(pattern);
+    }
+    if (d >= Math.max(1, currentDayNumber - 4)) {
+      for (const s of dayObj?.speakTargets || []) {
+        const phrase = String(s?.en || '').trim();
+        if (phrase && !seenPhrases.has(phrase.toLowerCase())) {
+          seenPhrases.add(phrase.toLowerCase());
+          unlockedPhrases.push(phrase);
+        }
+      }
+    }
+  }
+
+  const unlockedVocabulary = [...unlockedVocabSet].slice(-160);
+  const cappedPatterns = unlockedPatterns.slice(-24);
+  const cappedPhrases = unlockedPhrases.slice(-16);
+
   const lines = [
     `Student progress: ${childName} is on Day ${currentDayNumber} of 36 ("${currentDay?.titleEn || 'English Adventure'}"), with ${completedCount} days completed and ${cumulativeSet.size} cumulative English words unlocked.`,
   ];
@@ -48,6 +81,15 @@ export function buildLeoLearningContext({
   }
   if (trickyWords.length > 0) {
     lines.push(`Words ${childName} needs extra practice on: ${trickyWords.join(', ')}.`);
+  }
+  if (unlockedVocabulary.length > 0) {
+    lines.push(`Unlocked cumulative vocabulary (Days 1-${currentDayNumber}): ${unlockedVocabulary.join(', ')}.`);
+  }
+  if (cappedPatterns.length > 0) {
+    lines.push(`Unlocked sentence patterns ${childName} already knows: ${cappedPatterns.join(' | ')}.`);
+  }
+  if (cappedPhrases.length > 0) {
+    lines.push(`Familiar phrases from recent days: ${cappedPhrases.join(' | ')}.`);
   }
   if (typeof personalNotes === 'string' && personalNotes.trim()) {
     lines.push(`Parent notes: ${personalNotes.trim().slice(0, 300)}`);
@@ -61,6 +103,9 @@ export function buildLeoLearningContext({
     todayWords,
     recentWords: recentWords.slice(0, 10),
     trickyWords,
+    unlockedVocabulary,
+    unlockedPatterns: cappedPatterns,
+    unlockedPhrases: cappedPhrases,
     starterSamples,
     promptContext: lines.join('\n'),
   };

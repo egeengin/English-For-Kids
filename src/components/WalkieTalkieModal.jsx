@@ -159,7 +159,7 @@ export default function WalkieTalkieModal({
     stopLeoGroqAudio();
     if (shouldUseGroq()) {
       const played = await playLeoSpeechGroq(cleanText, {
-        voice: 'hannah',
+        voice: 'troy',
         playbackRate,
         onEnd: onDone,
       });

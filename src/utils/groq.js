@@ -245,7 +245,7 @@ export async function transcribeAudioGroq(audioBlob, { timeoutMs = 12000 } = {})
 
 export async function playLeoSpeechGroq(
   text,
-  { voice = 'hannah', playbackRate = 1.0, onEnd } = {}
+  { voice = 'troy', playbackRate = 1.0, onEnd } = {}
 ) {
   if (typeof window === 'undefined' || !shouldUseGroq()) return false;
   const cleaned = sanitizeTextForTts(text);

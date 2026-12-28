@@ -79,7 +79,8 @@ export default function VoiceRecorderWidget({
       };
 
       mediaRecorder.onstop = () => {
-        const audioBlob = new Blob(audioChunksRef.current, { type: 'audio/webm' });
+        const mimeType = mediaRecorder.mimeType || 'audio/mp4';
+        const audioBlob = new Blob(audioChunksRef.current, { type: mimeType });
         if (recordedAudioUrl) {
           URL.revokeObjectURL(recordedAudioUrl);
         }

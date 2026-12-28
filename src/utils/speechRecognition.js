@@ -5,14 +5,25 @@
  */
 
 import { evaluateChildSpeechWithGemini, getEffectiveGeminiApiKey } from './gemini.js';
-import { shouldUseGroq } from './groq.js';
+import { isMediaRecorderSupported, shouldUseGroq, transcribeAudioGroq } from './groq.js';
+
+function isIosOrIpad() {
+  if (typeof navigator === 'undefined') return false;
+  const ua = navigator.userAgent || '';
+  return /iPad|iPhone|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+}
+
+function hasNativeSpeechRecognition() {
+  if (typeof window === 'undefined') return false;
+  return Boolean(window.SpeechRecognition || window.webkitSpeechRecognition);
+}
 
 /**
- * Check if browser supports Web Speech Recognition API
+ * Check if browser supports Web Speech Recognition API or Groq Whisper MediaRecorder fallback
  */
 export function isSpeechRecognitionSupported() {
   if (typeof window === 'undefined') return false;
-  return Boolean(window.SpeechRecognition || window.webkitSpeechRecognition);
+  return hasNativeSpeechRecognition() || (shouldUseGroq() && isMediaRecorderSupported());
 }
 
 /**
@@ -167,6 +178,112 @@ export function createSpeechListener({
   if (!isSpeechRecognitionSupported()) {
     onError?.('Speech recognition is not supported in this browser. Please try Chrome or Safari.');
     return null;
+  }
+
+  // On iPad/iPhone (or browsers without Web Speech API), use MediaRecorder + Groq Whisper
+  // across every mic challenge for reliable recording and accurate kid-speech transcription.
+  if ((!hasNativeSpeechRecognition() || isIosOrIpad()) && shouldUseGroq() && isMediaRecorderSupported()) {
+    let isAborted = false;
+    let recorder = null;
+    let stream = null;
+    let chunks = [];
+    let autoStopTimer = null;
+
+    const releaseStream = () => {
+      if (autoStopTimer) {
+        clearTimeout(autoStopTimer);
+        autoStopTimer = null;
+      }
+      if (stream) {
+        try {
+          stream.getTracks().forEach((t) => t.stop());
+        } catch {
+          // ignore
+        }
+        stream = null;
+      }
+    };
+
+    const stopRecording = () => {
+      if (autoStopTimer) {
+        clearTimeout(autoStopTimer);
+        autoStopTimer = null;
+      }
+      if (recorder && recorder.state !== 'inactive') {
+        try {
+          recorder.stop();
+        } catch {
+          releaseStream();
+          if (!isAborted) onEnd?.();
+        }
+      }
+    };
+
+    return {
+      start: async () => {
+        isAborted = false;
+        chunks = [];
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          if (isAborted) {
+            releaseStream();
+            return;
+          }
+          const mimeType = typeof window.MediaRecorder?.isTypeSupported === 'function'
+            ? (['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm'].find((m) => window.MediaRecorder.isTypeSupported(m)) || '')
+            : '';
+          recorder = mimeType ? new window.MediaRecorder(stream, { mimeType }) : new window.MediaRecorder(stream);
+          recorder.ondataavailable = (ev) => {
+            if (ev?.data && ev.data.size > 0) chunks.push(ev.data);
+          };
+          recorder.onstop = async () => {
+            const blobType = recorder?.mimeType || mimeType || 'audio/mp4';
+            const blob = new Blob(chunks, { type: blobType });
+            chunks = [];
+            releaseStream();
+            if (isAborted) return;
+            if (blob.size < 400) {
+              onError?.('No speech detected. Speak clearly into the microphone!', 'no-speech');
+              onEnd?.();
+              return;
+            }
+            const transcript = await transcribeAudioGroq(blob);
+            if (isAborted) return;
+            if (transcript) {
+              onFinal?.(transcript);
+              onResult?.({ transcript, isFinal: true });
+            } else {
+              onError?.('Could not hear speech clearly. Please try again!', 'no-speech');
+            }
+            onEnd?.();
+          };
+          recorder.start();
+          onStart?.();
+          autoStopTimer = setTimeout(stopRecording, 4500);
+        } catch {
+          releaseStream();
+          if (!isAborted) {
+            onError?.('Microphone permission was not granted. Please allow microphone access.', 'not-allowed');
+            onEnd?.();
+          }
+        }
+      },
+      stop: stopRecording,
+      abort: () => {
+        isAborted = true;
+        if (recorder && recorder.state !== 'inactive') {
+          try {
+            recorder.ondataavailable = null;
+            recorder.onstop = null;
+            recorder.stop();
+          } catch {
+            // ignore
+          }
+        }
+        chunks = [];
+        releaseStream();
+      },
+    };
   }
 
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;

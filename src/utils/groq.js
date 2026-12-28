@@ -94,7 +94,8 @@ async function postGroqWithFallback(apiKey, messages, { temperature = 0.5, json 
         model,
         messages,
         temperature,
-        max_tokens: 400,
+        max_tokens: 1024,
+        reasoning_effort: 'low',
       };
       if (json) {
         body.response_format = { type: 'json_object' };

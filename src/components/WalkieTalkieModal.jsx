@@ -10,12 +10,6 @@ import { speakEnglish, stopSpeech, unlockAudio } from '../utils/speech';
 import { playTap, playSuccess } from '../utils/soundEffects';
 import LeoBuddy from './LeoBuddy';
 
-const LANGUAGE_OPTIONS = [
-  { code: 'en-US', label: 'EN', flag: '🇬🇧' },
-  { code: 'de-DE', label: 'DE', flag: '🇩🇪' },
-  { code: 'tr-TR', label: 'TR', flag: '🇹🇷' },
-];
-
 export default function WalkieTalkieModal({
   isOpen,
   onClose,
@@ -35,7 +29,6 @@ export default function WalkieTalkieModal({
   const [speaker, setSpeaker] = useState('leo');
   const [childCaption, setChildCaption] = useState('');
   const [leoCaption, setLeoCaption] = useState('');
-  const [micLanguage, setMicLanguage] = useState('en-US');
   const [errorMsg, setErrorMsg] = useState('');
   const [turnCount, setTurnCount] = useState(0);
   const [rewardClaimed, setRewardClaimed] = useState(false);
@@ -57,7 +50,6 @@ export default function WalkieTalkieModal({
   const hasChildSpokenThisTurnRef = useRef(false);
   const leoTurnBufferRef = useRef('');
   const isLeoBufferActiveRef = useRef(false);
-  const micLanguageRef = useRef(micLanguage);
   const propsRef = useRef({
     childName,
     childAge,
@@ -71,7 +63,6 @@ export default function WalkieTalkieModal({
   const beginVoiceLoopListenRef = useRef(null);
 
   useEffect(() => {
-    micLanguageRef.current = micLanguage;
     propsRef.current = {
       childName,
       childAge,
@@ -266,7 +257,7 @@ export default function WalkieTalkieModal({
     setAudioLevel(0.18);
 
     speechListenerRef.current = createSpeechListener({
-      lang: micLanguageRef.current,
+      lang: 'en-US',
       onStart: () => {
         if (callActiveRef.current && sessionToken === requestSeqRef.current) {
           setCallState('listening');
@@ -624,33 +615,6 @@ export default function WalkieTalkieModal({
           </div>
 
           <div className="flex items-center gap-1.5">
-            {engineMode !== 'live' && (
-              <div className="flex items-center gap-1 bg-white/10 rounded-full p-1 border border-white/15">
-                {LANGUAGE_OPTIONS.map((lang) => (
-                  <button
-                    key={lang.code}
-                    type="button"
-                    onClick={() => {
-                      playTap(isMuted);
-                      setMicLanguage(lang.code);
-                      micLanguageRef.current = lang.code;
-                      if (callActiveRef.current && engineMode === 'voice-loop' && !isMicMutedRef.current) {
-                        beginVoiceLoopListen(requestSeqRef.current);
-                      }
-                    }}
-                    className={`px-2 py-0.5 rounded-full text-xs font-bold transition cursor-pointer ${
-                      micLanguage === lang.code
-                        ? 'bg-amber-400 text-slate-950'
-                        : 'text-slate-300 hover:text-white'
-                    }`}
-                    title={lang.label}
-                  >
-                    {lang.flag}
-                  </button>
-                ))}
-              </div>
-            )}
-
             <button
               type="button"
               onClick={handleCloseModal}

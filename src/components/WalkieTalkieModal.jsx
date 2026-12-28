@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import confetti from 'canvas-confetti';
 import { Mic, MicOff, PhoneOff, X, AlertCircle, Sparkles } from 'lucide-react';
 import { chatWithLeoGemini, getEffectiveGeminiApiKey } from '../utils/gemini';
-import { shouldUseGroq } from '../utils/groq';
+import { playLeoSpeechGroq, sanitizeTextForTts, shouldUseGroq, stopLeoGroqAudio } from '../utils/groq';
 import { buildDynamicLeoGreeting } from '../utils/leoProgressContext';
 import { createGeminiLiveSession, isGeminiLiveSupported } from '../utils/geminiLive';
 import { createSpeechListener, isSpeechRecognitionSupported } from '../utils/speechRecognition';
@@ -95,6 +95,7 @@ export default function WalkieTalkieModal({
       speechListenerRef.current = null;
     }
     stopSpeech();
+    stopLeoGroqAudio();
   };
 
   const resetUiToIdle = () => {
@@ -105,6 +106,25 @@ export default function WalkieTalkieModal({
     setIsMicMuted(false);
     setAudioLevel(0);
     setErrorMsg('');
+  };
+
+  const speakLeoConsistent = async (rawText, onDone, playbackRate = 1.0) => {
+    const cleanText = sanitizeTextForTts(rawText);
+    if (!cleanText) {
+      if (onDone) onDone();
+      return;
+    }
+    stopSpeech();
+    stopLeoGroqAudio();
+    if (shouldUseGroq()) {
+      const played = await playLeoSpeechGroq(cleanText, {
+        voice: 'hannah',
+        playbackRate,
+        onEnd: onDone,
+      });
+      if (played) return;
+    }
+    speakEnglish(cleanText, onDone);
   };
 
   const handleCloseModal = () => {
@@ -227,7 +247,7 @@ export default function WalkieTalkieModal({
       }
 
       if (!propsRef.current.isMuted) {
-        speakEnglish(response.replyEn, resumeListeningAfterReply);
+        speakLeoConsistent(response.replyEn, resumeListeningAfterReply);
       } else {
         retryTimerRef.current = setTimeout(resumeListeningAfterReply, 500);
       }
@@ -254,6 +274,7 @@ export default function WalkieTalkieModal({
     }
 
     stopSpeech();
+    stopLeoGroqAudio();
     if (speechListenerRef.current) {
       speechListenerRef.current.abort();
       speechListenerRef.current = null;
@@ -354,7 +375,7 @@ export default function WalkieTalkieModal({
     };
 
     if (!propsRef.current.isMuted) {
-      speakEnglish(greeting, afterGreeting);
+      speakLeoConsistent(greeting, afterGreeting);
     } else {
       retryTimerRef.current = setTimeout(afterGreeting, 450);
     }
@@ -516,6 +537,7 @@ export default function WalkieTalkieModal({
         liveSessionRef.current.interrupt();
       } else if (engineMode === 'voice-loop') {
         stopSpeech();
+    stopLeoGroqAudio();
         if (!isMicMutedRef.current) {
           beginVoiceLoopListen(requestSeqRef.current);
         } else {
@@ -688,17 +710,30 @@ export default function WalkieTalkieModal({
                   {leoCaption}
                 </p>
                 {engineMode !== 'live' && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      playTap(isMuted);
-                      unlockAudio();
-                      speakEnglish(leoCaption);
-                    }}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 px-3 py-1 text-xs font-extrabold text-amber-200 cursor-pointer transition"
-                  >
-                    <span>🔊 Hear Leo</span>
-                  </button>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        playTap(isMuted);
+                        unlockAudio();
+                        speakLeoConsistent(leoCaption, undefined, 1.0);
+                      }}
+                      className="inline-flex items-center gap-1.5 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 px-3 py-1 text-xs font-extrabold text-amber-200 cursor-pointer transition"
+                    >
+                      <span>🔊 Hear Leo</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        playTap(isMuted);
+                        unlockAudio();
+                        speakLeoConsistent(leoCaption, undefined, 0.8);
+                      }}
+                      className="inline-flex items-center gap-1 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 px-2.5 py-1 text-xs font-bold text-slate-200 cursor-pointer transition"
+                    >
+                      <span>🐢 Slow</span>
+                    </button>
+                  </div>
                 )}
               </div>
             ) : (

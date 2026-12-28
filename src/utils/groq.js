@@ -170,3 +170,112 @@ export async function chatWithLeoGroq({ apiKey, systemPrompt, timeoutMs = 10000 
   if (!parsed) return null;
   return { parsed, model };
 }
+
+const groqTtsCache = new Map();
+let activeGroqAudio = null;
+
+export function sanitizeTextForTts(text) {
+  return String(text || '')
+    .replace(/\p{Extended_Pictographic}/gu, '')
+    .replace(/[!]{2,}/g, '!')
+    .replace(/\s*!\s*/g, '. ')
+    .replace(/[“”"]/g, '')
+    .replace(/\s{2,}/g, ' ')
+    .trim();
+}
+
+export function stopLeoGroqAudio() {
+  if (activeGroqAudio) {
+    try {
+      activeGroqAudio.pause();
+      activeGroqAudio.currentTime = 0;
+    } catch {
+      // ignore
+    }
+    activeGroqAudio = null;
+  }
+}
+
+export async function playLeoSpeechGroq(
+  text,
+  { voice = 'hannah', playbackRate = 1.0, onEnd } = {}
+) {
+  if (typeof window === 'undefined' || !shouldUseGroq()) return false;
+  const cleaned = sanitizeTextForTts(text);
+  if (!cleaned) return false;
+
+  const cacheKey = `${voice}:${cleaned.toLowerCase()}`;
+  let blobUrl = groqTtsCache.get(cacheKey);
+
+  if (!blobUrl) {
+    const directKey = getEffectiveGroqApiKey();
+    const useDirect = Boolean(directKey);
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 10000);
+    try {
+      const response = await fetch(
+        useDirect ? 'https://api.groq.com/openai/v1/audio/speech' : getGroqProxyUrl(),
+        {
+          method: 'POST',
+          headers: useDirect
+            ? { 'Content-Type': 'application/json', Authorization: `Bearer ${directKey}` }
+            : { 'Content-Type': 'application/json' },
+          body: JSON.stringify(
+            useDirect
+              ? {
+                  model: 'canopylabs/orpheus-v1-english',
+                  voice,
+                  input: cleaned.slice(0, 190),
+                  response_format: 'wav',
+                }
+              : {
+                  action: 'tts',
+                  voice,
+                  input: cleaned.slice(0, 190),
+                }
+          ),
+          signal: controller.signal,
+        }
+      );
+      if (!response.ok) return false;
+      const contentType = response.headers.get('content-type') || '';
+      if (!contentType.includes('audio')) return false;
+      const blob = await response.blob();
+      if (!blob || blob.size < 200) return false;
+      blobUrl = URL.createObjectURL(blob);
+      if (groqTtsCache.size > 40) {
+        const oldestKey = groqTtsCache.keys().next().value;
+        const oldestUrl = groqTtsCache.get(oldestKey);
+        if (oldestUrl) URL.revokeObjectURL(oldestUrl);
+        groqTtsCache.delete(oldestKey);
+      }
+      groqTtsCache.set(cacheKey, blobUrl);
+    } catch {
+      return false;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  return new Promise((resolve) => {
+    stopLeoGroqAudio();
+    try {
+      const audio = new Audio(blobUrl);
+      activeGroqAudio = audio;
+      audio.playbackRate = playbackRate;
+      const finish = (ok) => {
+        if (activeGroqAudio === audio) activeGroqAudio = null;
+        if (ok && onEnd) onEnd();
+        resolve(ok);
+      };
+      audio.onended = () => finish(true);
+      audio.onerror = () => finish(false);
+      const p = audio.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch(() => finish(false));
+      }
+    } catch {
+      resolve(false);
+    }
+  });
+}

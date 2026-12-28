@@ -233,7 +233,11 @@ export default function WalkieTalkieModal({
         if (isMicMutedRef.current) {
           setCallState('muted');
         } else {
-          beginVoiceLoopListenRef.current?.(reqId);
+          // Give older iPads/iOS Safari a brief moment to release the speaker session before restarting mic
+          if (retryTimerRef.current) clearTimeout(retryTimerRef.current);
+          retryTimerRef.current = setTimeout(() => {
+            beginVoiceLoopListenRef.current?.(reqId);
+          }, 450);
         }
       };
 
@@ -326,6 +330,14 @@ export default function WalkieTalkieModal({
             setCallState('muted');
             setErrorMsg('No voice heard for a moment — tap the mic to keep talking!');
           }
+          return;
+        }
+        if ((errorType === 'audio-capture' || errorType === 'network' || errorType === 'aborted') && noSpeechRetryRef.current < 2) {
+          noSpeechRetryRef.current += 1;
+          if (retryTimerRef.current) clearTimeout(retryTimerRef.current);
+          retryTimerRef.current = setTimeout(() => {
+            beginVoiceLoopListenRef.current?.(sessionToken);
+          }, 700);
           return;
         }
         isMicMutedRef.current = true;

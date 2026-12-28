@@ -198,6 +198,51 @@ export function stopLeoGroqAudio() {
   }
 }
 
+export function isMediaRecorderSupported() {
+  return Boolean(
+    typeof window !== 'undefined' &&
+      typeof navigator !== 'undefined' &&
+      navigator.mediaDevices?.getUserMedia &&
+      typeof window.MediaRecorder !== 'undefined'
+  );
+}
+
+export async function transcribeAudioGroq(audioBlob, { timeoutMs = 12000 } = {}) {
+  if (!audioBlob || audioBlob.size < 400 || !shouldUseGroq()) return '';
+  const directKey = getEffectiveGroqApiKey();
+  const useDirect = Boolean(directKey);
+  const type = String(audioBlob.type || 'audio/webm');
+  const ext = type.includes('mp4') ? 'm4a' : type.includes('ogg') ? 'ogg' : type.includes('wav') ? 'wav' : 'webm';
+  const form = new FormData();
+  form.append('file', audioBlob, `recording.${ext}`);
+  if (useDirect) {
+    form.append('model', 'whisper-large-v3-turbo');
+    form.append('language', 'en');
+    form.append('response_format', 'json');
+  }
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const response = await fetch(
+      useDirect ? 'https://api.groq.com/openai/v1/audio/transcriptions' : getGroqProxyUrl(),
+      {
+        method: 'POST',
+        headers: useDirect ? { Authorization: `Bearer ${directKey}` } : undefined,
+        body: form,
+        signal: controller.signal,
+      }
+    );
+    if (!response.ok) return '';
+    const data = await response.json();
+    return String(data?.text || '').trim();
+  } catch {
+    return '';
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export async function playLeoSpeechGroq(
   text,
   { voice = 'hannah', playbackRate = 1.0, onEnd } = {}

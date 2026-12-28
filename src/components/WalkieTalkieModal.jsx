@@ -2,7 +2,14 @@ import React, { useState, useEffect, useRef } from 'react';
 import confetti from 'canvas-confetti';
 import { Mic, MicOff, PhoneOff, X, AlertCircle, Sparkles } from 'lucide-react';
 import { chatWithLeoGemini, getEffectiveGeminiApiKey } from '../utils/gemini';
-import { playLeoSpeechGroq, sanitizeTextForTts, shouldUseGroq, stopLeoGroqAudio } from '../utils/groq';
+import {
+  isMediaRecorderSupported,
+  playLeoSpeechGroq,
+  sanitizeTextForTts,
+  shouldUseGroq,
+  stopLeoGroqAudio,
+  transcribeAudioGroq,
+} from '../utils/groq';
 import { buildDynamicLeoGreeting } from '../utils/leoProgressContext';
 import { createGeminiLiveSession, isGeminiLiveSupported } from '../utils/geminiLive';
 import { createSpeechListener, isSpeechRecognitionSupported } from '../utils/speechRecognition';
@@ -35,6 +42,11 @@ export default function WalkieTalkieModal({
 
   const liveSessionRef = useRef(null);
   const speechListenerRef = useRef(null);
+  const mediaRecorderRef = useRef(null);
+  const mediaStreamRef = useRef(null);
+  const mediaChunksRef = useRef([]);
+  const recordStopTimerRef = useRef(null);
+  const isRecordingWhisperRef = useRef(false);
   const callActiveRef = useRef(false);
   const isMicMutedRef = useRef(false);
   const requestSeqRef = useRef(0);
@@ -74,6 +86,34 @@ export default function WalkieTalkieModal({
     };
   });
 
+  const stopWhisperRecording = (discard = true) => {
+    if (recordStopTimerRef.current) {
+      clearTimeout(recordStopTimerRef.current);
+      recordStopTimerRef.current = null;
+    }
+    const recorder = mediaRecorderRef.current;
+    mediaRecorderRef.current = null;
+    isRecordingWhisperRef.current = false;
+    if (recorder && recorder.state !== 'inactive') {
+      try {
+        if (discard) recorder.ondataavailable = null;
+        if (discard) recorder.onstop = null;
+        recorder.stop();
+      } catch {
+        // ignore
+      }
+    }
+    if (mediaStreamRef.current) {
+      try {
+        mediaStreamRef.current.getTracks().forEach((t) => t.stop());
+      } catch {
+        // ignore
+      }
+      mediaStreamRef.current = null;
+    }
+    if (discard) mediaChunksRef.current = [];
+  };
+
   const stopAllVoiceEngines = () => {
     callActiveRef.current = false;
     requestSeqRef.current += 1;
@@ -90,6 +130,7 @@ export default function WalkieTalkieModal({
       liveSessionRef.current.stop();
       liveSessionRef.current = null;
     }
+    stopWhisperRecording(true);
     if (speechListenerRef.current) {
       speechListenerRef.current.abort();
       speechListenerRef.current = null;
@@ -230,6 +271,16 @@ export default function WalkieTalkieModal({
 
       const resumeListeningAfterReply = () => {
         if (!callActiveRef.current || reqId !== requestSeqRef.current) return;
+        if (shouldUseGroq() && isMediaRecorderSupported()) {
+          // On iPad/mobile Safari, explicit tap-to-talk with MediaRecorder + Groq Whisper avoids
+          // AVAudioSession conflicts and works reliably on both Safari and Chrome.
+          isMicMutedRef.current = true;
+          setIsMicMuted(true);
+          setCallState('muted');
+          setAudioLevel(0);
+          setErrorMsg('');
+          return;
+        }
         if (isMicMutedRef.current) {
           setCallState('muted');
         } else {
@@ -265,8 +316,93 @@ export default function WalkieTalkieModal({
     }
   };
 
+  const startWhisperListen = async (sessionToken) => {
+    if (!callActiveRef.current || sessionToken !== requestSeqRef.current) return;
+    stopWhisperRecording(true);
+    stopSpeech();
+    stopLeoGroqAudio();
+    hasSentVoiceTurnRef.current = false;
+    latestSpeechTextRef.current = '';
+    setChildCaption('');
+    setErrorMsg('');
+
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      if (!callActiveRef.current || sessionToken !== requestSeqRef.current) {
+        stream.getTracks().forEach((t) => t.stop());
+        return;
+      }
+      mediaStreamRef.current = stream;
+      mediaChunksRef.current = [];
+      const mimeType = typeof window.MediaRecorder?.isTypeSupported === 'function'
+        ? (['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4'].find((m) => window.MediaRecorder.isTypeSupported(m)) || '')
+        : '';
+      const recorder = mimeType ? new window.MediaRecorder(stream, { mimeType }) : new window.MediaRecorder(stream);
+      mediaRecorderRef.current = recorder;
+      isRecordingWhisperRef.current = true;
+      isMicMutedRef.current = false;
+      setIsMicMuted(false);
+      setSpeaker('child');
+      setCallState('listening');
+      setAudioLevel(0.65);
+
+      recorder.ondataavailable = (ev) => {
+        if (ev?.data && ev.data.size > 0) mediaChunksRef.current.push(ev.data);
+      };
+
+      recorder.onstop = async () => {
+        const chunks = [...mediaChunksRef.current];
+        mediaChunksRef.current = [];
+        if (mediaStreamRef.current) {
+          mediaStreamRef.current.getTracks().forEach((t) => t.stop());
+          mediaStreamRef.current = null;
+        }
+        isRecordingWhisperRef.current = false;
+        setAudioLevel(0);
+        if (!callActiveRef.current || sessionToken !== requestSeqRef.current) return;
+        const blob = new Blob(chunks, { type: recorder.mimeType || mimeType || 'audio/webm' });
+        if (blob.size < 400) {
+          isMicMutedRef.current = true;
+          setIsMicMuted(true);
+          setCallState('muted');
+          setErrorMsg('No voice heard — tap the mic and speak!');
+          return;
+        }
+        setCallState('thinking');
+        setSpeaker('leo');
+        const transcript = await transcribeAudioGroq(blob);
+        if (!callActiveRef.current || sessionToken !== requestSeqRef.current) return;
+        if (!transcript) {
+          isMicMutedRef.current = true;
+          setIsMicMuted(true);
+          setCallState('muted');
+          setErrorMsg('Could not catch that — tap the mic to try again!');
+          return;
+        }
+        sendVoiceLoopTurnOnce(transcript, sessionToken);
+      };
+
+      recorder.start();
+      recordStopTimerRef.current = setTimeout(() => {
+        if (isRecordingWhisperRef.current && mediaRecorderRef.current === recorder) {
+          stopWhisperRecording(false);
+        }
+      }, 10000);
+    } catch {
+      isRecordingWhisperRef.current = false;
+      isMicMutedRef.current = true;
+      setIsMicMuted(true);
+      setCallState('muted');
+      setErrorMsg('Microphone permission is blocked. Please allow mic access in Settings!');
+    }
+  };
+
   const beginVoiceLoopListen = (sessionToken) => {
     if (!callActiveRef.current || isMicMutedRef.current || sessionToken !== requestSeqRef.current) {
+      return;
+    }
+    if (shouldUseGroq() && isMediaRecorderSupported()) {
+      startWhisperListen(sessionToken);
       return;
     }
     if (!isSpeechRecognitionSupported()) {
@@ -279,6 +415,7 @@ export default function WalkieTalkieModal({
 
     stopSpeech();
     stopLeoGroqAudio();
+    stopWhisperRecording(true);
     if (speechListenerRef.current) {
       speechListenerRef.current.abort();
       speechListenerRef.current = null;
@@ -524,6 +661,16 @@ export default function WalkieTalkieModal({
     }
 
     if (engineMode === 'voice-loop') {
+      if (shouldUseGroq() && isMediaRecorderSupported()) {
+        if (isRecordingWhisperRef.current) {
+          stopWhisperRecording(false);
+        } else if (callState === 'muted' || callState === 'listening' || callState === 'speaking') {
+          isMicMutedRef.current = false;
+          setIsMicMuted(false);
+          startWhisperListen(requestSeqRef.current);
+        }
+        return;
+      }
       if (nextMuted) {
         if (retryTimerRef.current) {
           clearTimeout(retryTimerRef.current);
@@ -575,17 +722,22 @@ export default function WalkieTalkieModal({
   const hasGeminiKey = Boolean(getEffectiveGeminiApiKey(geminiApiKey));
   const orbScale = 1 + Math.min(0.28, audioLevel * 0.28);
 
+  const useWhisperMic = shouldUseGroq() && isMediaRecorderSupported() && engineMode !== 'live';
   const statusText =
     callState === 'connecting'
       ? 'Connecting to Leo...'
       : callState === 'listening'
-      ? `Listening to ${childName}...`
+      ? useWhisperMic
+        ? `Listening to ${childName}… tap mic to send!`
+        : `Listening to ${childName}...`
       : callState === 'thinking'
       ? 'Leo is thinking...'
       : callState === 'speaking'
       ? 'Leo is speaking...'
       : callState === 'muted'
-      ? 'Mic paused — tap mic to resume'
+      ? useWhisperMic
+        ? 'Tap the mic to speak!'
+        : 'Mic paused — tap mic to resume'
       : `Tap the mic to talk with Leo!`;
 
   const leoMood =

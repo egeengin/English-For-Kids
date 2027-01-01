@@ -8,6 +8,7 @@ import {
   GEMINI_LIVE_MODELS,
   buildLeoLiveSystemPrompt,
   buildLiveSetupMessage,
+  fetchGeminiLiveToken,
   downsampleAndEncodePcm16,
   decodePcm16Base64ToFloat32,
   parseSampleRateFromMime,
@@ -295,4 +296,33 @@ test('geminiLive.js: preserves long learningContext (>1000 chars) separately fro
   const sysText = setupMsg.setup.systemInstruction.parts[0].text;
   assert.ok(sysText.includes('TAIL_MARKER_PRESERVED'));
   assert.ok(sysText.includes('Loves Lego rockets'));
+});
+
+test('geminiLive.js: includes fallback live models and fetchGeminiLiveToken parses valid token or returns null', async () => {
+  assert.equal(GEMINI_LIVE_MODELS[0], 'gemini-3.8-live');
+  assert.ok(GEMINI_LIVE_MODELS.includes('gemini-live-1'));
+  assert.ok(GEMINI_LIVE_MODELS.includes('gemini-4-live'));
+
+  await withMockedGlobals(
+    {
+      fetch: async () => ({
+        ok: true,
+        json: async () => ({ token: 'auth_tokens/mock_ephemeral_123', apiVersion: 'v1beta' }),
+      }),
+    },
+    async () => {
+      const res = await fetchGeminiLiveToken();
+      assert.deepEqual(res, { token: 'auth_tokens/mock_ephemeral_123', apiVersion: 'v1beta' });
+    }
+  );
+
+  await withMockedGlobals(
+    {
+      fetch: async () => ({ ok: false, status: 503, json: async () => ({ error: 'not configured' }) }),
+    },
+    async () => {
+      const res = await fetchGeminiLiveToken();
+      assert.equal(res, null);
+    }
+  );
 });

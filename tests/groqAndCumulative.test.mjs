@@ -8,7 +8,13 @@ import {
   chatWithLeoGroq,
 } from '../src/utils/groq.js';
 import { chatWithLeoGemini, evaluateChildSpeechWithGemini } from '../src/utils/gemini.js';
-import { buildLeoLearningContext, buildDynamicLeoGreeting } from '../src/utils/leoProgressContext.js';
+import {
+  appendLeoChatMemory,
+  buildLeoLearningContext,
+  buildDynamicLeoGreeting,
+  clearLeoChatMemory,
+  readLeoChatMemory,
+} from '../src/utils/leoProgressContext.js';
 
 function createMemoryStorage() {
   const map = new Map();
@@ -254,6 +260,38 @@ test('chatWithLeoGemini: forwards up to 12 history turns and enforces playful fo
     assert.ok(capturedPrompt.includes('~85%'));
   } finally {
     globalThis.fetch = prevFetch;
+    globalThis.window = prevWindow;
+  }
+});
+
+test('leoProgressContext: persistent chat memory deduplicates, caps at 12, and injects into promptContext', () => {
+  const prevWindow = globalThis.window;
+  globalThis.window = { localStorage: createMemoryStorage() };
+  try {
+    clearLeoChatMemory();
+    assert.deepEqual(readLeoChatMemory(), []);
+
+    appendLeoChatMemory('child', 'I built a rocket');
+    appendLeoChatMemory('child', 'I built a rocket'); // duplicate consecutive turn ignored
+    assert.equal(readLeoChatMemory().length, 1);
+
+    for (let i = 0; i < 15; i += 1) {
+      appendLeoChatMemory(i % 2 === 0 ? 'leo' : 'child', `chat_msg_${i}`);
+    }
+    const stored = readLeoChatMemory();
+    assert.equal(stored.length, 12);
+    assert.equal(stored[0].text, 'chat_msg_3');
+    assert.equal(stored[11].text, 'chat_msg_14');
+
+    const ctx = buildLeoLearningContext({
+      v2Journey: { currentDayNumber: 5, completedDays: { 1: { stars: 3 } } },
+      recentChatMemory: stored,
+      childName: 'Deniz',
+    });
+    assert.equal(ctx.recentChatMemory.length, 12);
+    assert.match(ctx.promptContext, /Recent chats you and Deniz had:/);
+    assert.match(ctx.promptContext, /chat_msg_14/);
+  } finally {
     globalThis.window = prevWindow;
   }
 });

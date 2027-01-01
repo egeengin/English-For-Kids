@@ -1,6 +1,54 @@
 import { V2_TOTAL_DAYS, clampV2DayNumber, getCumulativeVocabularySet } from '../data/v2WordSchedule.js';
 import { getV2DayByNumber } from '../data/v2CurriculumData.js';
 
+export const LEO_CHAT_MEMORY_KEY = 'lego_english_leo_chat_memory_v1';
+const MAX_CHAT_MEMORY_ITEMS = 12;
+
+export function readLeoChatMemory() {
+  if (typeof window === 'undefined' || !window.localStorage) return [];
+  try {
+    const raw = window.localStorage.getItem(LEO_CHAT_MEMORY_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .filter((m) => m && (m.sender === 'child' || m.sender === 'leo') && typeof m.text === 'string' && m.text.trim())
+      .slice(-MAX_CHAT_MEMORY_ITEMS);
+  } catch {
+    return [];
+  }
+}
+
+export function appendLeoChatMemory(sender, text) {
+  const cleanSender = sender === 'leo' ? 'leo' : 'child';
+  const cleanText = String(text || '').replace(/\s+/g, ' ').trim().slice(0, 160);
+  if (!cleanText || typeof window === 'undefined' || !window.localStorage) return [];
+  try {
+    const current = readLeoChatMemory();
+    const last = current[current.length - 1];
+    if (last && last.sender === cleanSender && last.text.toLowerCase() === cleanText.toLowerCase()) {
+      return current;
+    }
+    const next = [
+      ...current,
+      { sender: cleanSender, text: cleanText, date: new Date().toISOString().slice(0, 10) },
+    ].slice(-MAX_CHAT_MEMORY_ITEMS);
+    window.localStorage.setItem(LEO_CHAT_MEMORY_KEY, JSON.stringify(next));
+    return next;
+  } catch {
+    return [];
+  }
+}
+
+export function clearLeoChatMemory() {
+  if (typeof window === 'undefined' || !window.localStorage) return;
+  try {
+    window.localStorage.removeItem(LEO_CHAT_MEMORY_KEY);
+  } catch {
+    // ignore storage errors
+  }
+}
+
 /**
  * Builds a structured, progress-aware learning context for Leo (Gemini Live,
  * Gemini text chat, and Offline fallback) based on Deniz's current V2 journey.
@@ -12,6 +60,7 @@ export function buildLeoLearningContext({
   childName = 'Deniz',
   customWords = [],
   dailyLogs = null,
+  recentChatMemory = [],
 } = {}) {
   const currentDayNumber = clampV2DayNumber(v2Journey?.currentDayNumber);
   const currentDay = getV2DayByNumber(currentDayNumber);
@@ -203,6 +252,18 @@ export function buildLeoLearningContext({
   if (recentPracticedWords.length > 0) {
     lines.push(`Extra words practiced in recent sessions: ${recentPracticedWords.slice(0, 15).join(', ')}.`);
   }
+  const safeChatMemory = Array.isArray(recentChatMemory)
+    ? recentChatMemory
+        .filter((m) => m && (m.sender === 'child' || m.sender === 'leo') && typeof m.text === 'string' && m.text.trim())
+        .slice(-MAX_CHAT_MEMORY_ITEMS)
+    : [];
+  if (safeChatMemory.length > 0) {
+    const summary = safeChatMemory
+      .slice(-8)
+      .map((m) => `${m.sender === 'leo' ? 'Leo' : childName}: ${m.text.trim()}`)
+      .join(' | ');
+    lines.push(`Recent chats you and ${childName} had: ${summary}.`);
+  }
   if (typeof personalNotes === 'string' && personalNotes.trim()) {
     lines.push(`Parent notes: ${personalNotes.trim().slice(0, 300)}`);
   }
@@ -220,6 +281,7 @@ export function buildLeoLearningContext({
     customWords: customWordList,
     recentBooks: recentBooks.slice(0, 6),
     recentGames: recentGames.slice(0, 6),
+    recentChatMemory: safeChatMemory,
     unlockedVocabulary,
     unlockedPatterns: cappedPatterns,
     unlockedPhrases: cappedPhrases,

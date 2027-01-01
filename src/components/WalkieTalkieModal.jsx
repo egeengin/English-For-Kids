@@ -10,8 +10,13 @@ import {
   stopLeoGroqAudio,
   transcribeAudioGroq,
 } from '../utils/groq';
-import { buildDynamicLeoGreeting } from '../utils/leoProgressContext';
-import { createGeminiLiveSession, isGeminiLiveSupported } from '../utils/geminiLive';
+import { appendLeoChatMemory, buildDynamicLeoGreeting, readLeoChatMemory } from '../utils/leoProgressContext';
+import {
+  createGeminiLiveSession,
+  fetchGeminiLiveToken,
+  isGeminiLiveSupported,
+  isGeminiProxyEnabled,
+} from '../utils/geminiLive';
 import { createSpeechListener, isSpeechRecognitionSupported } from '../utils/speechRecognition';
 import { speakEnglish, stopSpeech, unlockAudio } from '../utils/speech';
 import { playTap, playSuccess } from '../utils/soundEffects';
@@ -244,6 +249,7 @@ export default function WalkieTalkieModal({
     const reqId = ++requestSeqRef.current;
     const nextHistory = [...historyRef.current, { sender: 'child', en: trimmed }].slice(-12);
     historyRef.current = nextHistory;
+    appendLeoChatMemory('child', trimmed);
     const stepIdx = voiceLoopStepRef.current;
     voiceLoopStepRef.current += 1;
 
@@ -264,6 +270,7 @@ export default function WalkieTalkieModal({
 
       isSendingRef.current = false;
       historyRef.current = [...historyRef.current, { sender: 'leo', en: response.replyEn }].slice(-12);
+      appendLeoChatMemory('leo', response.replyEn);
       setLeoCaption(response.replyEn);
       setSpeaker('leo');
       setCallState('speaking');
@@ -551,17 +558,46 @@ export default function WalkieTalkieModal({
 
     const sessionToken = ++requestSeqRef.current;
     const effectiveKey = getEffectiveGeminiApiKey(propsRef.current.geminiApiKey);
+    const canTryGeminiLive =
+      isGeminiLiveSupported() && (Boolean(effectiveKey) || isGeminiProxyEnabled());
 
-    if (effectiveKey && isGeminiLiveSupported()) {
+    if (canTryGeminiLive) {
       setEngineMode('live');
       setCallState('connecting');
       setLeoCaption('');
 
+      let ephemeralToken = '';
+      let tokenApiVersion = 'v1alpha';
+      if (!effectiveKey) {
+        const tokenRes = await fetchGeminiLiveToken();
+        if (!callActiveRef.current || sessionToken !== requestSeqRef.current) return;
+        if (!tokenRes?.token) {
+          console.warn('Gemini Live token unavailable, falling back to voice loop.');
+          startVoiceLoopSession(sessionToken);
+          return;
+        }
+        ephemeralToken = tokenRes.token;
+        tokenApiVersion = tokenRes.apiVersion || 'v1alpha';
+      }
+
+      const baseLearningContext = propsRef.current.learningContext?.promptContext || '';
+      const latestChat = readLeoChatMemory();
+      const chatMemoryLine =
+        latestChat.length > 0 && !baseLearningContext.includes('Recent chats you and ')
+          ? `\nRecent chats you and ${propsRef.current.childName} had: ${latestChat
+              .slice(-8)
+              .map((m) => `${m.sender === 'leo' ? 'Leo' : propsRef.current.childName}: ${m.text}`)
+              .join(' | ')}.`
+          : '';
+      const liveLearningContext = `${baseLearningContext}${chatMemoryLine}`.trim();
+
       const liveSession = createGeminiLiveSession({
         apiKey: effectiveKey,
+        ephemeralToken,
+        tokenApiVersion,
         childName: propsRef.current.childName,
         childAge: propsRef.current.childAge,
-        learningContext: propsRef.current.learningContext?.promptContext || '',
+        learningContext: liveLearningContext,
         personalContext: propsRef.current.personalContext || '',
         voiceName: 'Puck',
         onStateChange: (nextState) => {
@@ -582,6 +618,7 @@ export default function WalkieTalkieModal({
           setSpeaker('child');
           setChildCaption(text);
           if (isFinal) {
+            if (text?.trim()) appendLeoChatMemory('child', text.trim());
             leoTurnBufferRef.current = '';
           }
         },
@@ -603,6 +640,9 @@ export default function WalkieTalkieModal({
         },
         onTurnComplete: () => {
           if (!callActiveRef.current || sessionToken !== requestSeqRef.current) return;
+          if (leoTurnBufferRef.current?.trim()) {
+            appendLeoChatMemory('leo', leoTurnBufferRef.current.trim());
+          }
           isLeoBufferActiveRef.current = false;
           if (hasChildSpokenThisTurnRef.current) {
             hasChildSpokenThisTurnRef.current = false;
@@ -629,6 +669,7 @@ export default function WalkieTalkieModal({
           setErrorMsg('Microphone permission is blocked. Please allow mic access in your browser!');
           return;
         }
+        console.warn('Gemini Live failed, falling back to voice loop:', err);
         // Seamless fallback to hands-free voice loop when Live WS is unavailable
         startVoiceLoopSession(sessionToken);
         return;
@@ -713,6 +754,7 @@ export default function WalkieTalkieModal({
   if (!isOpen) return null;
 
   const hasGeminiKey = Boolean(getEffectiveGeminiApiKey(geminiApiKey));
+  const hasGeminiLiveAvailable = hasGeminiKey || isGeminiProxyEnabled();
   const orbScale = 1 + Math.min(0.28, audioLevel * 0.28);
 
   const useWhisperMic = shouldUseGroq() && isMediaRecorderSupported() && engineMode !== 'live';
@@ -752,14 +794,14 @@ export default function WalkieTalkieModal({
         : hasGeminiKey
         ? '🎙️ Voice Chat'
         : '⚡ Offline Voice'
-      : hasGeminiKey
+      : hasGeminiLiveAvailable
       ? '✨ Gemini Live Ready'
       : hasGroq
       ? '⚡ Groq AI Ready'
       : '⚡ Offline Voice';
 
   const modeBadgeClass =
-    engineMode === 'live' || (engineMode === 'idle' && (hasGeminiKey || hasGroq))
+    engineMode === 'live' || (engineMode === 'idle' && (hasGeminiLiveAvailable || hasGroq))
       ? 'bg-emerald-500/20 text-emerald-200 border-emerald-400/40'
       : engineMode === 'voice-loop' && (hasGeminiKey || hasGroq)
       ? 'bg-sky-500/20 text-sky-200 border-sky-400/40'

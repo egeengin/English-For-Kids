@@ -53,7 +53,7 @@ import {
   grantParentBonusStars,
   fulfillV2FamilyCoupon,
 } from './utils/v2Migration';
-import { buildLeoLearningContext } from './utils/leoProgressContext';
+import { buildLeoLearningContext, readLeoChatMemory } from './utils/leoProgressContext';
 import {
   markQuestStepInProgress,
   markSpokenPhraseInProgress,
@@ -642,6 +642,7 @@ export default function App() {
     childName,
     customWords: state.customWords || [],
     dailyLogs: readDailyLogs(),
+    recentChatMemory: readLeoChatMemory(),
   });
   const isClassicSubpage =
     currentTab !== 'island' &&

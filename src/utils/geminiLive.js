@@ -4,9 +4,63 @@
  * low-latency, hands-free voice conversation with Leo.
  */
 
-export const GEMINI_LIVE_MODELS = ['gemini-3.8-live', 'gemini-3.1-flash-live-preview'];
+export const GEMINI_LIVE_MODELS = [
+  'gemini-3.8-live',
+  'gemini-3.1-flash-live-preview',
+  'gemini-live-1',
+  'gemini-4-live',
+];
 export const GEMINI_LIVE_WS_BASE =
   'wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent';
+export const DEFAULT_GEMINI_PROXY_URL =
+  'https://dgclwgvjpmxbkfcqmqnc.supabase.co/functions/v1/gemini-proxy';
+
+export function getGeminiProxyUrl() {
+  if (typeof import.meta !== 'undefined' && import.meta.env?.VITE_GEMINI_PROXY_URL) {
+    return String(import.meta.env.VITE_GEMINI_PROXY_URL).trim();
+  }
+  return DEFAULT_GEMINI_PROXY_URL;
+}
+
+export function isGeminiProxyEnabled() {
+  if (typeof window === 'undefined' || !window.location?.protocol?.startsWith('http')) {
+    return false;
+  }
+  return Boolean(getGeminiProxyUrl());
+}
+
+/**
+ * Fetch a short-lived ephemeral token from the Supabase gemini-proxy Edge Function
+ * so browsers/iPads can open Gemini Live without storing a long-lived API key.
+ */
+export async function fetchGeminiLiveToken({ timeoutMs = 8000 } = {}) {
+  const proxyUrl = getGeminiProxyUrl();
+  if (!proxyUrl || typeof fetch !== 'function') return null;
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const response = await fetch(proxyUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'live-token' }),
+      signal: controller.signal,
+    });
+    if (!response.ok) return null;
+    const data = await response.json();
+    if (typeof data?.token === 'string' && data.token.startsWith('auth_tokens/')) {
+      return {
+        token: data.token,
+        apiVersion: data.apiVersion === 'v1beta' ? 'v1beta' : 'v1alpha',
+      };
+    }
+    return null;
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 /**
  * Check if browser supports WebSocket + Web Audio API + Microphone capture for Gemini Live.
@@ -257,7 +311,9 @@ registerProcessor('leo-mic-capture-processor', LeoMicCaptureProcessor);
  * Create a live bidirectional voice session with Gemini 3.8 Live.
  */
 export function createGeminiLiveSession({
-  apiKey,
+  apiKey = '',
+  ephemeralToken = '',
+  tokenApiVersion = 'v1alpha',
   childName = 'Deniz',
   childAge = 7,
   learningContext = '',
@@ -510,7 +566,10 @@ export function createGeminiLiveSession({
 
       let settled = false;
       setupDone = false;
-      const socket = new WebSocket(`${GEMINI_LIVE_WS_BASE}?key=${encodeURIComponent(apiKey)}`);
+      const wsUrl = apiKey
+        ? `${GEMINI_LIVE_WS_BASE}?key=${encodeURIComponent(apiKey)}`
+        : `wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.${tokenApiVersion === 'v1beta' ? 'v1beta' : 'v1alpha'}.GenerativeService.BidiGenerateContentConstrained?access_token=${encodeURIComponent(ephemeralToken)}`;
+      const socket = new WebSocket(wsUrl);
       ws = socket;
 
       const connectTimeout = setTimeout(() => {
@@ -630,12 +689,22 @@ export function createGeminiLiveSession({
 
   const start = async () => {
     if (isStopped) return false;
-    if (!apiKey || !isGeminiLiveSupported()) {
+    if ((!apiKey && !ephemeralToken) || !isGeminiLiveSupported()) {
       throw new Error('LIVE_UNSUPPORTED');
     }
 
     emitState('connecting');
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
+
+    // Create and unlock AudioContext synchronously inside the user tap gesture (critical for iPad Safari)
+    try {
+      inputCtx = new AudioCtx();
+      outputCtx = new AudioCtx({ sampleRate: 24000 });
+      outputCtx.resume().catch(() => {});
+    } catch {
+      cleanupAudioNodes();
+      throw new Error('AUDIO_CTX_UNAVAILABLE');
+    }
 
     try {
       mediaStream = await navigator.mediaDevices.getUserMedia({
@@ -660,8 +729,6 @@ export function createGeminiLiveSession({
       return false;
     }
 
-    inputCtx = new AudioCtx();
-    outputCtx = new AudioCtx({ sampleRate: 24000 });
     await outputCtx.resume().catch(() => {});
 
     let lastErr = null;

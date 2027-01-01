@@ -132,7 +132,7 @@ export function getWarmupItemsForDay(dayNumber, reviewItems = []) {
   if (Array.isArray(reviewItems)) {
     const dueByKey = new Map();
     for (const item of reviewItems) {
-      const key = String(item?.word || '').trim().toLowerCase();
+      const key = tokenizeEnglishText(item?.word).join(' ') || String(item?.word || '').trim().toLowerCase();
       if (!key || !cumulativeSet.has(key)) continue;
       const isDue = item.nextReviewAt == null || Number(item.nextReviewAt) <= now;
       if (!isDue) continue;

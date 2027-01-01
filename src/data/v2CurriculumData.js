@@ -1,23 +1,63 @@
-import { V2_UNITS, getCumulativeVocabularySet } from './v2WordSchedule.js';
+import {
+  V2_UNITS,
+  V2_SEASONS,
+  V2_TOTAL_DAYS,
+  clampV2DayNumber,
+  getCumulativeVocabularySet,
+  tokenizeEnglishText,
+} from './v2WordSchedule.js';
 import { V2_DAYS_1_TO_12 } from './v2Units/unit1_2.js';
 import { V2_DAYS_13_TO_24 } from './v2Units/unit3_4.js';
 import { V2_DAYS_25_TO_36 } from './v2Units/unit5_6.js';
+import { V2_DAYS_37_TO_48 } from './v2Units/unit7_8.js';
+import { V2_DAYS_49_TO_54 } from './v2Units/unit9_10.js';
 
-export { V2_UNITS, getCumulativeVocabularySet };
+export { V2_UNITS, V2_SEASONS, V2_TOTAL_DAYS, clampV2DayNumber, getCumulativeVocabularySet };
 
 export const V2_CURRICULUM_DAYS = [
   ...V2_DAYS_1_TO_12,
   ...V2_DAYS_13_TO_24,
   ...V2_DAYS_25_TO_36,
+  ...V2_DAYS_37_TO_48,
+  ...V2_DAYS_49_TO_54,
 ].sort((a, b) => (a.dayNumber || 0) - (b.dayNumber || 0));
 
 /**
- * Returns the full V2 day object for a given dayNumber (1..36), or null if not found.
+ * Returns the full V2 day object for a given dayNumber (1..V2_TOTAL_DAYS), or null if not found.
  */
 export function getV2DayByNumber(dayNumber) {
   const num = Number(dayNumber);
   if (!Number.isFinite(num)) return null;
   return V2_CURRICULUM_DAYS.find((d) => d.dayNumber === num) || null;
+}
+
+function findWordInMap(map, rawKey) {
+  const exact = String(rawKey || '').trim().toLowerCase();
+  if (!exact) return null;
+  if (map.has(exact)) return map.get(exact);
+
+  const normalized = tokenizeEnglishText(exact).join(' ');
+  if (normalized && map.has(normalized)) return map.get(normalized);
+
+  const base = normalized || exact;
+  if (base.includes(' ')) return null;
+
+  const candidates = [];
+  if (base.endsWith('ies') && base.length > 3) {
+    candidates.push(`${base.slice(0, -3)}y`);
+  }
+  if (base.endsWith('es') && base.length > 3) {
+    candidates.push(base.slice(0, -2));
+  }
+  if (base.endsWith('s') && base.length > 2) {
+    candidates.push(base.slice(0, -1));
+  }
+  candidates.push(`${base}s`);
+
+  for (const cand of candidates) {
+    if (map.has(cand)) return map.get(cand);
+  }
+  return null;
 }
 
 /**
@@ -34,18 +74,52 @@ export function getWarmupItemsForDay(dayNumber, reviewItems = []) {
   const cumulativeSet = getCumulativeVocabularySet(prevDay);
   const now = Date.now();
 
-  // Index prior days' newWords for rich metadata (emoji, exampleEn, tr, de)
+  // Index prior days' newWords and real example sentences for rich warm-up cards
   const priorWordsByKey = new Map();
   const priorWordsOrdered = [];
+  const priorSentenceByToken = new Map();
+
+  const indexSentence = (sentence, meta = {}) => {
+    const clean = String(sentence || '').trim();
+    if (!clean) return;
+    for (const tok of tokenizeEnglishText(clean)) {
+      if (!priorSentenceByToken.has(tok)) {
+        priorSentenceByToken.set(tok, {
+          exampleEn: clean,
+          tr: meta.tr || '',
+          de: meta.de || '',
+          emoji: meta.emoji || '⭐',
+        });
+      }
+    }
+  };
 
   for (let d = prevDay; d >= 1; d -= 1) {
     const dayObj = getV2DayByNumber(d);
-    if (!dayObj || !Array.isArray(dayObj.newWords)) continue;
-    for (const w of dayObj.newWords) {
-      const key = String(w.en || '').trim().toLowerCase();
-      if (!key || priorWordsByKey.has(key)) continue;
-      priorWordsByKey.set(key, w);
-      priorWordsOrdered.push(w);
+    if (!dayObj) continue;
+    if (Array.isArray(dayObj.newWords)) {
+      for (const w of dayObj.newWords) {
+        const key = String(w.en || '').trim().toLowerCase();
+        if (!key || priorWordsByKey.has(key)) continue;
+        priorWordsByKey.set(key, w);
+        priorWordsOrdered.push(w);
+        indexSentence(w.exampleEn, { tr: w.tr, de: w.de, emoji: w.emoji });
+      }
+    }
+    if (Array.isArray(dayObj.speakTargets)) {
+      for (const st of dayObj.speakTargets) {
+        indexSentence(st.en, { emoji: st.emoji });
+      }
+    }
+    if (Array.isArray(dayObj.sentenceBuilder)) {
+      for (const sb of dayObj.sentenceBuilder) {
+        indexSentence(sb.fullEn);
+      }
+    }
+    if (Array.isArray(dayObj.miniChantLines)) {
+      for (const cl of dayObj.miniChantLines) {
+        indexSentence(cl.en, { emoji: cl.emoji });
+      }
     }
   }
 
@@ -79,17 +153,23 @@ export function getWarmupItemsForDay(dayNumber, reviewItems = []) {
         if (seenKeys.has(key)) continue;
         seenKeys.add(key);
 
-        const rich = priorWordsByKey.get(key);
+        const rich = findWordInMap(priorWordsByKey, key);
         if (rich) {
           picked.push({ ...rich, isDueReview: true });
         } else {
+          const cleanPhrase = String(item.phraseEn || '').trim();
+          const usablePhrase =
+            cleanPhrase && !/^i know the word\b/i.test(cleanPhrase)
+              ? cleanPhrase
+              : '';
+          const sentenceMatch = findWordInMap(priorSentenceByToken, key);
           picked.push({
             id: `warmup-${key}`,
             en: String(item.word).trim(),
-            tr: item.tr || '',
-            de: item.de || '',
-            emoji: item.emoji || '⭐',
-            exampleEn: item.phraseEn || `I know the word ${String(item.word).trim()}!`,
+            tr: item.tr || sentenceMatch?.tr || '',
+            de: item.de || sentenceMatch?.de || '',
+            emoji: item.emoji || sentenceMatch?.emoji || '⭐',
+            exampleEn: usablePhrase || sentenceMatch?.exampleEn || '',
             isDueReview: true,
           });
         }

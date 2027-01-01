@@ -11,6 +11,7 @@ import {
   ArrowLeft,
 } from 'lucide-react';
 import { playTap, playComicPop } from '../utils/soundEffects';
+import { V2_TOTAL_DAYS, clampV2DayNumber } from '../data/v2CurriculumData';
 
 const SILLY_STAR_POPS = ['✨', '🍕', '🦖', '🚀', '🎈'];
 
@@ -48,7 +49,7 @@ export default function Navbar({
     onTabChange?.(tabId);
   };
 
-  const clampedDay = Math.max(1, Math.min(36, Number(currentDayNumber) || 1));
+  const clampedDay = clampV2DayNumber(currentDayNumber);
 
   return (
     <header
@@ -67,7 +68,7 @@ export default function Navbar({
             {childName}’s English
           </span>
           <span className="px-2 py-0.5 rounded-full bg-sky-100 border border-sky-300 text-sky-800 font-display font-black text-[11px] sm:text-xs whitespace-nowrap">
-            Day {clampedDay}/36
+            Day {clampedDay}/{V2_TOTAL_DAYS}
           </span>
         </button>
 

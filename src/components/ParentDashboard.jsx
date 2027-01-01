@@ -36,7 +36,7 @@ import { getWeeklySummary, getAllReviewItems, addWordToReview } from '../utils/r
 import { readDailyLogs } from '../utils/dailyMemory';
 import { loadCompletedSet } from '../utils/seenTracker';
 import { exportStateSnapshot, validateImportedState } from '../utils/storage';
-import { V2_UNITS, V2_DAY_SCHEDULE, getCumulativeVocabularySet } from '../data/v2WordSchedule';
+import { V2_UNITS, V2_DAY_SCHEDULE, V2_TOTAL_DAYS, clampV2DayNumber, getCumulativeVocabularySet } from '../data/v2WordSchedule';
 import { V2_FAMILY_COUPONS } from '../data/v2RewardsData';
 import FamilySyncPanel from './FamilySyncPanel';
 
@@ -104,12 +104,12 @@ export default function ParentDashboard({
   const [selectedLogDate, setSelectedLogDate] = useState(null);
   const [activeTab, setActiveTab] = useState('overview'); // 'overview' | 'profile' | 'gemini' | 'words' | 'add'
   const [selectedPlacementDay, setSelectedPlacementDay] = useState(
-    Math.max(1, Math.min(36, Number(v2Journey?.currentDayNumber) || 1))
+    clampV2DayNumber(v2Journey?.currentDayNumber)
   );
 
   useEffect(() => {
     if (v2Journey?.currentDayNumber) {
-      setSelectedPlacementDay(Math.max(1, Math.min(36, Number(v2Journey.currentDayNumber))));
+      setSelectedPlacementDay(clampV2DayNumber(v2Journey.currentDayNumber));
     }
   }, [v2Journey?.currentDayNumber]);
 
@@ -392,7 +392,7 @@ export default function ParentDashboard({
         <div className="space-y-6 animate-fadeIn">
           {/* Version 2 Single-Track Journey Controls */}
           {(() => {
-            const currentV2Day = Math.max(1, Math.min(36, Number(v2Journey?.currentDayNumber) || 1));
+            const currentV2Day = clampV2DayNumber(v2Journey?.currentDayNumber);
             const currentDayEntry =
               V2_DAY_SCHEDULE.find((d) => d.dayNumber === currentV2Day) || V2_DAY_SCHEDULE[0];
             const currentUnitEntry =
@@ -420,7 +420,7 @@ export default function ParentDashboard({
                       </span>
                     </div>
                     <p className="text-xs sm:text-sm text-slate-600 font-bold mt-0.5">
-                      Unit {currentUnitEntry.number}: {currentUnitEntry.titleEn} · Day {currentV2Day} of 36 ({currentDayEntry.titleEn})
+                      Unit {currentUnitEntry.number}: {currentUnitEntry.titleEn} · Day {currentV2Day} of {V2_TOTAL_DAYS} ({currentDayEntry.titleEn})
                     </p>
                   </div>
 
@@ -443,7 +443,7 @@ export default function ParentDashboard({
                   <div className="bg-white border-2 border-sky-200 rounded-2xl p-3">
                     <div className="text-slate-500 font-bold">Current Position</div>
                     <div className="font-display font-black text-base text-sky-900 mt-0.5">
-                      Day {currentV2Day} / 36
+                      Day {currentV2Day} / {V2_TOTAL_DAYS}
                     </div>
                     <div className="text-[11px] font-bold text-sky-700">
                       {currentUnitEntry.emoji} Unit {currentUnitEntry.number}

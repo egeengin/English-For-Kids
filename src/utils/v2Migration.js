@@ -1,9 +1,9 @@
-import { V2_DAY_SCHEDULE } from '../data/v2WordSchedule.js';
+import { V2_DAY_SCHEDULE, V2_TOTAL_DAYS } from '../data/v2WordSchedule.js';
 import { V2_PET_ITEMS, V2_STICKERS } from '../data/v2RewardsData.js';
 
 export const DEFAULT_DENIZ_START_DAY = 7;
 const V1_BACKUP_KEY = 'lego_english_v1_backup';
-const MAX_DAY_NUMBER = V2_DAY_SCHEDULE.length || 36;
+const MAX_DAY_NUMBER = V2_TOTAL_DAYS;
 
 const DEFAULT_OWNED_STICKERS = ['founder_brick', 'leo_pal', 'sunny_explorer'];
 const DEFAULT_PLACED_STICKERS = {

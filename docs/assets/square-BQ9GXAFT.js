@@ -1,1 +1,0 @@
-import{_t as e}from"./index-M2X2h5d_.js";var t=e(`square`,[[`rect`,{width:`18`,height:`18`,x:`3`,y:`3`,rx:`2`,key:`afitv7`}]]);export{t};

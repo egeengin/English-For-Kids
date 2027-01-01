@@ -5,6 +5,8 @@ import path from 'node:path';
 
 import {
   V2_UNITS,
+  V2_SEASONS,
+  V2_TOTAL_DAYS,
   V2_DAY_SCHEDULE,
   findUnknownTokensForDay,
   getCumulativeVocabularySet,
@@ -42,13 +44,19 @@ import { cleanTextForTTS } from '../src/utils/speech.js';
 import { buildLeoLearningContext, buildDynamicLeoGreeting } from '../src/utils/leoProgressContext.js';
 import { getOfflineLeoResponse } from '../src/utils/gemini.js';
 
-test('V2 Curriculum: 36 linear days, 6 units, Checkpoints, and 36 unique YouTube videoIds', () => {
-  assert.equal(V2_UNITS.length, 6);
-  assert.equal(V2_DAY_SCHEDULE.length, 36);
-  assert.equal(V2_CURRICULUM_DAYS.length, 36);
+test('V2 Curriculum: 54 linear days, 9 units, 2 seasons, Checkpoints, and 54 unique YouTube videoIds', () => {
+  assert.equal(V2_SEASONS.length, 2);
+  assert.equal(V2_UNITS.length, 9);
+  assert.equal(V2_TOTAL_DAYS, 54);
+  assert.equal(V2_DAY_SCHEDULE.length, V2_TOTAL_DAYS);
+  assert.equal(V2_CURRICULUM_DAYS.length, V2_TOTAL_DAYS);
+  assert.deepEqual(
+    V2_SEASONS.flatMap((s) => s.unitNumbers),
+    V2_UNITS.map((u) => u.number)
+  );
 
   const seenVideoIds = new Set();
-  for (let i = 0; i < 36; i++) {
+  for (let i = 0; i < V2_TOTAL_DAYS; i++) {
     const day = V2_CURRICULUM_DAYS[i];
     assert.equal(day.dayNumber, i + 1);
     assert.equal(day.newWords.length, 6, `Day ${day.dayNumber} must have 6 newWords`);
@@ -69,7 +77,7 @@ test('V2 Curriculum: 36 linear days, 6 units, Checkpoints, and 36 unique YouTube
   }
 });
 
-test('V2 Curriculum: 100% cumulative vocabulary enforcement across all 36 days', () => {
+test('V2 Curriculum: 100% cumulative vocabulary enforcement across all 54 days', () => {
   for (const day of V2_CURRICULUM_DAYS) {
     const n = day.dayNumber;
     const assertKnown = (label, text) => {
@@ -118,7 +126,7 @@ test('V2 Curriculum: zero visual giveaways (no emojis or images on quiz options)
 
 test('V2 Curriculum: spiral review questions and warm-up items come strictly from Days 1..N-1', () => {
   assert.deepEqual(getWarmupItemsForDay(1, []), []);
-  for (let n = 2; n <= 36; n++) {
+  for (let n = 2; n <= V2_TOTAL_DAYS; n++) {
     const day = getV2DayByNumber(n);
     const reviewCount = day.questions.filter((q) => q.isReview).length;
     assert.ok(reviewCount >= 3, `Day ${n} must have at least 3 spiral review questions, got ${reviewCount}`);
@@ -153,6 +161,27 @@ test('V2 Curriculum: spiral review questions and warm-up items come strictly fro
   const day12Warmup = getWarmupItemsForDay(12, dueList).map((x) => x.en.toLowerCase());
   assert.notDeepEqual(day11Warmup, day12Warmup, 'Warm-up words should rotate across consecutive days');
   assert.equal(day11Warmup.includes([...getCumulativeVocabularySet(10)][6].toLowerCase()), false, 'Future-scheduled word should not be forced as due');
+
+  // Regression: warm-up cards never fall back to "I know the word ..." and match singular/plural + real sentences
+  const day30Warmup = getWarmupItemsForDay(30, [
+    { word: 'park', misses: 3 },
+    { word: 'apples', misses: 2 },
+    { word: 'key', misses: 2 },
+  ]);
+  assert.equal(day30Warmup.length, 3);
+  for (const item of day30Warmup) {
+    assert.equal(
+      /i know the word/i.test(item.exampleEn || ''),
+      false,
+      `Warm-up for "${item.en}" must not use robotic fallback: ${item.exampleEn}`
+    );
+    assert.ok(
+      typeof item.exampleEn === 'string' && item.exampleEn.trim().length > 0,
+      `Warm-up for "${item.en}" should resolve to a real sentence from prior days`
+    );
+  }
+  const applesItem = day30Warmup.find((x) => x.en.toLowerCase().startsWith('apple'));
+  assert.ok(applesItem, 'Plural review word "apples" should resolve to prior "apple" card');
 });
 
 test('V2 Migration: preserves V1 progress, places Deniz at >= Day 7, saves backup, and keeps empty-device sync working', () => {
@@ -279,7 +308,17 @@ test('V2 Rewards, Star Shop, Pet Evolution, and Parent Placement work immutably'
   // Pet evolution & bonus stars & coupons
   assert.equal(getPetStageForXp(0).stage, 1);
   assert.equal(getPetStageForXp(280).stage, 5);
+  assert.equal(getPetStageForXp(600).stage, 7);
   assert.ok(getCapsuleStickerForDay(6, []));
+  assert.ok(getCapsuleStickerForDay(39, []));
+  assert.ok(getCapsuleStickerForDay(54, []));
+
+  // Completing Season 1 Finale (Day 36) advances seamlessly to Season 2 (Day 37)
+  const day36Done = completeV2DaySession(
+    { ...state, v2Journey: setV2PlacementDay(state.v2Journey, 36) },
+    { dayNumber: 36, accuracy: 100, starsEarned: 10 }
+  );
+  assert.equal(day36Done.v2Journey.currentDayNumber, 37);
 
   const boosted = grantParentBonusStars(state.v2Journey, 15);
   assert.equal(boosted.bonusStars, state.v2Journey.bonusStars + 15);
@@ -295,10 +334,10 @@ test('V2 Rewards, Star Shop, Pet Evolution, and Parent Placement work immutably'
   const fulfilled = fulfillV2FamilyCoupon(state.v2Journey, key);
   assert.equal(fulfilled.redeemedCoupons[0].fulfilled, true);
 
-  assert.equal(V2_BACKDROPS.length, 4);
-  assert.equal(V2_PET_STAGES.length, 5);
-  assert.equal(V2_PET_ITEMS.length, 4);
-  assert.equal(V2_PRAISE_EPISODES.length, 6);
+  assert.equal(V2_BACKDROPS.length, 5);
+  assert.equal(V2_PET_STAGES.length, 7);
+  assert.equal(V2_PET_ITEMS.length, 5);
+  assert.equal(V2_PRAISE_EPISODES.length, 9);
 
   // Verify rebalanced economy tiers (including 350..1000 high-tier stickers)
   for (const s of V2_STICKERS.filter((x) => x.costStars > 0)) {
@@ -373,7 +412,7 @@ test('Leo Progress Context: tracks current day, taught words, tricky words, and 
   assert.ok(ctx.todayWords.length === 6);
   assert.ok(ctx.trickyWords.includes('Red'));
   assert.equal(ctx.trickyWords.includes('Grandmaster'), false, 'Future untaught words must not appear in trickyWords');
-  assert.ok(ctx.promptContext.includes('Day 7 of 36'));
+  assert.ok(ctx.promptContext.includes(`Day 7 of ${V2_TOTAL_DAYS}`));
 
   const greeting = buildDynamicLeoGreeting({ childName: 'Deniz', learningContext: ctx });
   assert.ok(greeting.includes('Deniz'), 'Greeting should address child by name');

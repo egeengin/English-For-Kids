@@ -1,4 +1,4 @@
-import { getCumulativeVocabularySet } from '../data/v2WordSchedule.js';
+import { V2_TOTAL_DAYS, clampV2DayNumber, getCumulativeVocabularySet } from '../data/v2WordSchedule.js';
 import { getV2DayByNumber } from '../data/v2CurriculumData.js';
 
 /**
@@ -13,7 +13,7 @@ export function buildLeoLearningContext({
   customWords = [],
   dailyLogs = null,
 } = {}) {
-  const currentDayNumber = Math.max(1, Math.min(36, Number(v2Journey?.currentDayNumber || 1)));
+  const currentDayNumber = clampV2DayNumber(v2Journey?.currentDayNumber);
   const currentDay = getV2DayByNumber(currentDayNumber);
   const completedDayNumbers = Object.keys(v2Journey?.completedDays || {})
     .map((k) => Number(k))
@@ -165,7 +165,7 @@ export function buildLeoLearningContext({
   const cappedPhrases = unlockedPhrases.slice(-16);
 
   const lines = [
-    `Student progress: ${childName} is on Day ${currentDayNumber} of 36 ("${currentDay?.titleEn || 'English Adventure'}"), with ${completedCount} days completed and ${cumulativeSet.size} cumulative English words unlocked.`,
+    `Student progress: ${childName} is on Day ${currentDayNumber} of ${V2_TOTAL_DAYS} ("${currentDay?.titleEn || 'English Adventure'}"), with ${completedCount} days completed and ${cumulativeSet.size} cumulative English words unlocked.`,
   ];
   if (cappedCompletedTopics.length > 0) {
     lines.push(`Topics ${childName} already completed: ${cappedCompletedTopics.join(', ')}.`);

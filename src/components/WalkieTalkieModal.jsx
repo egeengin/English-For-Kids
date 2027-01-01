@@ -242,7 +242,7 @@ export default function WalkieTalkieModal({
     setErrorMsg('');
 
     const reqId = ++requestSeqRef.current;
-    const nextHistory = [...historyRef.current, { sender: 'child', en: trimmed }].slice(-6);
+    const nextHistory = [...historyRef.current, { sender: 'child', en: trimmed }].slice(-12);
     historyRef.current = nextHistory;
     const stepIdx = voiceLoopStepRef.current;
     voiceLoopStepRef.current += 1;
@@ -263,7 +263,7 @@ export default function WalkieTalkieModal({
       if (!callActiveRef.current || reqId !== requestSeqRef.current) return;
 
       isSendingRef.current = false;
-      historyRef.current = [...historyRef.current, { sender: 'leo', en: response.replyEn }].slice(-6);
+      historyRef.current = [...historyRef.current, { sender: 'leo', en: response.replyEn }].slice(-12);
       setLeoCaption(response.replyEn);
       setSpeaker('leo');
       setCallState('speaking');
@@ -557,18 +557,12 @@ export default function WalkieTalkieModal({
       setCallState('connecting');
       setLeoCaption('');
 
-      const combinedLiveContext = [
-        propsRef.current.learningContext?.promptContext,
-        propsRef.current.personalContext,
-      ]
-        .filter(Boolean)
-        .join('\n');
-
       const liveSession = createGeminiLiveSession({
         apiKey: effectiveKey,
         childName: propsRef.current.childName,
         childAge: propsRef.current.childAge,
-        personalContext: combinedLiveContext,
+        learningContext: propsRef.current.learningContext?.promptContext || '',
+        personalContext: propsRef.current.personalContext || '',
         voiceName: 'Puck',
         onStateChange: (nextState) => {
           if (!callActiveRef.current || sessionToken !== requestSeqRef.current) return;

@@ -67,6 +67,7 @@ import { clearCompletedKeys } from './utils/seenTracker';
 import {
   logDailyActivity,
   getDailyMemorySummary,
+  readDailyLogs,
   shouldShowDailyRecall,
   markDailyRecallSeen,
   clearDailyLogs,
@@ -639,6 +640,8 @@ export default function App() {
     reviewItems,
     personalNotes: state.personalNotes || '',
     childName,
+    customWords: state.customWords || [],
+    dailyLogs: readDailyLogs(),
   });
   const isClassicSubpage =
     currentTab !== 'island' &&

@@ -8,7 +8,7 @@ import {
   chatWithLeoGroq,
 } from '../src/utils/groq.js';
 import { chatWithLeoGemini, evaluateChildSpeechWithGemini } from '../src/utils/gemini.js';
-import { buildLeoLearningContext } from '../src/utils/leoProgressContext.js';
+import { buildLeoLearningContext, buildDynamicLeoGreeting } from '../src/utils/leoProgressContext.js';
 
 function createMemoryStorage() {
   const map = new Map();
@@ -159,6 +159,99 @@ test('chatWithLeoGemini and evaluateChildSpeechWithGemini use Groq fallback when
     assert.equal(evalRes.source, 'groq');
     assert.equal(evalRes.isAccepted, true);
     assert.equal(evalRes.stars, 3);
+  } finally {
+    globalThis.fetch = prevFetch;
+    globalThis.window = prevWindow;
+  }
+});
+
+test('buildLeoLearningContext: includes completedTopics, masteredWords, customWords, and dailyLogs memory', () => {
+  const ctx = buildLeoLearningContext({
+    v2Journey: { currentDayNumber: 6, completedDays: { 1: { stars: 3 }, 2: { stars: 3 } } },
+    reviewItems: [
+      { word: 'Red', misses: 2, mastered: 0 },
+      { word: 'Blue', misses: 0, mastered: 3 },
+    ],
+    customWords: [{ id: 'c1', word: 'Submarine' }, 'Dragon'],
+    dailyLogs: {
+      '2027-01-01': {
+        booksRead: ['Holiday at Nirvana'],
+        games: ['Sound Detective'],
+        words: [{ word: 'Penguin' }],
+      },
+    },
+    childName: 'Deniz',
+  });
+
+  assert.ok(ctx.completedTopics.includes('Hello & Feelings'));
+  assert.ok(ctx.completedTopics.includes('Rainbow Colors'));
+  assert.deepEqual(ctx.masteredWords, ['Blue']);
+  assert.deepEqual(ctx.customWords, ['Submarine', 'Dragon']);
+  assert.deepEqual(ctx.recentBooks, ['Holiday at Nirvana']);
+  assert.deepEqual(ctx.recentGames, ['Sound Detective']);
+  assert.match(ctx.promptContext, /Topics Deniz already completed:/);
+  assert.match(ctx.promptContext, /Words Deniz already mastered well: Blue\./);
+  assert.match(ctx.promptContext, /Special parent-added words Deniz is learning: Submarine, Dragon\./);
+  assert.match(ctx.promptContext, /Mini-books Deniz read recently: Holiday at Nirvana\./);
+  assert.match(ctx.promptContext, /Games Deniz played recently: Sound Detective\./);
+  assert.match(ctx.promptContext, /Extra words practiced in recent sessions: Penguin\./);
+
+  const greeting = buildDynamicLeoGreeting({ childName: 'Deniz', learningContext: ctx });
+  assert.ok(greeting.includes('Deniz'));
+  assert.ok(greeting.trim().endsWith('?'), `Greeting must end with a question: ${greeting}`);
+  assert.equal(/Day \d+/i.test(greeting), false, 'Greeting must not announce Day X');
+});
+
+test('chatWithLeoGemini: forwards up to 12 history turns and enforces playful follow-up question', async () => {
+  const prevWindow = globalThis.window;
+  const prevFetch = globalThis.fetch;
+  globalThis.window = { localStorage: createMemoryStorage() };
+  saveGroqApiKey('gsk_test_key_1234567890');
+
+  let capturedPrompt = '';
+  globalThis.fetch = async (_url, init) => {
+    const body = JSON.parse(init.body);
+    capturedPrompt = body.messages[0].content;
+    return {
+      ok: true,
+      status: 200,
+      json: async () => ({
+        choices: [
+          {
+            message: {
+              content: JSON.stringify({
+                replyEn: 'Roar! Cool rocket! Where does it fly?',
+                replyDe: 'Brüll! Coole Rakete! Wohin fliegt sie?',
+                replyTr: 'Kükr! Havalı roket! Nereye uçuyor?',
+                hints: ['To the moon! 🌙', 'To Mars! 🚀'],
+              }),
+            },
+          },
+        ],
+      }),
+    };
+  };
+
+  try {
+    const history = Array.from({ length: 12 }, (_, i) => ({
+      sender: i % 2 === 0 ? 'leo' : 'child',
+      en: `Turn_${i}_line`,
+    }));
+    const learningContext = buildLeoLearningContext({
+      v2Journey: { currentDayNumber: 10, completedDays: { 1: { stars: 3 } } },
+    });
+    const res = await chatWithLeoGemini({
+      apiKey: '',
+      message: 'My rocket is red!',
+      childName: 'Deniz',
+      history,
+      learningContext,
+    });
+    assert.equal(res.source, 'groq');
+    assert.ok(capturedPrompt.includes('Turn_0_line'), 'Must include earliest of the 12 history turns');
+    assert.ok(capturedPrompt.includes('Turn_11_line'), 'Must include latest of the 12 history turns');
+    assert.ok(capturedPrompt.includes('ALWAYS END WITH 1 SHORT, FUN QUESTION'));
+    assert.ok(capturedPrompt.includes('~85%'));
   } finally {
     globalThis.fetch = prevFetch;
     globalThis.window = prevWindow;

@@ -260,3 +260,39 @@ test('WalkieTalkieModal.jsx: pure Gemini Live voice UI with no bottom option chi
   assert.equal(code.includes('Or type to Leo'), false, 'Must not render text input box');
   assert.equal(code.includes('<input'), false, 'Must be voice-only without text input');
 });
+
+test('geminiLive.js: preserves long learningContext (>1000 chars) separately from personalContext and enforces playful question continuity', () => {
+  const longVocab = Array.from({ length: 120 }, (_, i) => `word${i}`).join(', ');
+  const learningContext = [
+    'Student progress: Deniz is on Day 20 of 36 ("My Family").',
+    'Topics Deniz already completed: Hello & Feelings, Rainbow Colors.',
+    `Unlocked cumulative vocabulary (Days 1-20): ${longVocab}.`,
+    'Words Deniz needs extra practice on: butterfly, elephant.',
+    'TAIL_MARKER_PRESERVED',
+  ].join('\n');
+  assert.ok(learningContext.length > 1000, 'Test fixture learningContext must exceed 1000 chars');
+
+  const prompt = buildLeoLiveSystemPrompt({
+    childName: 'Deniz',
+    childAge: 7,
+    learningContext,
+    personalContext: 'Loves Lego rockets',
+  });
+  assert.ok(prompt.includes('What Deniz has learned so far:'));
+  assert.ok(prompt.includes('TAIL_MARKER_PRESERVED'), 'Must NOT truncate learningContext at 400 chars');
+  assert.ok(prompt.includes('butterfly, elephant'));
+  assert.ok(prompt.includes('Parent notes about Deniz: Loves Lego rockets'));
+  assert.ok(prompt.includes('PLAYFUL, CHILDISH LION-CUB FRIEND ENERGY'));
+  assert.ok(prompt.includes('ALWAYS END WITH ONE EASY, FUN QUESTION'));
+  assert.ok(prompt.includes('KEEP CONTINUITY'));
+
+  const setupMsg = buildLiveSetupMessage({
+    childName: 'Deniz',
+    learningContext,
+    personalContext: 'Loves Lego rockets',
+    voiceName: 'Puck',
+  });
+  const sysText = setupMsg.setup.systemInstruction.parts[0].text;
+  assert.ok(sysText.includes('TAIL_MARKER_PRESERVED'));
+  assert.ok(sysText.includes('Loves Lego rockets'));
+});

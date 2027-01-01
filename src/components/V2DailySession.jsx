@@ -1000,32 +1000,43 @@ export default function V2DailySession({
       {activeStep === 'watch' && (
         <div className="space-y-6">
           {/* Topic YouTube Clip */}
-          {day.youtubeClip?.videoId && (
-            <section className="rounded-3xl border-2 border-slate-200 bg-white p-4 sm:p-6 shadow-md">
-              <div className="flex items-center justify-between gap-2 mb-3">
-                <h2 className="text-lg sm:text-xl font-black text-slate-900">
-                  🎵 {day.youtubeClip.title || 'Song Time'}
-                </h2>
-                <a
-                  href={`https://www.youtube.com/watch?v=${day.youtubeClip.videoId}&t=${day.youtubeClip.start || 0}s`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-xs font-extrabold text-sky-700 hover:text-sky-900 underline whitespace-nowrap"
-                >
-                  Open in YouTube ↗
-                </a>
-              </div>
+          {day.youtubeClip?.videoId && (() => {
+            const clip = day.youtubeClip;
+            const clipStart = Number(clip.start) > 0 ? Math.trunc(Number(clip.start)) : 0;
+            const clipEnd = Number(clip.end) > 0 ? Math.trunc(Number(clip.end)) : 0;
+            const embedParams = [
+              ...(clipStart > 0 ? [`start=${clipStart}`] : []),
+              ...(clipEnd > 0 ? [`end=${clipEnd}`] : []),
+              'rel=0',
+              'modestbranding=1',
+            ].join('&');
+            const watchHref = `https://www.youtube.com/watch?v=${clip.videoId}${clipStart > 0 ? `&t=${clipStart}s` : ''}`;
+            return (
+              <section className="rounded-3xl border-2 border-slate-200 bg-white p-4 sm:p-6 shadow-md">
+                <div className="flex items-center justify-between gap-2 mb-3">
+                  <h2 className="text-lg sm:text-xl font-black text-slate-900">
+                    🎵 {clip.title || 'Song Time'}
+                  </h2>
+                  <a
+                    href={watchHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-xs font-extrabold text-sky-700 hover:text-sky-900 underline whitespace-nowrap"
+                  >
+                    Open in YouTube ↗
+                  </a>
+                </div>
 
-              <div className="aspect-video w-full rounded-2xl overflow-hidden bg-slate-900 border border-slate-200">
-                <iframe
-                  key={day.youtubeClip.videoId}
-                  title={day.youtubeClip.title || `Day ${day.dayNumber} Song`}
-                  src={`https://www.youtube.com/embed/${day.youtubeClip.videoId}?start=${day.youtubeClip.start || 0}&end=${day.youtubeClip.end || 60}&rel=0&modestbranding=1`}
-                  className="w-full h-full"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  allowFullScreen
-                />
-              </div>
+                <div className="aspect-video w-full rounded-2xl overflow-hidden bg-slate-900 border border-slate-200">
+                  <iframe
+                    key={clip.videoId}
+                    title={clip.title || `Day ${day.dayNumber} Song`}
+                    src={`https://www.youtube.com/embed/${clip.videoId}?${embedParams}`}
+                    className="w-full h-full"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                  />
+                </div>
 
               {/* Today's Words Pills */}
               <div className="mt-4">
@@ -1051,7 +1062,8 @@ export default function V2DailySession({
                 </div>
               </div>
             </section>
-          )}
+            );
+          })()}
 
           {/* Interactive Animated Mic Challenge (Days 8, 10, 13, 21) */}
           {actionChallenge && (

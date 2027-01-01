@@ -8,9 +8,11 @@ import {
   V2_SEASONS,
   V2_TOTAL_DAYS,
   V2_DAY_SCHEDULE,
+  clampV2DayNumber,
   findUnknownTokensForDay,
   getCumulativeVocabularySet,
 } from '../src/data/v2WordSchedule.js';
+import { V2_ACTION_CHALLENGES } from '../src/data/v2ActionChallenges.js';
 import {
   V2_CURRICULUM_DAYS,
   getV2DayByNumber,
@@ -44,10 +46,10 @@ import { cleanTextForTTS } from '../src/utils/speech.js';
 import { buildLeoLearningContext, buildDynamicLeoGreeting } from '../src/utils/leoProgressContext.js';
 import { getOfflineLeoResponse } from '../src/utils/gemini.js';
 
-test('V2 Curriculum: 54 linear days, 9 units, 2 seasons, Checkpoints, and 54 unique YouTube videoIds', () => {
+test('V2 Curriculum: 72 linear days, 12 units, 2 seasons, Checkpoints, and 72 unique YouTube videoIds', () => {
   assert.equal(V2_SEASONS.length, 2);
-  assert.equal(V2_UNITS.length, 9);
-  assert.equal(V2_TOTAL_DAYS, 54);
+  assert.equal(V2_UNITS.length, 12);
+  assert.equal(V2_TOTAL_DAYS, 72);
   assert.equal(V2_DAY_SCHEDULE.length, V2_TOTAL_DAYS);
   assert.equal(V2_CURRICULUM_DAYS.length, V2_TOTAL_DAYS);
   assert.deepEqual(
@@ -55,9 +57,26 @@ test('V2 Curriculum: 54 linear days, 9 units, 2 seasons, Checkpoints, and 54 uni
     V2_UNITS.map((u) => u.number)
   );
 
+  // Only videos longer than 4 minutes (240s) should carry an `end` crop
+  const allowedCroppedDays = new Set([26, 27, 55, 58, 62]);
+  const seenNewWords = new Set();
   const seenVideoIds = new Set();
   for (let i = 0; i < V2_TOTAL_DAYS; i++) {
     const day = V2_CURRICULUM_DAYS[i];
+    if (allowedCroppedDays.has(day.dayNumber)) {
+      assert.ok(day.youtubeClip?.end > 0, `Long video Day ${day.dayNumber} must have an end crop`);
+    } else {
+      assert.equal(day.youtubeClip?.end, undefined, `Day ${day.dayNumber} video <= 4m should play full length (no end crop)`);
+    }
+    if (day.dayNumber >= 37) {
+      for (const w of day.newWords) {
+        const key = w.en.toLowerCase();
+        assert.equal(seenNewWords.has(key), false, `Duplicate newWord "${w.en}" on Day ${day.dayNumber}`);
+        seenNewWords.add(key);
+      }
+    } else {
+      for (const w of day.newWords) seenNewWords.add(w.en.toLowerCase());
+    }
     assert.equal(day.dayNumber, i + 1);
     assert.equal(day.newWords.length, 6, `Day ${day.dayNumber} must have 6 newWords`);
     assert.equal(day.miniChantLines.length, 4, `Day ${day.dayNumber} must have 4 miniChantLines`);
@@ -77,7 +96,7 @@ test('V2 Curriculum: 54 linear days, 9 units, 2 seasons, Checkpoints, and 54 uni
   }
 });
 
-test('V2 Curriculum: 100% cumulative vocabulary enforcement across all 54 days', () => {
+test('V2 Curriculum: 100% cumulative vocabulary enforcement across all 72 days', () => {
   for (const day of V2_CURRICULUM_DAYS) {
     const n = day.dayNumber;
     const assertKnown = (label, text) => {
@@ -309,9 +328,12 @@ test('V2 Rewards, Star Shop, Pet Evolution, and Parent Placement work immutably'
   assert.equal(getPetStageForXp(0).stage, 1);
   assert.equal(getPetStageForXp(280).stage, 5);
   assert.equal(getPetStageForXp(600).stage, 7);
+  assert.equal(getPetStageForXp(800).stage, 8);
   assert.ok(getCapsuleStickerForDay(6, []));
   assert.ok(getCapsuleStickerForDay(39, []));
   assert.ok(getCapsuleStickerForDay(54, []));
+  assert.ok(getCapsuleStickerForDay(72, []));
+  assert.equal(getV2DayByNumber(72)?.isGrandFinale, true);
 
   // Completing Season 1 Finale (Day 36) advances seamlessly to Season 2 (Day 37)
   const day36Done = completeV2DaySession(
@@ -334,10 +356,10 @@ test('V2 Rewards, Star Shop, Pet Evolution, and Parent Placement work immutably'
   const fulfilled = fulfillV2FamilyCoupon(state.v2Journey, key);
   assert.equal(fulfilled.redeemedCoupons[0].fulfilled, true);
 
-  assert.equal(V2_BACKDROPS.length, 5);
-  assert.equal(V2_PET_STAGES.length, 7);
-  assert.equal(V2_PET_ITEMS.length, 5);
-  assert.equal(V2_PRAISE_EPISODES.length, 9);
+  assert.equal(V2_BACKDROPS.length, 6);
+  assert.equal(V2_PET_STAGES.length, 8);
+  assert.equal(V2_PET_ITEMS.length, 6);
+  assert.equal(V2_PRAISE_EPISODES.length, 12);
 
   // Verify rebalanced economy tiers (including 350..1000 high-tier stickers)
   for (const s of V2_STICKERS.filter((x) => x.costStars > 0)) {
@@ -464,5 +486,82 @@ test('V2 Audio Integrity: 100% of V2 curriculum & Deniz Praise Cinema clips exis
     for (const sc of ep.scenes) {
       assertAudio(sc.narrationEn, `Praise ${ep.id} ${sc.sceneId}`);
     }
+  }
+});
+
+test('V2 Season 2 Guards: translations, action challenges, praise themes, clamping, and full-length YouTube', () => {
+  // 1. All 72 days: zero duplicate newWords + complete TR/DE translations
+  const seenNewWords = new Set();
+  for (const day of V2_CURRICULUM_DAYS) {
+    assert.ok(day.titleTr?.trim(), `Day ${day.dayNumber} missing titleTr`);
+    assert.ok(day.grammarSpotlight?.ruleTr?.trim(), `Day ${day.dayNumber} missing grammarSpotlight.ruleTr`);
+    assert.ok(day.grammarSpotlight?.ruleDe?.trim(), `Day ${day.dayNumber} missing grammarSpotlight.ruleDe`);
+    for (const w of day.newWords) {
+      const k = w.en.toLowerCase();
+      assert.equal(seenNewWords.has(k), false, `Duplicate newWord "${w.en}" on Day ${day.dayNumber}`);
+      seenNewWords.add(k);
+      assert.ok(w.tr?.trim(), `Word ${w.id} missing tr`);
+      assert.ok(w.de?.trim(), `Word ${w.id} missing de`);
+      assert.ok(w.exampleTr?.trim(), `Word ${w.id} missing exampleTr`);
+      assert.ok(w.exampleDe?.trim(), `Word ${w.id} missing exampleDe`);
+    }
+  }
+
+  // 2. All V2_ACTION_CHALLENGES use supported animations & valid day numbers
+  const validAnimations = new Set([
+    'dance', 'jump', 'run', 'swim', 'read', 'sleep', 'fly', 'clap', 'spin', 'sing', 'wind', 'sun', 'rain', 'snow',
+  ]);
+  for (const [dayKey, challenge] of Object.entries(V2_ACTION_CHALLENGES)) {
+    const dayNum = Number(dayKey);
+    assert.ok(dayNum >= 1 && dayNum <= V2_TOTAL_DAYS, `Action challenge day ${dayKey} out of range`);
+    assert.ok(Array.isArray(challenge.rounds) && challenge.rounds.length > 0, `Action challenge Day ${dayKey} has no rounds`);
+    for (const round of challenge.rounds) {
+      assert.equal(validAnimations.has(round.animation), true, `Unsupported animation "${round.animation}" on Day ${dayKey}`);
+      assert.ok(Array.isArray(round.acceptedKeywords) && round.acceptedKeywords.length > 0, `Missing acceptedKeywords on ${round.id}`);
+      assert.ok(round.hintTr?.trim(), `Missing hintTr on ${round.id}`);
+      assert.ok(round.hintDe?.trim(), `Missing hintDe on ${round.id}`);
+    }
+  }
+
+  // 3. All V2_PRAISE_EPISODES match checkpoint days & valid stageTheme gradients
+  const validThemes = new Set([
+    'sunrise', 'sparkle', 'dragon', 'trophy', 'arena', 'bounce', 'swish',
+    'stage', 'music', 'builder', 'space', 'moon', 'turbo', 'castle', 'crown',
+  ]);
+  for (const ep of V2_PRAISE_EPISODES) {
+    const day = getV2DayByNumber(ep.unlockDay);
+    assert.ok(day, `Praise episode ${ep.id} unlockDay ${ep.unlockDay} not found`);
+    assert.equal(day.isCheckpoint, true, `Praise episode ${ep.id} unlockDay ${ep.unlockDay} must be a checkpoint`);
+    assert.equal(day.praiseEpisodeId, ep.id, `Checkpoint Day ${ep.unlockDay} praiseEpisodeId mismatch`);
+    for (const sc of ep.scenes) {
+      assert.equal(validThemes.has(sc.stageTheme), true, `Invalid stageTheme "${sc.stageTheme}" in ${ep.id}/${sc.sceneId}`);
+    }
+  }
+
+  // 4. Clamping & full-length YouTube / no hardcoded 36 guards
+  assert.equal(clampV2DayNumber(0), 1);
+  assert.equal(clampV2DayNumber(72), 72);
+  assert.equal(clampV2DayNumber(99), 72);
+
+  const base = ensureV2JourneyState({ childName: 'Deniz', stars: 100 });
+  const day72Done = completeV2DaySession(
+    { ...base, v2Journey: setV2PlacementDay(base.v2Journey, 72) },
+    { dayNumber: 72, accuracy: 100, starsEarned: 12 }
+  );
+  assert.equal(day72Done.v2Journey.currentDayNumber, 72, 'Completing Day 72 must stay clamped at 72');
+
+  const sessionSrc = fs.readFileSync('src/components/V2DailySession.jsx', 'utf8');
+  assert.equal(sessionSrc.includes('day.youtubeClip.end || 60'), false, 'V2DailySession must not default YouTube end crop to 60s');
+
+  for (const file of [
+    'src/components/Navbar.jsx',
+    'src/components/V2JourneyHub.jsx',
+    'src/components/ParentDashboard.jsx',
+    'src/utils/leoProgressContext.js',
+  ]) {
+    const src = fs.readFileSync(file, 'utf8');
+    assert.equal(src.includes('Math.min(36,'), false, `${file} must not hardcode Math.min(36,)`);
+    assert.equal(src.includes('/36'), false, `${file} must not hardcode /36`);
+    assert.equal(src.includes('of 36'), false, `${file} must not hardcode "of 36"`);
   }
 });

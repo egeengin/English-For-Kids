@@ -10,7 +10,8 @@ import { V2_DAYS_1_TO_12 } from './v2Units/unit1_2.js';
 import { V2_DAYS_13_TO_24 } from './v2Units/unit3_4.js';
 import { V2_DAYS_25_TO_36 } from './v2Units/unit5_6.js';
 import { V2_DAYS_37_TO_48 } from './v2Units/unit7_8.js';
-import { V2_DAYS_49_TO_54 } from './v2Units/unit9_10.js';
+import { V2_DAYS_49_TO_60 } from './v2Units/unit9_10.js';
+import { V2_DAYS_61_TO_72 } from './v2Units/unit11_12.js';
 
 export { V2_UNITS, V2_SEASONS, V2_TOTAL_DAYS, clampV2DayNumber, getCumulativeVocabularySet };
 
@@ -19,7 +20,8 @@ export const V2_CURRICULUM_DAYS = [
   ...V2_DAYS_13_TO_24,
   ...V2_DAYS_25_TO_36,
   ...V2_DAYS_37_TO_48,
-  ...V2_DAYS_49_TO_54,
+  ...V2_DAYS_49_TO_60,
+  ...V2_DAYS_61_TO_72,
 ].sort((a, b) => (a.dayNumber || 0) - (b.dayNumber || 0));
 
 /**

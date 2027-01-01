@@ -78,7 +78,9 @@ async def synthesize_item(sem, text, slug, progress):
     async with sem:
         for attempt in range(3):
             try:
-                comm = edge_tts.Communicate(text, VOICE)
+                tts_text = re.sub(r"\bDeniz['’]s\b", "Den-izz-iz", text, flags=re.IGNORECASE)
+                tts_text = re.sub(r"\bDeniz\b", "Den-izz", tts_text, flags=re.IGNORECASE)
+                comm = edge_tts.Communicate(tts_text, VOICE)
                 await comm.save(tmp_mp3)
 
                 subprocess.run(

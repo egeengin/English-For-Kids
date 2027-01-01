@@ -225,13 +225,17 @@ def normalize_deniz_for_child_voice(seg):
     text = sanitize_segment_text(seg.get("text", ""))
     if not text or not has_alnum(text):
         return None
-    if seg.get("kind") == "proper_noun":
-        m = re.match(r"^(Deniziz|Deniz)([!?.,:;]*)$", text, flags=re.IGNORECASE)
-        if m:
-            base = "Den-izz-iz" if m.group(1).lower() == "deniziz" else "Den-izz"
-            return {"lang": "en", "text": f"{base}{m.group(2)}", "kind": "phrase"}
+    m = re.match(r"^(Deniziz|Deniz['’]s|Deniz)([!?.,:;]*)$", text, flags=re.IGNORECASE)
+    if m:
+        raw_base = m.group(1).lower()
+        base = "Den-izz-iz" if (raw_base == "deniziz" or raw_base.endswith("'s") or raw_base.endswith("’s")) else "Den-izz"
+        return {"lang": "en", "text": f"{base}{m.group(2)}", "kind": "phrase"}
+    lang = seg.get("lang", "en")
+    if lang == "en":
+        text = re.sub(r"\bDeniz['’]s\b", "Den-izz-iz", text, flags=re.IGNORECASE)
+        text = re.sub(r"\bDeniz\b", "Den-izz", text, flags=re.IGNORECASE)
     return {
-        "lang": seg.get("lang", "en"),
+        "lang": lang,
         "text": text,
         "kind": seg.get("kind", "phrase"),
     }
@@ -403,11 +407,104 @@ async def main():
         help="Force-regenerate funny comedy & surprise character clips using voiceStyle voices + DSP",
     )
     parser.add_argument(
+        "--regen-deniz-manifest",
+        action="store_true",
+        help="Regenerate standalone 'deniz' and all manifest Deniz clips whose last git commit pre-dates af8fe91d",
+    )
+    parser.add_argument(
         "--dry-run",
         action="store_true",
         help="Inspect segmentation and counts without calling TTS or writing files",
     )
     args = parser.parse_args()
+
+    if args.regen_deniz_manifest:
+        if not os.path.exists(MANIFEST_PATH):
+            print(f"Missing {MANIFEST_PATH}")
+            sys.exit(1)
+        with open(MANIFEST_PATH, "r", encoding="utf-8") as f:
+            manifest = json.load(f)
+
+        # Build asset -> best display text (prefer properly cased en: key)
+        asset_to_text = {}
+        for k, asset in manifest.items():
+            if not k.startswith("en:") or "deniz" not in k.lower():
+                continue
+            txt = k[3:]
+            prev = asset_to_text.get(asset)
+            if not prev or (prev == prev.lower() and txt != txt.lower()):
+                asset_to_text[asset] = txt
+
+        # Identify assets pre-dating af8fe91d (unified child-voice Deniz commit) + standalone deniz
+        unified_commits = set(
+            subprocess.check_output(
+                ["git", "rev-list", "af8fe91d^..HEAD"], text=True
+            ).splitlines()
+        )
+        to_regen = []
+        for asset, txt in sorted(asset_to_text.items()):
+            p = os.path.join("public", f"{asset}.m4a")
+            is_standalone = asset.endswith("/deniz")
+            needs = is_standalone or not os.path.exists(p)
+            if not needs:
+                last_hash = subprocess.check_output(
+                    ["git", "log", "-n", "1", "--format=%H", "--", p], text=True
+                ).strip()
+                if not last_hash or last_hash not in unified_commits:
+                    needs = True
+            if needs:
+                to_regen.append((asset, txt))
+
+        print(f"Found {len(to_regen)} Deniz manifest clips to unify in en-US-AnaNeural (Den-izz)...")
+        if args.dry_run:
+            for asset, txt in to_regen[:20]:
+                print(f"  {asset} -> {txt}")
+            return
+
+        # Segment all texts through bilingualSpeech.js so Turkish proper nouns stay consistent
+        texts = [t for _, t in to_regen]
+        seg_out = subprocess.check_output(
+            [
+                "node",
+                "--input-type=module",
+                "-e",
+                "import { splitBilingualSegments } from './src/utils/bilingualSpeech.js';"
+                "const items = JSON.parse(process.argv[1]);"
+                "console.log(JSON.stringify(items.map(t => splitBilingualSegments(t))));",
+                json.dumps(texts),
+            ],
+            text=True,
+        )
+        all_segs = json.loads(seg_out)
+
+        deniz_items = []
+        for (asset, txt), segs in zip(to_regen, all_segs):
+            deniz_items.append({
+                "text": txt,
+                "slug": os.path.basename(asset),
+                "segments": segs or [{"lang": "en", "text": txt, "kind": "phrase"}],
+                "voice_style": None,
+                "force_regen": True,
+            })
+
+        sem = asyncio.Semaphore(CONCURRENCY)
+        progress = {
+            "total": len(deniz_items),
+            "needed": len(deniz_items),
+            "completed": 0,
+            "skipped": 0,
+            "failed": 0,
+        }
+        t0 = time.time()
+        await asyncio.gather(*(synthesize_item(sem, it, progress) for it in deniz_items))
+        elapsed = time.time() - t0
+        print(
+            f"\nDeniz unification done in {elapsed:.1f}s! "
+            f"Completed: {progress['completed']}, Failed: {progress['failed']}"
+        )
+        if progress["failed"] > 0:
+            sys.exit(1)
+        return
 
     targets_file = "scripts/speech_targets.json"
     if not os.path.exists(targets_file):

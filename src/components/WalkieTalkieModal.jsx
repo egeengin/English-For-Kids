@@ -154,7 +154,7 @@ export default function WalkieTalkieModal({
     setErrorMsg('');
   };
 
-  const speakLeoConsistent = async (rawText, onDone, playbackRate = 1.0) => {
+  const speakLeoConsistent = async (rawText, onDone, playbackRate = 0.9) => {
     const cleanText = sanitizeTextForTts(rawText);
     if (!cleanText) {
       if (onDone) onDone();

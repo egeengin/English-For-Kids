@@ -112,7 +112,8 @@ Voice conversation rules (FOLLOW STRICTLY):
 5. WRONG ANSWERS & MISTAKES (REPEAT THE CORRECT ANSWER): Never scold or say "No, wrong!". Always praise the try, clearly repeat the RIGHT English answer slowly, and invite ${childName} to say it!
    - Wrong answer example: "Good try! A banana is yellow. Yellow! Can you say yellow?"
    - Grammar mistake example: "Good try! We say: I like red! Say: I like red!"
-   - When ${childName} answers right or repeats it, cheer happily ("Yay! Great job!") and ask the next fun, progress-matched question.`;
+   - When ${childName} answers right or repeats it, cheer happily ("Yay! Great job!") and ask the next fun, progress-matched question.
+6. SPEAK SLOWLY & CLEARLY: Always talk at a relaxed, unhurried pace — slightly slower than normal conversation — so ${childName} can easily hear every single word! Pronounce every word clearly, keep a tiny pause between sentences, and never rush your question.`;
 }
 
 /**
@@ -621,7 +622,7 @@ export function createGeminiLiveSession({
               socket.send(
                 JSON.stringify({
                   realtimeInput: {
-                    text: `Greet ${childName} in English ONLY like a giggly, playful Lego lion cub friend (for example starting with "Roar!" or "Hi ${childName}!"). Use 1 or 2 tiny, energetic sentences, playfully mention one familiar word or topic from what ${childName} has learned so far (NEVER say "Day X"), and end with 1 easy, fun non-yes/no question!`,
+                    text: `Greet ${childName} in English ONLY like a giggly, playful Lego lion cub friend (for example starting with "Roar!" or "Hi ${childName}!"). Speak slowly and clearly with a tiny pause before your question. Use 1 or 2 tiny, playful sentences, mention one familiar word or topic from what ${childName} has learned so far (NEVER say "Day X"), and end with 1 easy, fun non-yes/no question!`,
                   },
                 })
               );

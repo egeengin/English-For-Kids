@@ -40,14 +40,24 @@ function getReviewIntervalMs(streak = 1) {
   return ONE_DAY_MS;
 }
 
+function findExistingReviewKey(map, rawWord) {
+  const target = String(rawWord || '').trim();
+  if (!target) return '';
+  if (Object.hasOwn(map, target)) return target;
+  const lower = target.toLowerCase();
+  const existing = Object.keys(map).find((k) => k.toLowerCase() === lower);
+  return existing || target;
+}
+
 export function recordMissedWord(word, emoji = '⭐', tr = '', meta = {}) {
   if (!word) return;
   const key = String(word).trim();
   if (!key) return;
   const now = Date.now();
   const map = readMap();
-  const prev = map[key] || { word: key, emoji, tr, misses: 0, mastered: 0, streak: 0, lastSeen: 0 };
-  map[key] = {
+  const resolvedKey = findExistingReviewKey(map, key);
+  const prev = map[resolvedKey] || { word: resolvedKey, emoji, tr, misses: 0, mastered: 0, streak: 0, lastSeen: 0 };
+  map[resolvedKey] = {
     ...prev,
     emoji: emoji || prev.emoji,
     tr: tr || prev.tr,
@@ -66,10 +76,11 @@ export function recordMasteredWord(word, emoji = '⭐', tr = '', meta = {}) {
   if (!key) return;
   const now = Date.now();
   const map = readMap();
-  const prev = map[key] || { word: key, emoji, tr, misses: 0, mastered: 0, streak: 0, lastSeen: 0 };
+  const resolvedKey = findExistingReviewKey(map, key);
+  const prev = map[resolvedKey] || { word: resolvedKey, emoji, tr, misses: 0, mastered: 0, streak: 0, lastSeen: 0 };
   const nextMisses = Math.max(0, (prev.misses || 0) - 1);
   const nextStreak = nextMisses === 0 ? (prev.streak || 0) + 1 : 0;
-  map[key] = {
+  map[resolvedKey] = {
     ...prev,
     emoji: emoji || prev.emoji,
     tr: tr || prev.tr,
@@ -106,7 +117,11 @@ export function getReviewWords(limit = 5, customWords = []) {
   // Priority 3: Parent custom words not yet mastered in review tracker
   const customEntries = Array.isArray(customWords)
     ? customWords
-        .filter((cw) => cw && cw.word && !map[String(cw.word).trim()]?.mastered)
+        .filter((cw) => {
+          if (!cw || !cw.word) return false;
+          const existingKey = findExistingReviewKey(map, cw.word);
+          return !map[existingKey]?.mastered;
+        })
         .map((cw) => ({
           word: String(cw.word).trim(),
           emoji: cw.emoji || '⭐',
@@ -150,8 +165,9 @@ export function addWordToReview(word, emoji = '⭐', tr = '') {
   if (!key) return;
   const now = Date.now();
   const map = readMap();
-  const prev = map[key] || { word: key, emoji, tr, misses: 0, mastered: 0, streak: 0, lastSeen: 0 };
-  map[key] = {
+  const resolvedKey = findExistingReviewKey(map, key);
+  const prev = map[resolvedKey] || { word: resolvedKey, emoji, tr, misses: 0, mastered: 0, streak: 0, lastSeen: 0 };
+  map[resolvedKey] = {
     ...prev,
     emoji: emoji || prev.emoji,
     tr: tr || prev.tr,

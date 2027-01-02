@@ -2,14 +2,15 @@ import { V2_DAY_SCHEDULE, V2_TOTAL_DAYS } from '../data/v2WordSchedule.js';
 import { V2_PET_ITEMS, V2_STICKERS } from '../data/v2RewardsData.js';
 
 export const DEFAULT_DENIZ_START_DAY = 7;
+export const V2_SESSION_PET_XP = 15;
 const V1_BACKUP_KEY = 'lego_english_v1_backup';
 const MAX_DAY_NUMBER = V2_TOTAL_DAYS;
 
 const DEFAULT_OWNED_STICKERS = ['founder_brick', 'leo_pal', 'sunny_explorer'];
 const DEFAULT_PLACED_STICKERS = {
-  founder_brick: { x: 18, y: 58 },
-  leo_pal: { x: 50, y: 52 },
-  sunny_explorer: { x: 82, y: 58 },
+  founder_brick: { x: 26, y: 38 },
+  leo_pal: { x: 52, y: 36 },
+  sunny_explorer: { x: 78, y: 38 },
 };
 
 function clampDay(day) {
@@ -218,7 +219,7 @@ export function completeV2DaySession(state, { dayNumber, accuracy = 100, starsEa
       completedDays: nextCompletedDays,
       ownedStickers,
       unlockedEpisodes,
-      petXp: (v2.petXp || 0) + 10,
+      petXp: (v2.petXp || 0) + V2_SESSION_PET_XP,
     },
   };
 }
@@ -326,13 +327,72 @@ export function togglePinV2Sticker(v2Journey, stickerId) {
 export function movePinnedV2Sticker(v2Journey, stickerId, position = { x: 50, y: 50 }) {
   const safe = v2Journey || {};
   const placed = { ...(safe.placedStickers || {}) };
-  placed[stickerId] = {
+  const prev = placed[stickerId];
+  const nextPos = {
     x: Math.max(5, Math.min(95, Number(position?.x ?? 50))),
     y: Math.max(5, Math.min(95, Number(position?.y ?? 50))),
   };
+  if (prev && typeof prev === 'object') {
+    if (prev.scale != null) nextPos.scale = prev.scale;
+    if (prev.flip != null) nextPos.flip = prev.flip;
+  }
+  placed[stickerId] = nextPos;
   return {
     ...safe,
     placedStickers: placed,
+  };
+}
+
+export function updateV2StickerTransform(v2Journey, stickerId, patch = {}) {
+  const safe = v2Journey || {};
+  const placed = { ...(safe.placedStickers || {}) };
+  const prev = placed[stickerId];
+  if (!prev) return safe;
+  const next = { ...prev };
+  if (patch.scale === 'sm' || patch.scale === 'md' || patch.scale === 'lg') {
+    next.scale = patch.scale;
+  }
+  if (typeof patch.flip === 'boolean') {
+    next.flip = patch.flip;
+  }
+  placed[stickerId] = next;
+  return {
+    ...safe,
+    placedStickers: placed,
+  };
+}
+
+export function replacePlacedV2Stickers(v2Journey, nextPlacedMap = {}) {
+  const safe = v2Journey || {};
+  return {
+    ...safe,
+    placedStickers: nextPlacedMap && typeof nextPlacedMap === 'object' ? { ...nextPlacedMap } : {},
+  };
+}
+
+/**
+ * Normalizes both V1 GameArena ({ wordId, isMastered }) and V2 DailySession
+ * ({ word, isCorrect, question }) answer payloads into a single consistent shape.
+ */
+export function normalizeWordResultPayload(payload = {}) {
+  if (!payload || typeof payload !== 'object') return null;
+  const rawId = payload.wordId ?? payload.word ?? payload.question?.audioPromptEn ?? payload.question?.promptEn;
+  const cleanId = String(rawId || '').trim();
+  if (!cleanId) return null;
+  const isMastered =
+    typeof payload.isMastered === 'boolean'
+      ? payload.isMastered
+      : Boolean(payload.isCorrect);
+  const tr = String(payload.tr ?? payload.question?.promptTr ?? '').trim();
+  const emoji = String(payload.emoji || '⭐');
+  const phraseEn = String(payload.question?.audioPromptEn || payload.phraseEn || '').trim();
+  return {
+    wordId: cleanId,
+    word: String(payload.word || cleanId).trim(),
+    isMastered,
+    tr,
+    emoji,
+    phraseEn,
   };
 }
 

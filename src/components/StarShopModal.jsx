@@ -17,6 +17,7 @@ import {
   playVictoryFanfare,
   playGentleWobble,
 } from '../utils/soundEffects';
+import { getBackdropImageUrl } from '../utils/stickerBookHelpers';
 
 const TABS = [
   { id: 'stickers', label: '🌟 Stickers' },
@@ -37,6 +38,7 @@ export default function StarShopModal({
   onClose,
   v2Journey = {},
   availableStars = 0,
+  childName = 'Deniz',
   isMuted = false,
   onPurchaseItem,
   onTogglePinSticker,
@@ -110,7 +112,7 @@ export default function StarShopModal({
     }
 
     if (!isMuted && item.voiceLineEn) {
-      speakEnglish(item.voiceLineEn);
+      speakEnglish(item.voiceLineEn.replace(/Deniz/g, childName || 'Deniz'));
     }
 
     const normalizedKind = itemType === 'petItem' ? 'pet_item' : itemType;
@@ -206,49 +208,62 @@ export default function StarShopModal({
                 <h3 className="text-sm font-black text-slate-800 mb-3">
                   🖼️ Scene Backdrops
                 </h3>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                   {V2_BACKDROPS.map((bd) => {
                     const isOwned = ownedBackdrops.has(bd.id);
                     const isSelected = activeBackdrop === bd.id;
+                    const thumbUrl = getBackdropImageUrl(bd);
                     return (
                       <div
                         key={bd.id}
-                        className={`rounded-2xl p-3 border-2 flex flex-col justify-between gap-2 ${
+                        className={`rounded-2xl overflow-hidden border-2 flex flex-col justify-between ${
                           isSelected
-                            ? 'border-emerald-500 bg-emerald-50'
+                            ? 'border-emerald-500 bg-emerald-50 shadow-sm'
                             : 'border-slate-200 bg-white'
                         }`}
                       >
-                        <div className="flex items-center gap-2">
-                          <span className="text-2xl">{bd.emoji}</span>
-                          <span className="text-xs font-extrabold text-slate-800">
-                            {bd.titleEn}
-                          </span>
+                        <div className={`relative aspect-video w-full bg-gradient-to-br ${bd.bgClass} overflow-hidden`}>
+                          {thumbUrl && (
+                            <img
+                              src={thumbUrl}
+                              alt={bd.titleEn}
+                              loading="lazy"
+                              className="w-full h-full object-cover object-center"
+                            />
+                          )}
                         </div>
-                        {isOwned ? (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              playTap(isMuted);
-                              onSelectBackdrop?.(bd.id);
-                            }}
-                            className={`w-full rounded-xl py-1.5 text-xs font-extrabold transition cursor-pointer ${
-                              isSelected
-                                ? 'bg-emerald-600 text-white'
-                                : 'bg-slate-900 hover:bg-slate-800 text-white'
-                            }`}
-                          >
-                            {isSelected ? '✓ Active' : 'Use Scene'}
-                          </button>
-                        ) : (
-                          <button
-                            type="button"
-                            onClick={() => handleBuy('backdrop', bd)}
-                            className="w-full rounded-xl py-1.5 text-xs font-extrabold bg-amber-400 hover:bg-amber-300 text-slate-950 transition cursor-pointer"
-                          >
-                            Unlock ⭐ {bd.costStars}
-                          </button>
-                        )}
+                        <div className="p-2.5 flex flex-col gap-2">
+                          <div className="flex items-center gap-1.5">
+                            <span className="text-lg">{bd.emoji}</span>
+                            <span className="text-xs font-extrabold text-slate-800 truncate">
+                              {bd.titleEn}
+                            </span>
+                          </div>
+                          {isOwned ? (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                playTap(isMuted);
+                                onSelectBackdrop?.(bd.id);
+                              }}
+                              className={`w-full rounded-xl py-1.5 text-xs font-extrabold transition cursor-pointer ${
+                                isSelected
+                                  ? 'bg-emerald-600 text-white'
+                                  : 'bg-slate-900 hover:bg-slate-800 text-white'
+                              }`}
+                            >
+                              {isSelected ? '✓ Active' : 'Use Scene'}
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => handleBuy('backdrop', bd)}
+                              className="w-full rounded-xl py-1.5 text-xs font-extrabold bg-amber-400 hover:bg-amber-300 text-slate-950 transition cursor-pointer"
+                            >
+                              Unlock ⭐ {bd.costStars}
+                            </button>
+                          )}
+                        </div>
                       </div>
                     );
                   })}
@@ -322,7 +337,7 @@ export default function StarShopModal({
                               onClick={() => {
                                 playCartoonSfx(sticker.sfx || 'pop', isMuted);
                                 if (!isMuted && sticker.voiceLineEn) {
-                                  speakEnglish(sticker.voiceLineEn);
+                                  speakEnglish(sticker.voiceLineEn.replace(/Deniz/g, childName || 'Deniz'));
                                 }
                               }}
                               className="rounded-xl bg-slate-100 hover:bg-slate-200 px-2.5 py-1.5 text-xs font-bold text-slate-700 cursor-pointer"
@@ -395,7 +410,7 @@ export default function StarShopModal({
                           {ep.titleEn}
                         </h4>
                         <p className="text-xs font-semibold text-slate-600 mt-0.5">
-                          4 animated scenes starring Deniz!
+                          4 animated scenes starring {childName || 'Deniz'}!
                         </p>
                       </div>
                     </div>
@@ -434,13 +449,13 @@ export default function StarShopModal({
                   <span className="text-5xl">{petStage.emoji}</span>
                   <div>
                     <div className="text-xs font-black uppercase text-emerald-700">
-                      Stage {petStage.stage} / 5
+                      Stage {petStage.stage} / {V2_PET_STAGES.length}
                     </div>
                     <h3 className="text-lg font-black text-slate-900">
                       {petStage.nameEn}
                     </h3>
                     <p className="text-xs font-bold text-slate-600">
-                      {petStage.taglineEn}
+                      {petStage.taglineEn.replace(/Deniz/g, childName || 'Deniz')}
                     </p>
                   </div>
                 </div>

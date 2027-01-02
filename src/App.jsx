@@ -42,6 +42,7 @@ import {
   getCapsuleStickerForDay,
 } from './data/v2RewardsData';
 import {
+  V2_SESSION_PET_XP,
   ensureV2JourneyState,
   getAvailableStars,
   markV2DayStep,
@@ -50,6 +51,9 @@ import {
   purchaseV2ShopItem,
   togglePinV2Sticker,
   movePinnedV2Sticker,
+  updateV2StickerTransform,
+  replacePlacedV2Stickers,
+  normalizeWordResultPayload,
   grantParentBonusStars,
   fulfillV2FamilyCoupon,
 } from './utils/v2Migration';
@@ -62,7 +66,13 @@ import { loadSavedState, saveState, VALID_KID_TABS, INITIAL_STATE } from './util
 import { saveGeminiApiKey } from './utils/gemini';
 import { stopSpeech, cancelHoverSpeech, preloadSpeechManifest } from './utils/speech';
 import { pickSillySurpriseGuest } from './data/funnyData';
-import { getDueReviewCount, getAllReviewItems, clearReviewTracker } from './utils/reviewTracker';
+import {
+  getDueReviewCount,
+  getAllReviewItems,
+  clearReviewTracker,
+  recordMasteredWord,
+  recordMissedWord,
+} from './utils/reviewTracker';
 import { clearCompletedKeys } from './utils/seenTracker';
 import {
   logDailyActivity,
@@ -76,7 +86,6 @@ import {
   ShieldCheck,
   Map,
   Star,
-  Film,
   Radio,
   ArrowLeft,
 } from 'lucide-react';
@@ -266,12 +275,21 @@ export default function App() {
     });
   }, []);
 
-  // Word result telemetry from quiz
-  const handleWordResult = useCallback(({ wordId, isMastered }) => {
-    const found = findCurriculumWord(wordId);
+  // Word result telemetry from quiz (handles both V1 GameArena and V2 DailySession payloads)
+  const handleWordResult = useCallback((rawPayload) => {
+    const normalized = normalizeWordResultPayload(rawPayload);
+    if (!normalized) return;
+    const { wordId, word, isMastered, tr, emoji, phraseEn } = normalized;
+    const found = findCurriculumWord(wordId) || findCurriculumWord(word);
     const wordObj = found
       ? { word: found.word, emoji: found.emoji, tr: found.translation }
-      : { word: String(wordId), emoji: '⭐', tr: '' };
+      : { word: String(word || wordId), emoji: emoji || '⭐', tr: tr || '' };
+
+    if (isMastered) {
+      recordMasteredWord(wordObj.word, wordObj.emoji, wordObj.tr, { phraseEn });
+    } else {
+      recordMissedWord(wordObj.word, wordObj.emoji, wordObj.tr, { phraseEn });
+    }
 
     logDailyActivity({ word: wordObj, questionAnswered: true });
 
@@ -699,7 +717,7 @@ export default function App() {
         dayNumber,
         accuracy,
         starsEarned,
-        petXpGained: 15,
+        petXpGained: V2_SESSION_PET_XP,
         earnedSticker,
         unlockedEpisode,
       });
@@ -746,6 +764,20 @@ export default function App() {
     setState((prev) => ({
       ...prev,
       v2Journey: movePinnedV2Sticker(prev.v2Journey, stickerId, position),
+    }));
+  }, []);
+
+  const handleUpdateV2StickerTransform = useCallback((stickerId, patch) => {
+    setState((prev) => ({
+      ...prev,
+      v2Journey: updateV2StickerTransform(prev.v2Journey, stickerId, patch),
+    }));
+  }, []);
+
+  const handleReplacePlacedV2Stickers = useCallback((nextPlacedMap) => {
+    setState((prev) => ({
+      ...prev,
+      v2Journey: replacePlacedV2Stickers(prev.v2Journey, nextPlacedMap),
     }));
   }, []);
 
@@ -1113,7 +1145,19 @@ export default function App() {
             onPurchaseItem={handlePurchaseV2Item}
             onTogglePinSticker={handleTogglePinV2Sticker}
             onMoveSticker={handleMoveV2Sticker}
+            onUpdateStickerTransform={handleUpdateV2StickerTransform}
+            onReplacePlacedStickers={handleReplacePlacedV2Stickers}
             onSelectBackdrop={handleSelectV2Backdrop}
+            onRewardEarned={handleRewardEarned}
+            onGrantPetXp={(xp) =>
+              setState((prev) => ({
+                ...prev,
+                v2Journey: {
+                  ...(prev.v2Journey || {}),
+                  petXp: ((prev.v2Journey || {}).petXp || 0) + Math.max(0, Number(xp) || 0),
+                },
+              }))
+            }
             onOpenStarShop={() => {
               stopSpeech();
               setIsStarShopOpen(true);
@@ -1284,6 +1328,7 @@ export default function App() {
         }}
         v2Journey={v2Journey}
         availableStars={availableStars}
+        childName={childName}
         isMuted={state.soundMuted}
         onPurchaseItem={handlePurchaseV2Item}
         onTogglePinSticker={handleTogglePinV2Sticker}

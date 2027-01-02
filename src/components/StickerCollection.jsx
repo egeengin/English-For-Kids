@@ -1,6 +1,6 @@
 import React, { lazy, Suspense, useState, useRef, useEffect } from 'react';
 import confetti from 'canvas-confetti';
-import { Lock, Volume2, Award, Mic, Sparkles, CheckCircle2 } from 'lucide-react';
+import { Lock, Volume2, Award, Mic, Sparkles } from 'lucide-react';
 import { speakEnglish } from '../utils/speech';
 import { playSnap, playVictoryFanfare, playGentleWobble, playTap } from '../utils/soundEffects';
 import {
@@ -107,7 +107,7 @@ export default function StickerCollection({
   bricks = 0,
   cardLevels = {},
   onEvolveCard,
-  onRewardEarned,
+  onRewardEarned: _onRewardEarned,
   unlockedStages = { rocket: [1], racecar: [], castle: [] },
   onUnlockStage,
   unlockedAccessories = ['cap'],

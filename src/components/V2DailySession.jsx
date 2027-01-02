@@ -16,13 +16,16 @@ import {
   isSpeechRecognitionSupported,
 } from '../utils/speechRecognition';
 import { useVoiceQuizAnswer } from '../utils/useVoiceQuizAnswer';
-import { recordMasteredWord } from '../utils/reviewTracker';
+import { recordMasteredWord, recordMissedWord } from '../utils/reviewTracker';
 import {
   playTap,
   playLegoSnap,
   playSuccess,
   playWrong,
   playStarSparkle,
+  startKidsSongBeat,
+  stopKidsSongBeat,
+  getSongStyleForDay,
 } from '../utils/soundEffects';
 import LeoBuddy from './LeoBuddy';
 import WordVisual from './WordVisual';
@@ -195,16 +198,23 @@ export default function V2DailySession({
     [day.dayNumber, reviewItems]
   );
   const [revealedWarmups, setRevealedWarmups] = useState({});
+  const [warmupRatings, setWarmupRatings] = useState({});
 
   // Step 2: Watch & Learn state
   const [activeChantIdx, setActiveChantIdx] = useState(-1);
+  const [chantWithBeat, setChantWithBeat] = useState(true);
+  const [beatStep, setBeatStep] = useState(0);
   const [echoListeningId, setEchoListeningId] = useState(null);
   const [echoFeedback, setEchoFeedback] = useState({});
   const echoListenerRef = useRef(null);
   const chantPlayingRef = useRef(false);
+  const songStyle = useMemo(
+    () => getSongStyleForDay(day.dayNumber - 1),
+    [day.dayNumber]
+  );
 
   // Step 3: Smart Check state
-  const questions = day.questions || [];
+  const questions = useMemo(() => day.questions || [], [day.questions]);
   const [qIndex, setQIndex] = useState(0);
   const [inRetryMode, setInRetryMode] = useState(false);
   const [retryQueue, setRetryQueue] = useState([]);
@@ -233,13 +243,13 @@ export default function V2DailySession({
   );
 
   const speakPhrase = useCallback(
-    (text, onEnd) => {
+    (text, onEnd, overrideOpts = null) => {
       if (isMuted || !text) {
         if (onEnd) onEnd();
         return;
       }
       unlockAudio();
-      speakEnglish(text, onEnd, speechOpts);
+      speakEnglish(text, onEnd, overrideOpts || speechOpts);
     },
     [isMuted, speechOpts]
   );
@@ -248,6 +258,7 @@ export default function V2DailySession({
   useEffect(() => {
     return () => {
       chantPlayingRef.current = false;
+      stopKidsSongBeat();
       stopSpeech();
       if (echoListenerRef.current) echoListenerRef.current.abort();
       if (speakListenerRef.current) speakListenerRef.current.abort();
@@ -257,10 +268,13 @@ export default function V2DailySession({
   // Reset per-day state when dayNumber changes
   useEffect(() => {
     stopSpeech();
+    stopKidsSongBeat();
     chantPlayingRef.current = false;
     setActiveStep('warmup');
     setRevealedWarmups({});
+    setWarmupRatings({});
     setActiveChantIdx(-1);
+    setBeatStep(0);
     setEchoFeedback({});
     setQIndex(0);
     setInRetryMode(false);
@@ -280,6 +294,9 @@ export default function V2DailySession({
   const goToStep = useCallback(
     (stepKey) => {
       chantPlayingRef.current = false;
+      stopKidsSongBeat();
+      setActiveChantIdx(-1);
+      setBeatStep(0);
       stopSpeech();
       if (echoListenerRef.current) {
         echoListenerRef.current.abort();
@@ -299,6 +316,7 @@ export default function V2DailySession({
   const handleBack = () => {
     playTap(isMuted);
     chantPlayingRef.current = false;
+    stopKidsSongBeat();
     stopSpeech();
     onBackToPath?.();
   };
@@ -312,15 +330,27 @@ export default function V2DailySession({
     playTap(isMuted);
     if (chantPlayingRef.current) {
       chantPlayingRef.current = false;
+      stopKidsSongBeat();
       stopSpeech();
       setActiveChantIdx(-1);
+      setBeatStep(0);
       return;
     }
     chantPlayingRef.current = true;
+    if (chantWithBeat) {
+      startKidsSongBeat(
+        isMuted,
+        day.dayNumber - 1,
+        (step) => setBeatStep(step % 4),
+        { slowMode }
+      );
+    }
     const playLine = (idx) => {
       if (!chantPlayingRef.current || idx >= lines.length) {
         chantPlayingRef.current = false;
+        stopKidsSongBeat();
         setActiveChantIdx(-1);
+        setBeatStep(0);
         return;
       }
       setActiveChantIdx(idx);
@@ -328,7 +358,7 @@ export default function V2DailySession({
         lines[idx].en,
         () => {
           if (chantPlayingRef.current) {
-            setTimeout(() => playLine(idx + 1), 220);
+            setTimeout(() => playLine(idx + 1), 280);
           }
         },
         speechOpts
@@ -846,6 +876,20 @@ export default function V2DailySession({
             );
           })}
         </nav>
+        {/* Overall Lesson Progress Bar */}
+        <div className="mt-2.5 w-full h-1.5 rounded-full bg-slate-100 overflow-hidden" aria-hidden="true">
+          <div
+            className="h-full bg-gradient-to-r from-emerald-400 via-sky-500 to-amber-400 transition-all duration-300"
+            style={{
+              width: `${Math.round(
+                ((STEPS.filter((s) => Boolean(stepDaysCompleted[s.key])).length +
+                  (stepDaysCompleted[activeStep] ? 0 : 0.4)) /
+                  STEPS.length) *
+                  100
+              )}%`,
+            }}
+          />
+        </div>
       </header>
 
       {/* =================================================================== */}
@@ -890,7 +934,7 @@ export default function V2DailySession({
                     🧠 QUICK WARM-UP
                   </span>
                   <h2 className="text-xl sm:text-2xl font-black text-slate-900">
-                    Can you remember these 3 words?
+                    Can you remember these {warmupItems.length} words?
                   </h2>
                 </div>
                 <LeoBuddy
@@ -904,10 +948,17 @@ export default function V2DailySession({
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
                 {warmupItems.map((item, idx) => {
                   const isRevealed = Boolean(revealedWarmups[idx]);
+                  const rating = warmupRatings[idx];
                   return (
                     <div
                       key={item.id || item.en}
-                      className="rounded-2xl border-2 border-slate-200 bg-slate-50/70 p-4 flex flex-col items-center text-center justify-between gap-3"
+                      className={`rounded-2xl border-2 p-4 flex flex-col items-center text-center justify-between gap-3 ${
+                        rating === 'remembered'
+                          ? 'border-emerald-400 bg-emerald-50/50'
+                          : rating === 'practice'
+                          ? 'border-amber-400 bg-amber-50/60'
+                          : 'border-slate-200 bg-slate-50/70'
+                      }`}
                     >
                       {item.isDueReview && (
                         <span className="rounded-full bg-amber-100 text-amber-900 px-2.5 py-0.5 text-[11px] font-black">
@@ -951,24 +1002,54 @@ export default function V2DailySession({
                         >
                           🔊 Hear It
                         </button>
-                        {!isRevealed && (
+                        {!isRevealed ? (
                           <button
                             type="button"
                             onClick={() => {
-                              playSuccess(isMuted);
+                              playTap(isMuted);
                               setRevealedWarmups((prev) => ({
                                 ...prev,
                                 [idx]: true,
                               }));
-                              recordMasteredWord(item.en, item.emoji || '⭐', item.tr || '', {
-                                phraseEn: item.exampleEn || '',
-                              });
                               speakPhrase(item.en);
                             }}
-                            className="rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs px-3 py-2 cursor-pointer"
+                            className="rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-xs px-3 py-2 cursor-pointer"
                           >
-                            Reveal ✓
+                            Reveal 👀
                           </button>
+                        ) : !rating ? (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                playSuccess(isMuted);
+                                setWarmupRatings((prev) => ({ ...prev, [idx]: 'remembered' }));
+                                recordMasteredWord(item.en, item.emoji || '⭐', item.tr || '', {
+                                  phraseEn: item.exampleEn || '',
+                                });
+                              }}
+                              className="rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs px-2.5 py-2 cursor-pointer"
+                            >
+                              Knew It! ✓
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                playTap(isMuted);
+                                setWarmupRatings((prev) => ({ ...prev, [idx]: 'practice' }));
+                                recordMissedWord(item.en, item.emoji || '⭐', item.tr || '', {
+                                  phraseEn: item.exampleEn || '',
+                                });
+                              }}
+                              className="rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs px-2.5 py-2 cursor-pointer"
+                            >
+                              Again ↻
+                            </button>
+                          </>
+                        ) : (
+                          <span className="text-xs font-black px-2 py-1 rounded-lg bg-white border border-slate-200 text-slate-700">
+                            {rating === 'remembered' ? '✓ Great memory!' : '↻ Will review soon'}
+                          </span>
                         )}
                       </div>
                     </div>
@@ -1093,18 +1174,47 @@ export default function V2DailySession({
                       🎤 Leo&apos;s Mini-Chant
                     </h3>
                     <p className="text-xs font-bold text-slate-600">
-                      Tap Play All or tap any line to sing with Leo!
+                      {songStyle.emoji} {songStyle.name} groove • Tap Play All or any line!
                     </p>
                   </div>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={handlePlayAllChant}
-                  className="rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs sm:text-sm px-4 py-2 shadow cursor-pointer"
-                >
-                  {activeChantIdx >= 0 ? '⏹ Stop Chant' : '▶ Play All'}
-                </button>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      playTap(isMuted);
+                      setChantWithBeat((v) => !v);
+                    }}
+                    aria-pressed={chantWithBeat}
+                    className={`rounded-xl px-3 py-2 text-xs font-black border cursor-pointer transition ${
+                      chantWithBeat
+                        ? 'bg-indigo-600 text-white border-indigo-700'
+                        : 'bg-white text-slate-700 border-amber-300'
+                    }`}
+                  >
+                    🎵 Beat {chantWithBeat ? 'ON' : 'OFF'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handlePlayAllChant}
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs sm:text-sm px-4 py-2 shadow cursor-pointer"
+                  >
+                    <span>{activeChantIdx >= 0 ? '⏹ Stop Chant' : '▶ Play All'}</span>
+                    {activeChantIdx >= 0 && chantWithBeat && (
+                      <span className="inline-flex items-end gap-0.5 h-3.5" aria-hidden="true">
+                        {[0, 1, 2].map((bar) => (
+                          <span
+                            key={bar}
+                            className={`w-1 rounded-full bg-slate-900 transition-all duration-150 ${
+                              (beatStep + bar) % 2 === 0 ? 'h-3.5' : 'h-1.5'
+                            }`}
+                          />
+                        ))}
+                      </span>
+                    )}
+                  </button>
+                </div>
               </div>
 
               <div className="space-y-2">
@@ -1421,17 +1531,51 @@ export default function V2DailySession({
             })}
           </div>
 
-          {isQuestionAnswered && (
-            <div className="mt-6 flex justify-end">
-              <button
-                type="button"
-                onClick={handleNextQuestion}
-                className="rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-base px-7 py-3.5 shadow-md border-b-4 border-emerald-800 transition cursor-pointer"
-              >
-                Next Question (Enter) →
-              </button>
+          {/* Smart Check Progress Bar */}
+          {!inRetryMode && questions.length > 0 && (
+            <div className="mb-3 w-full h-2 rounded-full bg-slate-100 overflow-hidden" aria-hidden="true">
+              <div
+                className="h-full bg-gradient-to-r from-indigo-500 to-emerald-500 transition-all duration-300"
+                style={{ width: `${Math.round(((qIndex + (isQuestionAnswered ? 1 : 0)) / questions.length) * 100)}%` }}
+              />
             </div>
           )}
+
+          {isQuestionAnswered && (() => {
+            const chosenOpt = currentQuestion.options?.find((o) => o.id === selectedOptionId);
+            const rightOpt = currentQuestion.options?.find((o) => o.isCorrect);
+            const wasWrong = chosenOpt && !chosenOpt.isCorrect;
+            return (
+              <div className="mt-5 space-y-3">
+                {wasWrong && rightOpt && (
+                  <div className="rounded-2xl bg-amber-50 border-2 border-amber-300 px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+                    <div className="text-sm font-extrabold text-amber-950">
+                      💡 Good try! Remember:{' '}
+                      <span className="text-emerald-800 underline decoration-emerald-400">
+                        {stripOptionTrailingPunctuation(rightOpt.textEn)}
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => speakPhrase(rightOpt.textEn, undefined, { rate: 0.78 })}
+                      className="rounded-xl bg-white hover:bg-amber-100 border border-amber-300 text-amber-900 font-extrabold text-xs px-3 py-1.5 cursor-pointer"
+                    >
+                      🔊 Hear It Slow
+                    </button>
+                  </div>
+                )}
+                <div className="flex justify-end">
+                  <button
+                    type="button"
+                    onClick={handleNextQuestion}
+                    className="rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-base px-7 py-3.5 shadow-md border-b-4 border-emerald-800 transition cursor-pointer"
+                  >
+                    Next Question (Enter) →
+                  </button>
+                </div>
+              </div>
+            );
+          })()}
         </section>
       )}
 
@@ -1528,7 +1672,58 @@ export default function V2DailySession({
             </div>
           )}
 
-          <div className="flex justify-end gap-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              {puzzleStatus !== 'correct' && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const targets = currentPuzzle.targetWords || [];
+                      // Find first position where placed brick doesn't match target
+                      let mismatchAt = 0;
+                      while (
+                        mismatchAt < placedBricks.length &&
+                        mismatchAt < targets.length &&
+                        placedBricks[mismatchAt].word.toLowerCase() === targets[mismatchAt].toLowerCase()
+                      ) {
+                        mismatchAt += 1;
+                      }
+                      if (mismatchAt >= targets.length) return;
+                      const kept = placedBricks.slice(0, mismatchAt);
+                      const nextTargetWord = targets[mismatchAt];
+                      const nextBrick = puzzleBank.find(
+                        (b) =>
+                          b.word.toLowerCase() === nextTargetWord.toLowerCase() &&
+                          !kept.some((k) => k.uid === b.uid)
+                      );
+                      if (nextBrick) {
+                        playLegoSnap(isMuted);
+                        speakPhrase(nextBrick.word);
+                        setPlacedBricks([...kept, nextBrick]);
+                        setPuzzleStatus('playing');
+                      }
+                    }}
+                    className="rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 font-extrabold text-xs sm:text-sm px-3.5 py-2.5 cursor-pointer transition"
+                  >
+                    💡 Hint
+                  </button>
+                  {placedBricks.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        playTap(isMuted);
+                        setPlacedBricks([]);
+                        setPuzzleStatus('playing');
+                      }}
+                      className="rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-xs sm:text-sm px-3.5 py-2.5 cursor-pointer transition"
+                    >
+                      ↺ Clear
+                    </button>
+                  )}
+                </>
+              )}
+            </div>
             {puzzleStatus !== 'correct' ? (
               <button
                 type="button"
@@ -1560,11 +1755,16 @@ export default function V2DailySession({
         <section className="rounded-3xl border-2 border-emerald-200 bg-white p-5 sm:p-7 shadow-lg">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
             <div>
-              <span className="inline-block rounded-full bg-emerald-100 text-emerald-900 px-3 py-1 text-xs font-black mb-1">
-                🗣️ SPEAK SPOTLIGHT
-              </span>
+              <div className="flex items-center gap-2 mb-1">
+                <span className="inline-block rounded-full bg-emerald-100 text-emerald-900 px-3 py-1 text-xs font-black">
+                  🗣️ SPEAK SPOTLIGHT
+                </span>
+                <span className="inline-block rounded-full bg-sky-100 text-sky-900 px-2.5 py-1 text-xs font-black">
+                  {Object.values(completedSpeaks).filter(Boolean).length} / {speakTargets.length} Done
+                </span>
+              </div>
               <h2 className="text-xl sm:text-2xl font-black text-slate-900">
-                Say these 4 phrases out loud!
+                Say these {speakTargets.length} phrases out loud!
               </h2>
             </div>
             <LeoBuddy
@@ -1623,6 +1823,14 @@ export default function V2DailySession({
                       className="rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-900 font-extrabold text-xs px-3 py-2 cursor-pointer"
                     >
                       🔊 Hear It
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => speakPhrase(target.en, undefined, { rate: 0.72 })}
+                      className="rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-900 border border-teal-200 font-extrabold text-xs px-2.5 py-2 cursor-pointer"
+                      title="Hear slowly"
+                    >
+                      🐢 Slow
                     </button>
                     <button
                       type="button"

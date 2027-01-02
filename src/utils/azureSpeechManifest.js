@@ -64,6 +64,8 @@ function normalizeKeyText(value) {
     .trim()
     .replace(/[’‘]/g, "'")
     .replace(/[“”]/g, '"')
+    .replace(/[—–]/g, ' ')
+    .replace(/\s+/g, ' ')
     .toLowerCase();
 }
 

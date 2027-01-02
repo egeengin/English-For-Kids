@@ -633,21 +633,125 @@ export function playCartoonSfx(sfxName, isMuted = false) {
   }
 }
 
-// Cheerful upbeat Web Audio Kids Song Synthesizer (marimba melody + bass + beat)
+// Cheerful upbeat Web Audio Kids Song Synthesizer (6 distinct harmonically checked grooves)
 let songTimerId = null;
 let songStepIndex = 0;
 
-const MELODY_PATTERNS = [
-  // Catchy major pentatonic kids pop groove (Hz, null = rest)
-  [523.25, null, 659.25, 783.99, 880.0, null, 783.99, 659.25, 587.33, null, 659.25, 783.99, 659.25, null, 523.25, null],
-  [523.25, 587.33, 659.25, null, 783.99, null, 880.0, 783.99, 698.46, null, 659.25, 587.33, 523.25, null, 783.99, null],
-  [659.25, null, 783.99, 880.0, 1046.5, null, 880.0, 783.99, 698.46, 659.25, 587.33, null, 523.25, 659.25, 523.25, null],
+export const KIDS_SONG_STYLES = [
+  {
+    id: 'pop-bounce',
+    name: 'Pop Bounce',
+    emoji: '🎤',
+    bpm: 124,
+    stepMs: 242, // eighth notes at ~124 BPM
+    voice: 'marimba',
+    // C (0-3) -> F (4-7) -> G (8-11) -> C (12-15)
+    melody: [523.25, null, 659.25, 783.99, 880.0, null, 783.99, 698.46, 783.99, null, 587.33, 659.25, 523.25, null, 659.25, null],
+    bass: [130.81, null, 130.81, null, 174.61, null, 174.61, null, 196.0, null, 196.0, null, 130.81, null, null, null],
+    chords: {
+      0: [261.63, 329.63, 392.0],
+      4: [261.63, 349.23, 440.0],
+      8: [293.66, 392.0, 493.88],
+      12: [261.63, 329.63, 392.0],
+    },
+    hatPattern: [1, 0, 1, 0, 1, 0, 1, 1, 1, 0, 1, 0, 1, 0, 1, 0],
+  },
+  {
+    id: 'sunny-island',
+    name: 'Sunny Island',
+    emoji: '🏝️',
+    bpm: 116,
+    stepMs: 258,
+    voice: 'kalimba',
+    // C (0-3) -> Am (4-7) -> F (8-11) -> G (12-15)
+    melody: [659.25, null, 523.25, 659.25, 880.0, null, 659.25, 523.25, 698.46, 783.99, 880.0, null, 783.99, 587.33, 493.88, null],
+    bass: [130.81, null, null, 196.0, 220.0, null, null, 164.81, 174.61, null, null, 130.81, 196.0, null, null, null],
+    chords: {
+      0: [261.63, 329.63, 392.0],
+      4: [220.0, 261.63, 329.63],
+      8: [174.61, 220.0, 261.63],
+      12: [196.0, 246.94, 293.66],
+    },
+    hatPattern: [0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 1],
+  },
+  {
+    id: 'space-groove',
+    name: 'Space Groove',
+    emoji: '🚀',
+    bpm: 128,
+    stepMs: 234,
+    voice: 'bell',
+    // C (0-3) -> G (4-7) -> Am (8-11) -> F (12-15)
+    melody: [523.25, 659.25, 783.99, null, 783.99, 880.0, 987.77, null, 880.0, 659.25, 523.25, null, 698.46, 880.0, 1046.5, null],
+    bass: [130.81, null, 130.81, null, 196.0, null, 196.0, null, 220.0, null, 220.0, null, 174.61, null, 174.61, null],
+    chords: {
+      0: [261.63, 329.63, 392.0],
+      4: [293.66, 392.0, 493.88],
+      8: [220.0, 261.63, 329.63],
+      12: [261.63, 349.23, 440.0],
+    },
+    hatPattern: [1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 1],
+  },
+  {
+    id: 'parade-march',
+    name: 'Parade March',
+    emoji: '🥁',
+    bpm: 120,
+    stepMs: 250,
+    voice: 'marimba',
+    // C (0-3) -> F (4-7) -> C (8-11) -> G (12-15)
+    melody: [523.25, 523.25, 659.25, 783.99, 880.0, null, 698.46, null, 783.99, 659.25, 523.25, 659.25, 587.33, null, 493.88, null],
+    bass: [130.81, null, 196.0, null, 174.61, null, 130.81, null, 130.81, null, 196.0, null, 196.0, null, 146.83, null],
+    chords: {
+      0: [261.63, 329.63, 392.0],
+      4: [261.63, 349.23, 440.0],
+      8: [261.63, 329.63, 392.0],
+      12: [246.94, 293.66, 392.0],
+    },
+    hatPattern: [1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 0],
+  },
+  {
+    id: 'piano-bounce',
+    name: 'Piano Bounce',
+    emoji: '🎹',
+    bpm: 112,
+    stepMs: 268,
+    voice: 'piano',
+    // F (0-3) -> C (4-7) -> G (8-11) -> C (12-15)
+    melody: [698.46, null, 880.0, 698.46, 783.99, null, 659.25, 523.25, 587.33, null, 783.99, 880.0, 659.25, null, 523.25, null],
+    bass: [174.61, null, null, 174.61, 130.81, null, null, 130.81, 196.0, null, null, 196.0, 130.81, null, null, null],
+    chords: {
+      0: [261.63, 349.23, 440.0],
+      4: [261.63, 329.63, 392.0],
+      8: [293.66, 392.0, 493.88],
+      12: [261.63, 329.63, 392.0],
+    },
+    hatPattern: [1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 0, 1, 1, 0, 1, 0],
+  },
+  {
+    id: 'starlight-box',
+    name: 'Starlight Box',
+    emoji: '✨',
+    bpm: 104,
+    stepMs: 288,
+    voice: 'bell',
+    // C (0-3) -> Am (4-7) -> F (8-11) -> G (12-15)
+    melody: [523.25, null, 783.99, null, 880.0, null, 659.25, null, 698.46, null, 880.0, 783.99, 587.33, null, 783.99, null],
+    bass: [130.81, null, null, null, 220.0, null, null, null, 174.61, null, null, null, 196.0, null, null, null],
+    chords: {
+      0: [261.63, 329.63, 392.0],
+      4: [220.0, 261.63, 329.63],
+      8: [261.63, 349.23, 440.0],
+      12: [246.94, 293.66, 392.0],
+    },
+    hatPattern: [0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0],
+  },
 ];
 
-const BASS_PATTERN = [
-  130.81, null, null, null, 196.0, null, null, null,
-  174.61, null, null, null, 196.0, null, 130.81, null,
-];
+export function getSongStyleForDay(dayIdx = 0) {
+  const safe = Math.abs(Math.trunc(Number(dayIdx) || 0));
+  return KIDS_SONG_STYLES[safe % KIDS_SONG_STYLES.length];
+}
 
 function triggerKick(ctx, now) {
   const osc = ctx.createOscillator();
@@ -655,7 +759,7 @@ function triggerKick(ctx, now) {
   osc.type = 'sine';
   osc.frequency.setValueAtTime(135, now);
   osc.frequency.exponentialRampToValueAtTime(42, now + 0.11);
-  gain.gain.setValueAtTime(0.28, now);
+  gain.gain.setValueAtTime(0.24, now);
   gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
   osc.connect(gain);
   gain.connect(ctx.destination);
@@ -679,7 +783,7 @@ function triggerClap(ctx, now) {
   filter.Q.setValueAtTime(1.2, now);
 
   const gain = ctx.createGain();
-  gain.gain.setValueAtTime(0.14, now);
+  gain.gain.setValueAtTime(0.11, now);
   gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
 
   noise.connect(filter);
@@ -688,23 +792,49 @@ function triggerClap(ctx, now) {
   noise.start(now);
 }
 
-function triggerMarimbaNote(ctx, freq, now, duration = 0.22, volume = 0.18) {
+function triggerHiHat(ctx, now) {
+  const bufferSize = Math.floor(ctx.sampleRate * 0.025);
+  const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < bufferSize; i += 1) {
+    data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.28));
+  }
+  const noise = ctx.createBufferSource();
+  noise.buffer = buffer;
+
+  const filter = ctx.createBiquadFilter();
+  filter.type = 'highpass';
+  filter.frequency.setValueAtTime(6500, now);
+
+  const gain = ctx.createGain();
+  gain.gain.setValueAtTime(0.045, now);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.03);
+
+  noise.connect(filter);
+  filter.connect(gain);
+  gain.connect(ctx.destination);
+  noise.start(now);
+}
+
+function triggerMarimbaNote(ctx, freq, now, duration = 0.22, volume = 0.14, voice = 'marimba') {
   const osc = ctx.createOscillator();
   const overtone = ctx.createOscillator();
   const gain = ctx.createGain();
 
-  osc.type = 'triangle';
+  osc.type = voice === 'bell' ? 'sine' : voice === 'piano' ? 'triangle' : 'triangle';
   osc.frequency.setValueAtTime(freq, now);
 
   overtone.type = 'sine';
-  overtone.frequency.setValueAtTime(freq * 2, now);
+  overtone.frequency.setValueAtTime(voice === 'kalimba' ? freq * 3 : freq * 2, now);
 
   const overtoneGain = ctx.createGain();
-  overtoneGain.gain.setValueAtTime(0.05, now);
-  overtoneGain.gain.exponentialRampToValueAtTime(0.001, now + duration * 0.6);
+  const overtoneVol = voice === 'bell' ? 0.045 : voice === 'piano' ? 0.035 : 0.03;
+  overtoneGain.gain.setValueAtTime(overtoneVol, now);
+  overtoneGain.gain.exponentialRampToValueAtTime(0.001, now + duration * 0.55);
 
+  const attack = voice === 'piano' ? 0.01 : 0.014;
   gain.gain.setValueAtTime(0.001, now);
-  gain.gain.linearRampToValueAtTime(volume, now + 0.015);
+  gain.gain.linearRampToValueAtTime(volume, now + attack);
   gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
 
   osc.connect(gain);
@@ -718,6 +848,24 @@ function triggerMarimbaNote(ctx, freq, now, duration = 0.22, volume = 0.18) {
   overtone.stop(now + duration + 0.02);
 }
 
+function triggerChordPad(ctx, freqs, now, duration = 0.45) {
+  if (!Array.isArray(freqs)) return;
+  const perNoteVol = 0.03;
+  freqs.forEach((f) => {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(f, now);
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(perNoteVol, now + 0.04);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + duration + 0.02);
+  });
+}
+
 export function stopKidsSongBeat() {
   if (songTimerId) {
     clearInterval(songTimerId);
@@ -726,40 +874,48 @@ export function stopKidsSongBeat() {
   songStepIndex = 0;
 }
 
-export function startKidsSongBeat(isMuted = false, patternIdx = 0, onBeatStep = null) {
+export function startKidsSongBeat(isMuted = false, patternIdx = 0, onBeatStep = null, options = {}) {
   stopKidsSongBeat();
   if (isMuted) return;
 
   const ctx = getAudioContext();
   if (!ctx) return;
 
-  const melody = MELODY_PATTERNS[patternIdx % MELODY_PATTERNS.length];
-  const stepMs = 235; // ~128 BPM eighth-note groove
+  const style = getSongStyleForDay(patternIdx);
+  const tempoScale = typeof options?.slowMode === 'boolean' && options.slowMode ? 1.28 : 1.0;
+  const stepMs = Math.round(style.stepMs * tempoScale);
 
   const tick = () => {
     const step = songStepIndex % 16;
     const now = ctx.currentTime;
 
-    // Kick on 0, 4, 8, 12; cheerful clap on 4, 12 (backbeat) & light tick on offbeats
     if (step % 4 === 0) {
       triggerKick(ctx, now);
     }
     if (step === 4 || step === 12) {
       triggerClap(ctx, now);
     }
-
-    const bassFreq = BASS_PATTERN[step];
-    if (bassFreq) {
-      triggerMarimbaNote(ctx, bassFreq, now, 0.32, 0.16);
+    if (style.hatPattern[step]) {
+      triggerHiHat(ctx, now);
     }
 
-    const melodyFreq = melody[step];
+    const chord = style.chords[step];
+    if (chord) {
+      triggerChordPad(ctx, chord, now, (stepMs / 1000) * 3.2);
+    }
+
+    const bassFreq = style.bass[step];
+    if (bassFreq) {
+      triggerMarimbaNote(ctx, bassFreq, now, 0.3, 0.13, 'marimba');
+    }
+
+    const melodyFreq = style.melody[step];
     if (melodyFreq) {
-      triggerMarimbaNote(ctx, melodyFreq, now, 0.2, 0.17);
+      triggerMarimbaNote(ctx, melodyFreq, now, 0.22, 0.14, style.voice);
     }
 
     if (onBeatStep) {
-      onBeatStep(songStepIndex);
+      onBeatStep(songStepIndex, style);
     }
     songStepIndex += 1;
   };
@@ -767,4 +923,5 @@ export function startKidsSongBeat(isMuted = false, patternIdx = 0, onBeatStep = 
   tick();
   songTimerId = setInterval(tick, stepMs);
 }
+
 

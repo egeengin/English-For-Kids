@@ -30,7 +30,10 @@ import {
 import LeoBuddy from './LeoBuddy';
 import WordVisual from './WordVisual';
 import ActionMicChallenge from './ActionMicChallenge';
+import TigerPrepositionsLab from './TigerPrepositionsLab';
+import FiveWDetectiveGame from './FiveWDetectiveGame';
 import { getActionChallengeForDay } from '../data/v2ActionChallenges';
+import { getRefresherLabForDay } from '../data/interactiveLabsData';
 
 const STEPS = [
   { key: 'warmup', num: 1, label: '1. Warm-Up' },
@@ -185,6 +188,10 @@ export default function V2DailySession({
   );
   const actionChallenge = useMemo(
     () => getActionChallengeForDay(day.dayNumber),
+    [day.dayNumber]
+  );
+  const refresherLab = useMemo(
+    () => getRefresherLabForDay(day.dayNumber),
     [day.dayNumber]
   );
 
@@ -1154,6 +1161,39 @@ export default function V2DailySession({
               isMuted={isMuted}
               showHelper={showHelper}
               onSpeak={(text) => speakPhrase(text)}
+              onRewardEarned={onRewardEarned}
+            />
+          )}
+
+          {/* Interactive Teaching & Spaced Refresher Labs (Days 16, 18, 20, 24, 25, 30, 35, 36, 49, 55, 56, 59, 60) */}
+          {refresherLab && refresherLab.labId === 'tiger_prep' && (
+            <TigerPrepositionsLab
+              key={`tiger-lab-d${day.dayNumber}`}
+              childName={childName}
+              isMuted={isMuted}
+              showHelper={showHelper}
+              isEmbedded
+              isRefresher={refresherLab.isRefresher}
+              scope={refresherLab.mode}
+              badgeLabel={refresherLab.badgeLabel}
+              titleOverride={refresherLab.titleEn}
+              introOverride={refresherLab.introEn}
+              onRewardEarned={onRewardEarned}
+            />
+          )}
+
+          {refresherLab && refresherLab.labId === 'detective_5w' && (
+            <FiveWDetectiveGame
+              key={`fivew-lab-d${day.dayNumber}`}
+              childName={childName}
+              isMuted={isMuted}
+              showHelper={showHelper}
+              isEmbedded
+              isRefresher={refresherLab.isRefresher}
+              scope={refresherLab.mode}
+              badgeLabel={refresherLab.badgeLabel}
+              titleOverride={refresherLab.titleEn}
+              introOverride={refresherLab.introEn}
               onRewardEarned={onRewardEarned}
             />
           )}

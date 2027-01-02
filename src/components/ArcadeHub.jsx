@@ -39,6 +39,7 @@ const LISTEN_GAMES = [
   { id: 'sound_pairs', emoji: '👂', title: 'Sound Detective', desc: 'Spot tricky sounds like Ship vs Sheep', color: 'border-sky-300 hover:border-sky-500 bg-sky-50/70' },
   { id: 'listen_color', emoji: '🎨', title: 'Listen & Color', desc: 'Color fun drawings step by step', color: 'border-pink-300 hover:border-pink-500 bg-pink-50/70' },
   { id: 'put_it', emoji: '📦', title: 'Put It There!', desc: 'In, on, under & behind room game', color: 'border-teal-300 hover:border-teal-500 bg-teal-50/70' },
+  { id: 'tiger_prep', emoji: '🐯', title: 'Tiger Prepositions', desc: 'Move the tiger, write & say where it is!', color: 'border-orange-300 hover:border-orange-500 bg-orange-50/80', isUpdated: true },
 ];
 
 const READ_SPELL_GAMES = [
@@ -46,6 +47,7 @@ const READ_SPELL_GAMES = [
   { id: 'rhymes', emoji: '🎵', title: 'Rhyming Pairs', desc: 'Draw lines to match rhyming words', color: 'border-purple-300 hover:border-purple-500 bg-purple-50/70' },
   { id: 'silly_sentences', emoji: '✍️', title: 'Real Sentences', desc: 'Build true English sentences step by step', color: 'border-emerald-300 hover:border-emerald-500 bg-emerald-50/70', isUpdated: true },
   { id: 'questions', emoji: '❓', title: 'Question Quiz', desc: 'Fast visual Q&A challenges', color: 'border-cyan-300 hover:border-cyan-500 bg-cyan-50/70' },
+  { id: 'detective_5w', emoji: '🕵️', title: '5W Detective', desc: 'Pick Who, Where, When, What, Why & Whose!', color: 'border-indigo-300 hover:border-indigo-500 bg-indigo-50/80', isUpdated: true },
 ];
 
 const EXPLORE_GAMES = [
@@ -250,7 +252,7 @@ export default function ArcadeHub({
             <Headphones className="w-4 h-4 text-rose-500" />
             <span>Listen &amp; Understand</span>
           </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {LISTEN_GAMES.map((game) => (
               <ArcadeCard
                 key={game.id}
@@ -271,7 +273,7 @@ export default function ArcadeHub({
             <BookOpen className="w-4 h-4 text-amber-600" />
             <span>Read, Spell &amp; Build</span>
           </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {READ_SPELL_GAMES.map((game) => (
               <ArcadeCard
                 key={game.id}
@@ -292,7 +294,7 @@ export default function ArcadeHub({
             <Compass className="w-4 h-4 text-sky-600" />
             <span>Explore &amp; Rewards</span>
           </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {EXPLORE_GAMES.map((game) => (
               <ArcadeCard
                 key={game.id}

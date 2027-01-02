@@ -22,6 +22,8 @@ const QuickSpeakGame = lazy(() => import('./components/QuickSpeakGame'));
 const SmartReviewGame = lazy(() => import('./components/SmartReviewGame'));
 const ListenColorGame = lazy(() => import('./components/ListenColorGame'));
 const PutItThereGame = lazy(() => import('./components/PutItThereGame'));
+const TigerPrepositionsLab = lazy(() => import('./components/TigerPrepositionsLab'));
+const FiveWDetectiveGame = lazy(() => import('./components/FiveWDetectiveGame'));
 const WalkieTalkieModal = lazy(() => import('./components/WalkieTalkieModal'));
 const CertificateModal = lazy(() => import('./components/CertificateModal'));
 const DailyMissionHub = lazy(() => import('./components/DailyMissionHub'));
@@ -1039,7 +1041,7 @@ export default function App() {
         )}
 
         {/* Clean Back-to-Arcade Bar inside Individual Mini-Games */}
-        {['silly_sentences', 'balloons', 'phonics', 'differences', 'memory', 'sound_pairs', 'rhymes', 'questions', 'quick_speak', 'smart_review', 'listen_color', 'put_it', 'collection', 'discovery', 'arena'].includes(currentTab) && (
+        {['silly_sentences', 'balloons', 'phonics', 'differences', 'memory', 'sound_pairs', 'rhymes', 'questions', 'quick_speak', 'smart_review', 'listen_color', 'put_it', 'tiger_prep', 'detective_5w', 'collection', 'discovery', 'arena'].includes(currentTab) && (
           <div className="w-full max-w-6xl mx-auto px-3 sm:px-6 pt-4 pb-1 flex items-center justify-between gap-2">
             <button
               type="button"
@@ -1134,6 +1136,22 @@ export default function App() {
 
         {currentTab === 'put_it' && (
           <PutItThereGame onRewardEarned={handleRewardEarned} isMuted={state.soundMuted} />
+        )}
+
+        {currentTab === 'tiger_prep' && (
+          <TigerPrepositionsLab
+            childName={childName}
+            onRewardEarned={handleRewardEarned}
+            isMuted={state.soundMuted}
+          />
+        )}
+
+        {currentTab === 'detective_5w' && (
+          <FiveWDetectiveGame
+            childName={childName}
+            onRewardEarned={handleRewardEarned}
+            isMuted={state.soundMuted}
+          />
         )}
 
         {currentTab === 'stickers' && (

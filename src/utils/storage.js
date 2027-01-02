@@ -26,6 +26,8 @@ export const VALID_KID_TABS = new Set([
   'smart_review',
   'listen_color',
   'put_it',
+  'tiger_prep',
+  'detective_5w',
   'stickers',
   'collection',
   'arena',
